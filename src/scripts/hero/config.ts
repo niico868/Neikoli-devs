@@ -5,7 +5,7 @@
  */
 export const HERO_CONFIG = {
   word: 'NEIKOLI',
-  tagline: 'I build websites that take orders, book clients and sell while you sleep.',
+  tagline: "Full-stack development from an entrepreneur's mindset. Bringing the same care and purpose you put into your business/organization, into your build.",
   hint: 'Grab the letters.',
 
   colors: {
