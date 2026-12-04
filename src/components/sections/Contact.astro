@@ -1,26 +1,129 @@
 ---
+/**
+ * Phase 3 contact section.
+ *
+ * Design approach ("brief builder"), picked from B2B agency contact patterns:
+ *  - One short screen, not a multi-step wizard. Directors are busy; three required fields fit on one view.
+ *  - Optional one-tap "what are you after" chips up top (the agency "project type" pattern, e.g. Yummygum),
+ *    so extra context costs a tap, not typing.
+ *  - Colour tells required from optional: required fields carry a deep-red marker and a solid ink edge;
+ *    optional fields sit on a softer card with a dashed edge and an "optional" tag. A legend at the top says so.
+ *  - Each box carries an inside label ("WhatsApp", "Company:") with the faint grey placeholder after it,
+ *    so the placeholder itself is the instruction.
+ *  - The send button shows live readiness ("2 of 3 required") instead of failing late.
+ *  - Other avenues (WhatsApp, email, call, assistant) sit beside the form as a rail, so nobody is forced
+ *    through the form.
+ * Motion lives in src/scripts/sections.ts (contactForm) under prefers-reduced-motion: no-preference only.
+ */
 import KineticTitle from '../KineticTitle.astro';
-const doors = [
-  { n: '1', title: 'Ask the assistant', body: "Neikoli's assistant answers questions about services and prices, suggests a package and can pass you to me.", cta: 'Chat now', soon: 'Arrives in Phase 3' },
-  { n: '2', title: 'Message me', body: 'Write to me directly. It lands straight in my dashboard and I reply myself.', cta: 'Write a message', soon: 'Arrives in Phase 3' },
-  { n: '3', title: 'Book a call', body: 'Pick a time that suits you for a short call about your project.', cta: 'Pick a time', soon: 'Cal.com booking, Phase 3' },
-];
+import { contact } from '../../data/site';
+
+const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesign', 'Not sure yet'];
 ---
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="wrap">
     <p class="section__label"><span>06</span> / Contact</p>
     <KineticTitle id="contact-title" text="Let's talk." mode="wave" class="contact__title" accentLast />
-    <p class="contact__intro">Three ways in. Pick whichever suits you and you'll get a response straight away.</p>
-    <div class="doors">
-      {doors.map((d) => (
-        <article class="door" data-door>
-          <span class="door__n display">{d.n}</span>
-          <h3>{d.title}</h3>
-          <p>{d.body}</p>
-          <button type="button" class="btn" disabled aria-describedby={`door-soon-${d.n}`}>{d.cta}</button>
-          <p class="door__soon" id={`door-soon-${d.n}`}>{d.soon}</p>
-        </article>
-      ))}
+    <p class="contact__intro">Tell me what you're building. Three things are needed, the rest is up to you. I reply myself, usually the same day.</p>
+
+    <div class="contact__grid">
+      <form class="brief" id="brief" novalidate data-brief>
+        <div class="brief__legend" aria-hidden="true">
+          <span class="key key--req"><i></i>Required</span>
+          <span class="key key--opt"><i></i>Optional, add it if it helps</span>
+        </div>
+
+        <fieldset class="chips" data-brief-part>
+          <legend>What are you after? <span class="tag">optional</span></legend>
+          <div class="chips__row">
+            {intents.map((t) => (
+              <label class="chip">
+                <input type="checkbox" name="intent" value={t} />
+                <span>{t}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="brief__rows">
+          <div class="field field--req" data-brief-part>
+            <label class="field__box">
+              <span class="field__in">Name</span>
+              <input name="first_name" autocomplete="given-name" placeholder="First name is fine" required aria-describedby="err-name" />
+            </label>
+            <p class="field__err" id="err-name" hidden>Add your name so I know who I'm writing to.</p>
+          </div>
+
+          <div class="field field--opt" data-brief-part>
+            <label class="field__box">
+              <span class="field__in">Company:</span>
+              <input name="company" autocomplete="organization" placeholder="XYZ Limited" />
+              <span class="tag">optional</span>
+            </label>
+          </div>
+
+          <div class="field field--req" data-brief-part>
+            <label class="field__box">
+              <span class="field__in">Email</span>
+              <input name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required aria-describedby="err-email" />
+            </label>
+            <p class="field__err" id="err-email" hidden>That email doesn't look right yet.</p>
+          </div>
+
+          <div class="field field--opt" data-brief-part>
+            <label class="field__box">
+              <span class="field__in">WhatsApp</span>
+              <input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+1 (868) xxx-xxxx" />
+              <span class="tag">optional</span>
+            </label>
+          </div>
+
+          <div class="field field--req field--full" data-brief-part>
+            <label class="field__box field__box--area">
+              <span class="field__in">Message</span>
+              <textarea name="message" rows="5" required placeholder="What's the project, and what would a good result look like?" aria-describedby="err-msg"></textarea>
+            </label>
+            <p class="field__err" id="err-msg" hidden>A line or two about the project is enough.</p>
+          </div>
+        </div>
+
+        <div class="brief__foot" data-brief-part>
+          <button type="submit" class="send" data-send>
+            <span class="send__fill" aria-hidden="true"></span>
+            <span class="send__label">Send my brief</span>
+            <span class="send__count" data-count aria-live="polite">0 of 3 required</span>
+          </button>
+          <p class="brief__note">No newsletter, no sharing. It goes straight to me.</p>
+        </div>
+
+        <div class="brief__done" data-done hidden tabindex="-1">
+          <p class="display brief__done-title">Got it<span data-done-name></span>.</p>
+          <p>Your brief is with me. I'll reply to <strong data-done-email></strong> shortly.</p>
+        </div>
+      </form>
+
+      <aside class="avenues" aria-label="Other ways to reach me">
+        <p class="avenues__title">Prefer another way?</p>
+        <ul>
+          {contact.avenues.map((a) => (
+            <li class="avenue" data-avenue>
+              {a.href ? (
+                <a href={a.href} target={a.external ? '_blank' : undefined} rel={a.external ? 'noopener' : undefined}>
+                  <span class="avenue__name">{a.name}</span>
+                  <span class="avenue__line">{a.line}</span>
+                  <span class="avenue__arrow" aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <div class="avenue__soon">
+                  <span class="avenue__name">{a.name}</span>
+                  <span class="avenue__line">{a.line}</span>
+                  <span class="avenue__badge">Soon</span>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   </div>
 </section>
@@ -28,16 +131,191 @@ const doors = [
   <span>© {new Date().getFullYear()} Neikoli · Nexus Forge</span>
   <a href="#top">Back to top</a>
 </footer>
+
+<script>
+  /**
+   * Brief form behaviour: live required-count on the send button, chips, inline errors, submit.
+   * Works without GSAP; motion extras are added in sections.ts.
+   */
+  const form = document.querySelector<HTMLFormElement>('[data-brief]');
+  if (form) {
+    const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+    const count = form.querySelector<HTMLElement>('[data-count]')!;
+    const send = form.querySelector<HTMLButtonElement>('[data-send]')!;
+    const ok = (el: HTMLInputElement | HTMLTextAreaElement) =>
+      el.type === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim()) : el.value.trim().length > 0;
+
+    const update = () => {
+      const done = required.filter(ok).length;
+      count.textContent = done === required.length ? 'Ready' : `${done} of ${required.length} required`;
+      send.style.setProperty('--ready', String(done / required.length));
+      send.classList.toggle('is-ready', done === required.length);
+    };
+
+    const showErr = (el: HTMLInputElement | HTMLTextAreaElement, on: boolean) => {
+      const err = document.getElementById(el.getAttribute('aria-describedby') || '');
+      if (err) err.hidden = !on;
+      el.toggleAttribute('aria-invalid', on);
+      el.closest('.field')?.classList.toggle('is-bad', on);
+    };
+
+    form.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.hasAttribute('required') && ok(el)) showErr(el, false);
+      el.closest('.field')?.classList.toggle('is-filled', !!el.value?.trim());
+      update();
+    });
+    required.forEach((el) => el.addEventListener('blur', () => { if (el.value.trim()) showErr(el, !ok(el)); }));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const bad = required.filter((el) => !ok(el));
+      required.forEach((el) => showErr(el, bad.includes(el)));
+      if (bad.length) { bad[0].focus(); return; }
+
+      const data = new FormData(form);
+      const lead = {
+        first_name: String(data.get('first_name')).trim(),
+        email: String(data.get('email')).trim(),
+        company: String(data.get('company') || '').trim() || null,
+        phone: String(data.get('phone') || '').trim() || null,
+        message: String(data.get('message')).trim(),
+        intents: data.getAll('intent'),
+        source: 'contact-form',
+      };
+
+      // TODO(Phase 2 backend): POST `lead` to the Supabase `leads` table, e.g.
+      //   await supabase.from('leads').insert(lead)
+      // and only show the confirmation once that insert succeeds. Until then this is a no-op.
+      console.info('[contact] lead (not sent yet, Supabase pending):', lead);
+
+      form.querySelector('[data-done-name]')!.textContent = lead.first_name ? `, ${lead.first_name}` : '';
+      form.querySelector('[data-done-email]')!.textContent = lead.email;
+      form.classList.add('is-sent');
+      const done = form.querySelector<HTMLElement>('[data-done]')!;
+      done.hidden = false;
+      done.focus();
+      form.dispatchEvent(new CustomEvent('brief:sent'));
+    });
+
+    update();
+  }
+</script>
+
 <style>
   :global(.contact__title) { font-size: clamp(3rem, 12vw, 11rem); line-height: .9; }
-  .contact__intro { color: var(--ink-2); max-width: 48ch; margin: 1.5rem 0 3rem; font-size: var(--step-1); line-height: 1.4; }
-  .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
-  .door { border-top: 3px solid var(--ink); padding-top: 1.2rem; display: grid; gap: .6rem; align-content: start; }
-  .door__n { font-size: 2.4rem; line-height: 1; color: var(--accent); }
-  .door h3 { margin: 0; font-size: var(--step-1); }
-  .door p { margin: 0; color: var(--ink-2); }
-  .door .btn { justify-self: start; margin-top: .4rem; }
-  .door .btn:disabled { opacity: .45; cursor: not-allowed; background: var(--ink); color: var(--paper); }
-  .door__soon { font-size: var(--step--1); }
+  .contact { --req: var(--accent); --opt-edge: #b9b1a2; --ph: #8d877d; }
+  .contact__intro { color: var(--ink-2); max-width: 46ch; margin: 1.5rem 0 3rem; font-size: var(--step-1); line-height: 1.4; }
+
+  .contact__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: clamp(2rem, 4vw, 4rem); align-items: start; }
+  @media (max-width: 900px) { .contact__grid { grid-template-columns: 1fr; } }
+
+  /* Legend */
+  .brief { position: relative; }
+  .brief__legend { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: var(--step--1); color: var(--ink-2); margin-bottom: 1.75rem; }
+  .key { display: inline-flex; align-items: center; gap: .5em; }
+  .key i { width: .7em; height: .7em; border-radius: 50%; display: inline-block; }
+  .key--req i { background: var(--req); }
+  .key--opt i { border: 1.5px dashed var(--opt-edge); background: var(--paper-2); }
+
+  .tag { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ph); font-weight: 500; }
+
+  /* Chips */
+  .chips { border: 0; padding: 0; margin: 0 0 1.75rem; }
+  .chips legend { padding: 0; margin-bottom: .75rem; font-weight: 600; display: flex; gap: .6em; align-items: baseline; }
+  .chips__row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: .55em 1.05em; border-radius: 999px;
+    border: 1.5px dashed var(--opt-edge); background: var(--paper-2); color: var(--ink-2);
+    transition: background .2s var(--ease-out), color .2s var(--ease-out), border-color .2s var(--ease-out), transform .15s var(--ease-out);
+  }
+  .chip:hover span { border-color: var(--ink-2); color: var(--ink); transform: translateY(-1px); }
+  .chip input:checked + span { background: var(--ink); color: var(--paper); border: 1.5px solid var(--ink); }
+  .chip input:checked + span::before { content: '✓'; margin-right: .45em; color: #f0a3a5; }
+  .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Fields: name + company, email + phone, message full width */
+  .brief__rows { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1rem; }
+  .field--full { grid-column: 1 / -1; }
+  @media (max-width: 640px) { .brief__rows { grid-template-columns: 1fr; } }
+
+  .field__box {
+    position: relative; display: flex; align-items: center; gap: .6em; min-height: 3.6rem;
+    padding: .4rem 1rem; border-radius: 10px; cursor: text;
+    transition: border-color .2s var(--ease-out), background .2s var(--ease-out), box-shadow .2s var(--ease-out);
+  }
+  .field__box--area { align-items: flex-start; flex-direction: column; gap: .3rem; padding-top: .9rem; }
+  .field__in { font-weight: 600; white-space: nowrap; font-size: var(--step--1); letter-spacing: .02em; }
+  .field input, .field textarea {
+    flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; outline: none;
+    font: inherit; color: var(--ink); padding: .5rem 0;
+  }
+  .field textarea { resize: vertical; min-height: 7.5rem; line-height: 1.5; }
+  .field ::placeholder { color: var(--ph); opacity: 1; }
+
+  /* Required: solid ink edge, red marker on the left */
+  .field--req .field__box { background: #fbf9f4; border: 1.5px solid var(--ink); }
+  .field--req .field__box::before {
+    content: ''; position: absolute; left: -1.5px; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--req);
+  }
+  .field--req .field__in { color: var(--req); }
+
+  /* Optional: softer card, dashed edge, open feel */
+  .field--opt .field__box { background: var(--paper-2); border: 1.5px dashed var(--opt-edge); }
+  .field--opt .field__in { color: var(--ink-2); font-weight: 500; }
+  .field--opt .tag { margin-left: auto; }
+  .field--opt.is-filled .tag { visibility: hidden; }
+
+  .field__box:hover { border-color: var(--ink-2); }
+  .field__box:focus-within { border-style: solid; border-color: var(--ink); box-shadow: 0 0 0 4px rgb(139 15 20 / .12); background: #fffdf8; }
+  .field.is-bad .field__box { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(139 15 20 / .14); }
+  .field__err { margin: .45rem 0 0 .2rem; font-size: var(--step--1); color: var(--accent); }
+
+  /* Send button with live readiness fill */
+  .brief__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+  .send {
+    --ready: 0;
+    position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 1rem;
+    min-height: 3.5rem; padding: .9em 1.5em; border-radius: 999px; border: 1.5px solid var(--ink);
+    background: var(--ink); color: var(--paper); font-weight: 600; cursor: pointer;
+    transition: transform .15s var(--ease-out);
+  }
+  .send__fill { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(var(--ready)); transition: transform .5s var(--ease-out); }
+  .send__label, .send__count { position: relative; }
+  .send__count { font-size: .78rem; font-weight: 500; opacity: .75; padding-left: 1rem; border-left: 1px solid rgb(244 241 234 / .35); }
+  .send:hover { transform: translateY(-1px); }
+  .send:active { transform: translateY(1px) scale(.98); }
+  .send.is-ready .send__count { opacity: 1; }
+  .brief__note { margin: 0; font-size: var(--step--1); color: var(--ink-2); }
+
+  /* Sent state */
+  .brief.is-sent > :not(.brief__done) { display: none; }
+  .brief__done { border-top: 3px solid var(--accent); padding-top: 1.5rem; outline: none; }
+  .brief__done-title { font-size: var(--step-3); margin: 0 0 .75rem; }
+  .brief__done p:last-child { color: var(--ink-2); font-size: var(--step-1); margin: 0; }
+
+  /* Other avenues rail */
+  .avenues { border-top: 3px solid var(--ink); padding-top: 1.2rem; }
+  .avenues__title { margin: 0 0 .5rem; font-weight: 600; }
+  .avenues ul { list-style: none; margin: 0; padding: 0; }
+  .avenue a, .avenue__soon {
+    display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line);
+    text-decoration: none; color: inherit;
+  }
+  .avenue__name { font-weight: 600; }
+  .avenue__line { grid-column: 1; color: var(--ink-2); font-size: var(--step--1); }
+  .avenue__arrow, .avenue__badge { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+  .avenue__arrow { transition: transform .2s var(--ease-out); color: var(--accent); }
+  .avenue a:hover .avenue__arrow { transform: translateX(4px); }
+  .avenue a:hover .avenue__name { color: var(--accent); }
+  .avenue__badge { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; border: 1px dashed var(--opt-edge); border-radius: 999px; padding: .2em .7em; color: var(--ph); }
+  .avenue__soon { opacity: .75; }
+
   .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 2rem var(--gutter); font-size: var(--step--1); color: var(--ink-2); border-top: 1px solid var(--line); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .send__fill, .chip span, .field__box, .send, .avenue__arrow { transition: none; }
+  }
 </style>

@@ -137,3 +137,18 @@ export const clients: Client[] = [
     descriptor: 'One-of-one menswear from Bruffels Apparel and accessories from Passport to Paradise, in one storefront. Live build in progress.',
   },
 ];
+
+/**
+ * Contact avenues shown beside the brief form (src/components/sections/Contact.astro).
+ * An avenue with href: null shows as "Soon".
+ * TODO(Nico): add your WhatsApp number (digits only, e.g. 1868xxxxxxx) and contact email,
+ * and the Cal.com link once booking is set up.
+ */
+export const contact = {
+  avenues: [
+    { name: 'WhatsApp', line: 'Quickest for a short question', href: null as string | null, external: true },   // e.g. 'https://wa.me/1868xxxxxxx'
+    { name: 'Email', line: 'For longer briefs and attachments', href: null as string | null, external: false },  // e.g. 'mailto:you@neikoli.com'
+    { name: 'Book a call', line: 'A 20-minute call at a time that suits you', href: null as string | null, external: true }, // Cal.com link
+    { name: 'Ask the assistant', line: 'Prices and packages, answered any time', href: null as string | null, external: false },
+  ],
+};
