@@ -182,8 +182,17 @@ function services() {
 }
 
 function contactDoors() {
-  gsap.from('[data-door]', {
-    y: 50, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out',
-    scrollTrigger: { trigger: '.doors', start: 'top 88%', once: true },
+  // Form parts rise in once as the form enters; the avenues rail follows.
+  gsap.from('[data-brief-part]', {
+    y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out',
+    scrollTrigger: { trigger: '[data-brief]', start: 'top 85%', once: true },
+  });
+  gsap.from('[data-avenue]', {
+    x: 24, autoAlpha: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out',
+    scrollTrigger: { trigger: '.avenues', start: 'top 88%', once: true },
+  });
+  // Sent: the confirmation title stamps in.
+  document.querySelector('[data-brief]')?.addEventListener('brief:sent', () => {
+    gsap.from('.brief__done > *', { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.1, ease: 'back.out(1.8)' });
   });
 }
