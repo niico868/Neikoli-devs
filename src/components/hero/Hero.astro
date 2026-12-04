@@ -68,11 +68,9 @@ import { HERO_CONFIG as CFG } from '../../scripts/hero/config';
 <style>
   .hero {
     position: relative;
-    /* 100svh of stage + the scroll distance of the stretch/dock story */
-    height: calc(100svh + 220vh);
-    /* The next section starts rising over the pinned stage while the word docks,
-       so there is no empty screen between the hero and About. */
-    margin-bottom: -60svh;
+    /* 100svh of stage + the scroll distance of the stretch (set from HERO_CONFIG.scroll by hero.ts).
+       The snap and the flight to the nav play in real time, so the page scrolls on straight away. */
+    height: calc(100svh + var(--hero-scroll, 324px));
   }
   .hero + :global(*) { position: relative; z-index: 1; background: var(--paper); }
   .hero__stage {
