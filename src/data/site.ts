@@ -7,8 +7,8 @@ export interface WorkItem {
   summary: string;
   tags: string[];
   status: 'live' | 'in-progress';
-  url?: string;       // public site, when there is one
-  liveUrl?: string;   // Brussels Apparel: the in-progress build to show in a frame
+  url?: string;
+  liveUrl?: string;
 }
 
 export const work: WorkItem[] = [
@@ -39,9 +39,9 @@ export interface Package { name: string; price: number; tagline: string; include
 
 export const packages: Package[] = [
   {
-    name: 'Basic', price: 4000, tagline: 'A sharp, custom site that does the essentials well.',
+    name: 'Basic', price: 3500, tagline: 'A sharp, custom site that does the essentials well.',
     includes: [
-      '3 to 5 custom-designed pages, mobile and desktop friendly',
+      'Up to 3 custom-designed pages, mobile and desktop friendly',
       'Domain setup and launch',
       'Contact form, email sign-up and Google Maps location',
       'A simple product showcase or a booking request form',
@@ -51,56 +51,109 @@ export const packages: Package[] = [
     note: 'Nothing elaborate: no custom features.',
   },
   {
-    name: 'Intermediate', price: 10000, tagline: 'Your site plus the tools to run bookings and messages.',
+    name: 'Intermediate', price: 6500, tagline: 'Your site plus the tools to run bookings and messages.',
     includes: [
       'Everything in Basic',
-      '1 or 2 custom-coded features, such as a freight calculator or a product designer with AI images, with a clear limit in the quote',
-      'Client dashboard: view and reply to bookings and messages, with a calendar of appointment days',
+      'Up to 8 custom-designed pages, plus up to a dozen subdomain or product pages',
+      'Up to 3 custom-coded features, such as a freight calculator or a product designer with AI images',
+      'Website animations',
+      'Basic business dashboard: view bookings, messages and a calendar of appointment days',
       'Automatic email confirmations',
     ],
     note: 'No online card payments: that is Premium or an add-on.',
   },
   {
-    name: 'Premium', price: 15000, tagline: 'The works.',
+    name: 'Premium', price: 9500, tagline: 'The works.',
     includes: [
       'Everything in Intermediate',
-      '7 to about 24 pages, plus any subdomains needed',
+      'Up to 24 pages, plus any subdomains needed',
       'Online payments and checkout',
       'Advanced security: logins, roles and data protection',
-      'A fully interactive business dashboard that schedules everything, including follow-ups, progress and reminder emails to clients',
+      'Fully interactive business dashboard with follow-up, reminder, and notification alerts',
     ],
+  },
+];
+
+export interface StandaloneProduct { name: string; price: number; tagline: string; description: string }
+
+export const standaloneProducts: StandaloneProduct[] = [
+  {
+    name: 'Fully Interactive Business Dashboard',
+    price: 2500,
+    tagline: 'Your operations, all in one place.',
+    description: 'Fully interactive business dashboard with follow-up, reminder, and notification alerts. Can be added to any existing site.',
   },
 ];
 
 export const carePlans = [
   { name: 'Essential', ttd: 200, blurb: 'Hosting, backups, security, uptime monitoring.' },
-  { name: 'Basic', ttd: 650, blurb: 'Essential, plus basic monthly SEO and 1 hour of edits.' },
-  { name: 'Growth', ttd: 1500, blurb: 'Basic, plus 3 hours of edits, a monthly report and analytics, and review management.' },
-  { name: 'Premium', ttd: 3000, blurb: 'Growth, plus 5 hours of edits, priority support, email marketing, conversion improvements and a monthly strategy call.' },
+  { name: 'Basic', ttd: 450, blurb: 'Essential, plus basic monthly SEO and 1 hour of edits.' },
+  { name: 'Growth', ttd: 900, blurb: 'Basic, plus 3 hours of edits, a monthly report and analytics, and review management.' },
+  { name: 'Premium', ttd: null, ttdFrom: 2500, contact: true, blurb: 'Growth, plus 5 hours of edits, priority support, email marketing, conversion improvements and a monthly strategy call.' },
 ];
 
-export const addOns = [
-  { name: 'Advanced SEO', usd: 'from $400', ttd: 'from TT$2,700', what: 'Keyword tracking, new optimised content, backlinks, Google Business updates, rankings report' },
-  { name: 'Meta ads management', usd: 'from $500', ttd: 'from TT$3,400', what: "Facebook and Instagram ads from your content. Ad spend is billed separately." },
-  { name: 'Content production', usd: 'from $300', ttd: 'from TT$2,000', what: 'Blog posts, product photos, AI video ads' },
-  { name: 'Email marketing', usd: '$250', ttd: 'TT$1,700', what: 'Monthly newsletter plus automated welcome, abandoned cart and win-back emails' },
-  { name: 'Conversion improvements', usd: '$300', ttd: 'TT$2,000', what: 'Testing headlines, offers and layouts to turn more visitors into leads' },
-  { name: 'AI chatbot', usd: '$99 to $199', ttd: 'TT$670 to TT$1,350', what: 'Chatbot hosting, training on your business information, monthly updates' },
-  { name: 'Review management', usd: '$99', ttd: 'TT$670', what: 'Automatically asking happy customers for Google reviews and replying to them' },
-  { name: 'Analytics and strategy call', usd: '$150', ttd: 'TT$1,000', what: 'Monthly report plus a 30-minute call on what to do next' },
+export interface AddOn { name: string; ttd: string; what: string; scope: string }
+
+export const addOns: AddOn[] = [
+  {
+    name: 'Advanced SEO',
+    ttd: 'from TT$1,000/month',
+    what: 'Keyword tracking, on-page optimisation, technical audits, monthly reporting',
+    scope: 'Keyword tracking, on-page optimization, technical audits, website structure, metadata, performance monitoring, monthly reporting.',
+  },
+  {
+    name: 'Meta Ads Management',
+    ttd: 'from TT$800/month',
+    what: 'Facebook and Instagram ads. Ad spend billed separately.',
+    scope: 'Basic: TT$800/month. Multiple campaigns: TT$1,200–1,800/month. Advanced: custom quote. Ad spend billed separately.',
+  },
+  {
+    name: 'Content Production',
+    ttd: 'from TT$1,200/month',
+    what: 'Social posts, blog content, video and reels',
+    scope: '4–6 posts: TT$900–1,200/month. 8–12 posts: TT$1,200–1,800/month. Video/reels: TT$2,000+/month.',
+  },
+  {
+    name: 'Email Marketing',
+    ttd: 'from TT$450/month',
+    what: 'Campaign creation, automated sequences, performance monitoring',
+    scope: 'Campaign creation & design, segmentation, automated sequences, performance monitoring, conversion optimization. Initial automation setup quoted separately.',
+  },
+  {
+    name: 'AI Chatbot Integration',
+    ttd: 'TT$1,000 one-time setup',
+    what: 'Chatbot configured and deployed on your site',
+    scope: 'Configuration, website integration, basic conversation flows, business info/FAQs, testing & deployment. Complex integrations quoted separately.',
+  },
+  {
+    name: 'Chatbot Maintenance',
+    ttd: 'from TT$300/month',
+    what: 'Ongoing updates, flow improvements, monitoring',
+    scope: 'Ongoing chatbot updates, conversation flow improvements, performance monitoring.',
+  },
+  {
+    name: 'Review Management',
+    ttd: 'from TT$350/month',
+    what: 'Monitor and respond to reviews, monthly summary',
+    scope: 'Monitoring & responding to reviews, basic reputation monitoring, monthly summary.',
+  },
+  {
+    name: 'Analytics + Strategy Call',
+    ttd: 'TT$250/hour',
+    what: 'Analytics review, recommendations, 1-hour call, follow-up summary',
+    scope: 'Analytics review, performance issue diagnosis, recommendations, 1-hour call, follow-up summary.',
+  },
 ];
 
 /**
- * Meta ads estimator. Rates follow common small-business agency pricing (2025–26):
- * a monthly management base, a small fee per ad kept running (testing, daily checks,
- * budget moves), and a per-piece fee for new creative. All in USD; TTD at the add-on rate.
+ * Meta ads estimator. Rates follow common small-business agency pricing (2025–26).
  */
 export const metaAdsRates = {
   usdToTtd: 6.8,
-  managementBase: 250,       // setup of the month's campaigns, reporting, strategy
-  perActiveAd: 35,           // per ad running each week: monitoring, testing, budget tweaks
-  creative: { image: 45, video: 120 },  // per new ad, including copy (video includes AI video)
-  minSpendPerDayUsd: 5,      // suggested minimum ad spend per ad set, billed by Meta
+  managementBase: 250,
+  perActiveAd: 35,
+  creative: { image: 45, video: 120 },
+  minSpendPerDayUsd: 5,
 };
 
 export const usd = (n: number) => '$' + n.toLocaleString('en-US');
@@ -108,13 +161,12 @@ export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
 
 export interface Client {
   name: string;
-  logo: string;            // path under /public
+  logo: string;
   descriptor: string;
-  url?: string;            // leave undefined until the site is live: the card shows "Site coming soon"
-  halo?: boolean;          // logo file has a light halo baked in (dark lettering); shown slightly larger
+  url?: string;
+  halo?: boolean;
 }
 
-/** Clients grid: first three fill the top row, last two sit centred underneath. */
 export const clients: Client[] = [
   {
     name: 'Nexus Forge', logo: '/images/clients/nexus-forge.webp', url: 'https://neikoli.com',
@@ -138,10 +190,6 @@ export const clients: Client[] = [
   },
 ];
 
-/**
- * Contact avenues shown beside the brief form (src/components/sections/Contact.astro).
- * An avenue with href: null shows as "Soon".
- */
 export const contact = {
   avenues: [
     { name: 'WhatsApp', line: '+1 (868) 344-6257 · quickest for a short question', href: 'https://wa.me/18683446257' as string | null, external: true },
