@@ -649,7 +649,7 @@ export class Hero {
       defaults: { ease: 'none' },
       scrollTrigger: {
         trigger: this.root, start: 'top top', end: 'bottom bottom',
-        scrub: 0.6, invalidateOnRefresh: true,
+        scrub: 0.6, invalidateOnRefresh → scrub: 0.2, invalidateOnRefresh,
         onUpdate: (self) => {
           const wasParked = this.scrollP > 0.015;
           this.scrollP = self.progress;
@@ -674,7 +674,7 @@ export class Hero {
 
     tl.to([hintWrap, controls, this.spawnEl], { autoAlpha: 0, duration: 0.06 }, 0)
       // 1. Stretch: the whole word pulls wider like a rubber band. Resistance builds near the limit.
-      .to(this.st, { sx: () => this.peakSx(), duration: STRETCH, ease: 'power2.out' }, 0)
+      .to(this.st, { sx: () => this.peakSx(), duration: STRETCH, ease: 'power2.out' }, 0) → change 'power2.out' to 'power3.out'
       // The tagline lifts away and fades while the band stretches.
       .to(copy, { y: () => -this.layout.height * 0.6, autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, 0.02)
       // 2. Release: it snaps back, overshooting a touch narrower before settling.
