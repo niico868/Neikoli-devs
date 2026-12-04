@@ -602,7 +602,7 @@ export class Hero {
   private thinAt(u: number) {
     if (this.st.sx <= 1) return 1;
     const t = Math.min(1, (this.st.sx - 1) / (this.peakSx() - 1));
-    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u);
+    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u); → change u * u to u * u * u * u;
     return 1 - CFG.scroll.thinAtPeak * t * bow;
   }
 
