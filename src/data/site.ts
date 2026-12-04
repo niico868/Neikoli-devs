@@ -141,14 +141,13 @@ export const clients: Client[] = [
 /**
  * Contact avenues shown beside the brief form (src/components/sections/Contact.astro).
  * An avenue with href: null shows as "Soon".
- * TODO(Nico): add your WhatsApp number (digits only, e.g. 1868xxxxxxx) and contact email,
- * and the Cal.com link once booking is set up.
  */
 export const contact = {
   avenues: [
-    { name: 'WhatsApp', line: 'Quickest for a short question', href: null as string | null, external: true },   // e.g. 'https://wa.me/1868xxxxxxx'
-    { name: 'Email', line: 'For longer briefs and attachments', href: null as string | null, external: false },  // e.g. 'mailto:you@neikoli.com'
-    { name: 'Book a call', line: 'A 20-minute call at a time that suits you', href: null as string | null, external: true }, // Cal.com link
+    { name: 'WhatsApp', line: '+1 (868) 344-6257 · quickest for a short question', href: 'https://wa.me/18683446257' as string | null, external: true },
+    { name: 'Email', line: 'neikolidev@gmail.com', href: 'mailto:neikolidev@gmail.com' as string | null, external: false },
+    { name: 'Book a 15-minute call', line: 'A quick intro at a time that suits you', href: 'https://cal.com/neikoli-dev-dwosum/15min' as string | null, external: true },
+    { name: 'Book a 30-minute call', line: 'Walk me through the project in detail', href: 'https://cal.com/neikoli-dev-dwosum/30min' as string | null, external: true },
     { name: 'Ask the assistant', line: 'Prices and packages, answered any time', href: null as string | null, external: false },
   ],
 };
