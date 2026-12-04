@@ -69,7 +69,8 @@ export const HERO_CONFIG = {
     // Rubber band: the whole word stretches as one piece (letters stay touching),
     // then snaps back and shoots up into the top-left logo.
     maxOffscreen: 0.3,       // at the peak, the end letters (N and I) may hang this share of their width off screen
-    thinAtPeak: 0.12,        // the word gets this much thinner at the peak, like a stretched band
+    thinAtPeak: 0.16,        // at the peak the middle letters get this much shorter, like a stretched band thinning
+    thinAtEnds: 0.35,        // ...and the end letters thin only this share of that, so the middle bows in most
     snapEase: 'back.out(2.6)', // the release: overshoots a little narrower than normal, then settles
     dockAt: 0.75,            // the word starts flying to the logo once it is this far back to normal size
   },

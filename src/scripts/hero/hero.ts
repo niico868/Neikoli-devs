@@ -281,11 +281,12 @@ export class Hero {
     const isLetter = it.index >= 0;
     const ox = isLetter ? this.offsets[it.index] : 0;
     const sx = (isLetter ? this.st.sx : 1) * (1 + it.squash);
-    const sy = (1 - it.squash * 0.8) * (isLetter ? this.thin() : 1);
+    const wp = isLetter && it.state === 'home' ? this.warp(it) : { sy: 1, turn: 0 };
+    const sy = (1 - it.squash * 0.8) * wp.sy;
     const x = p.x - it.w / 2 + ox + ln.x;
     const y = p.y - it.h / 2 + ln.y;
     const a = it.body.angle + ln.r;
-    const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad)${wp.turn ? ` perspective(${WARP_PERSPECTIVE}px) rotateY(${wp.turn.toFixed(4)}rad)` : ''} scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     if (t !== it.last) { it.el.style.transform = t; it.last = t; }
   }
 
@@ -593,12 +594,37 @@ export class Hero {
     return Math.max(1.05, Math.min(left, right));
   }
 
-  /** Vertical thinning that goes with the stretch (1 at rest, 1 - thinAtPeak at the peak). */
-  private thin() {
-    const peak = this.peakSx();
-    const t = Math.max(0, (this.st.sx - 1) / (peak - 1));
-    return 1 - CFG.scroll.thinAtPeak * Math.min(1, t);
+  /**
+   * Squash and stretch: as the word widens it gets shorter, most in the middle and least at
+   * the ends, like a rubber band thinning where it is pulled hardest. u is the position
+   * across the word (-1 left end, 0 centre, 1 right end). Returns the height factor, 1 at rest.
+   */
+  private thinAt(u: number) {
+    if (this.st.sx <= 1) return 1;
+    const t = Math.min(1, (this.st.sx - 1) / (this.peakSx() - 1));
+    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u);
+    return 1 - CFG.scroll.thinAtPeak * t * bow;
   }
+
+  /**
+   * Height factor for a letter plus a small perspective turn, so its edge nearer the
+   * centre is shorter than its outer edge. Neighbouring letters then join into one smooth
+   * inward warp instead of a staircase of flat blocks.
+   */
+  private warp(it: Item) {
+    const L = this.layout;
+    const c = L.left + L.width / 2, half = L.width / 2;
+    const uC = (it.homeX - c) / half;
+    const sy = this.thinAt(uC);
+    if (sy === 1) return { sy, turn: 0 };
+    const hl = this.thinAt((it.homeX - it.w / 2 - c) / half);
+    const hr = this.thinAt((it.homeX + it.w / 2 - c) / half);
+    // With perspective P, an edge pushed back by z looks P/(P+z) as tall. Solve for the turn.
+    const w = it.w * this.st.sx;
+    const k = gsap.utils.clamp(-0.5, 0.5, ((hr - hl) / (hr + hl)) * 2 * WARP_PERSPECTIVE / w);
+    return { sy, turn: Math.asin(k) };
+  }
+
 
   /** Where the word must go (translate + scale about its top-left) to sit exactly on the header logo. */
   private dock() {
@@ -665,6 +691,9 @@ export class Hero {
         { opacity: 1, x: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.05, ease: 'power3.out' }, docked - 0.01);
   }
 }
+
+/** Perspective distance for the stretch warp, in px. Smaller exaggerates it. */
+const WARP_PERSPECTIVE = 900;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
