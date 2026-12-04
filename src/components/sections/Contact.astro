@@ -114,11 +114,11 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
                   <span class="avenue__arrow" aria-hidden="true">→</span>
                 </a>
               ) : (
-                <div class="avenue__soon">
+                <button type="button" class="avenue__btn" data-open-assistant>
                   <span class="avenue__name">{a.name}</span>
                   <span class="avenue__line">{a.line}</span>
-                  <span class="avenue__badge">Soon</span>
-                </div>
+                  <span class="avenue__arrow" aria-hidden="true">→</span>
+                </button>
               )}
             </li>
           ))}
@@ -300,7 +300,8 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
   .avenues { border-top: 3px solid var(--ink); padding-top: 1.2rem; }
   .avenues__title { margin: 0 0 .5rem; font-weight: 600; }
   .avenues ul { list-style: none; margin: 0; padding: 0; }
-  .avenue a, .avenue__soon {
+  .avenue a, .avenue__soon, .avenue__btn {
+    width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer;
     display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line);
     text-decoration: none; color: inherit;
   }
@@ -308,8 +309,8 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
   .avenue__line { grid-column: 1; color: var(--ink-2); font-size: var(--step--1); }
   .avenue__arrow, .avenue__badge { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
   .avenue__arrow { transition: transform .2s var(--ease-out); color: var(--accent); }
-  .avenue a:hover .avenue__arrow { transform: translateX(4px); }
-  .avenue a:hover .avenue__name { color: var(--accent); }
+  .avenue a:hover .avenue__arrow, .avenue__btn:hover .avenue__arrow { transform: translateX(4px); }
+  .avenue a:hover .avenue__name, .avenue__btn:hover .avenue__name { color: var(--accent); }
   .avenue__badge { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; border: 1px dashed var(--opt-edge); border-radius: 999px; padding: .2em .7em; color: var(--ph); }
   .avenue__soon { opacity: .75; }
 
