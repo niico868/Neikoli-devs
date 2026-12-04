@@ -1,0 +1,137 @@
+---
+/**
+ * Neikoli's assistant: the chat door of the contact "three doors".
+ *  - A launcher pill appears bottom-right once the hero is scrolled past (so it never
+ *    sits on the hero's own controls), and any [data-open-assistant] button opens it too.
+ *  - Talks to POST /api/chat (worker/index.ts), which streams plain text back.
+ *  - The assistant can end a reply with <handoff>{...}</handoff> and/or <book/>; those
+ *    lines are hidden and turned into buttons (email / WhatsApp to Nico, Cal.com calls).
+ *  - The conversation survives a page reload in the same tab (sessionStorage).
+ * Logic lives in src/scripts/assistant.ts.
+ */
+import { contact } from '../data/site';
+const find = (n: string) => contact.avenues.find((a) => a.name === n)?.href ?? '';
+const links = {
+  whatsapp: find('WhatsApp'),
+  email: find('Email'),
+  call15: find('Book a 15-minute call'),
+  call30: find('Book a 30-minute call'),
+};
+const starters = [
+  'Which package fits my business?',
+  "What's in the Intermediate package?",
+  'How do the monthly care plans work?',
+  'I want to start a project',
+];
+---
+<div class="asst" data-assistant data-links={JSON.stringify(links)}>
+  <button class="asst__launch" type="button" data-asst-launch aria-controls="asst-panel" aria-expanded="false">
+    <span class="asst__dot" aria-hidden="true"></span>
+    Ask Neikoli's assistant
+  </button>
+
+  <section class="asst__panel" id="asst-panel" role="dialog" aria-modal="false" aria-labelledby="asst-title" hidden data-asst-panel>
+    <header class="asst__head">
+      <div>
+        <p class="asst__title" id="asst-title">Neikoli's assistant</p>
+        <p class="asst__sub">Prices, packages and getting started. Nico reads every lead.</p>
+      </div>
+      <button class="asst__icon" type="button" data-asst-reset aria-label="Start a new chat" title="New chat">↺</button>
+      <button class="asst__icon" type="button" data-asst-close aria-label="Close chat">✕</button>
+    </header>
+
+    <ol class="asst__log" data-asst-log aria-live="polite" data-lenis-prevent>
+      <li class="msg msg--bot">Hey, I'm Neikoli's assistant. Ask me about packages, prices or care plans, or tell me what you're building and I'll point you to the right fit.</li>
+    </ol>
+
+    <div class="asst__starters" data-asst-starters>
+      {starters.map((s) => <button type="button" class="asst__chip" data-starter>{s}</button>)}
+    </div>
+
+    <form class="asst__form" data-asst-form>
+      <label class="sr-only" for="asst-input">Your message</label>
+      <textarea id="asst-input" rows="1" maxlength="1200" placeholder="Type your question…" data-asst-input required></textarea>
+      <button class="asst__send" type="submit" data-asst-send aria-label="Send">→</button>
+    </form>
+    <p class="asst__fine">AI answers can be wrong. Nico confirms prices and timelines.</p>
+  </section>
+</div>
+
+<script>
+  import { initAssistant } from '../scripts/assistant';
+  initAssistant();
+</script>
+
+<style>
+  .asst { position: fixed; right: var(--gutter); bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 60; font-size: var(--step-0); }
+
+  .asst__launch {
+    display: inline-flex; align-items: center; gap: .6rem;
+    padding: .8rem 1.15rem; border: 0; border-radius: 999px;
+    background: var(--ink); color: var(--paper); font-weight: 600; cursor: pointer;
+    box-shadow: 0 10px 30px -12px rgba(17,17,17,.55);
+    transition: transform .4s var(--ease-out), opacity .3s ease, background .2s ease;
+  }
+  .asst__launch:hover { background: var(--accent); }
+  .asst__launch[data-hidden] { opacity: 0; transform: translateY(140%); pointer-events: none; }
+  .asst__dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(139,15,20,.25); }
+  .asst__launch:hover .asst__dot { background: var(--paper); }
+
+  .asst__panel {
+    position: absolute; right: 0; bottom: 0;
+    width: min(400px, calc(100vw - 2 * var(--gutter)));
+    height: min(620px, calc(100dvh - 6rem));
+    display: grid; grid-template-rows: auto 1fr auto auto auto;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--ink); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 30px 60px -25px rgba(17,17,17,.45);
+    transform-origin: bottom right;
+    animation: asst-in .45s var(--ease-out);
+  }
+  @keyframes asst-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+  :global(html.reduced-motion) .asst__panel { animation: none; }
+
+  .asst__head { display: flex; align-items: flex-start; gap: .4rem; padding: 1rem 1rem .8rem 1.1rem; border-bottom: 1px solid var(--line); }
+  .asst__head > div { flex: 1; min-width: 0; }
+  .asst__title { margin: 0; font-family: var(--font-display); font-stretch: var(--font-display-stretch); font-weight: var(--font-display-weight); text-transform: uppercase; font-size: .95rem; letter-spacing: .01em; }
+  .asst__sub { margin: .25rem 0 0; font-size: var(--step--1); color: var(--ink-2); line-height: 1.35; }
+  .asst__icon { flex: none; width: 2.1rem; height: 2.1rem; border: 1px solid var(--line); border-radius: 50%; background: transparent; cursor: pointer; line-height: 1; }
+  .asst__icon:hover { border-color: var(--ink); color: var(--accent); }
+
+  .asst__log { list-style: none; margin: 0; padding: 1rem 1.1rem; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: .7rem; }
+  .asst__log :global(.msg) { max-width: 88%; padding: .65rem .85rem; border-radius: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .asst__log :global(.msg--bot) { align-self: flex-start; background: var(--paper-2); border-bottom-left-radius: 4px; }
+  .asst__log :global(.msg--user) { align-self: flex-end; background: var(--ink); color: var(--paper); border-bottom-right-radius: 4px; }
+  .asst__log :global(.msg--typing::after) { content: '•••'; letter-spacing: .15em; animation: asst-blink 1s steps(3, end) infinite; }
+  @keyframes asst-blink { 50% { opacity: .3; } }
+  .asst__log :global(.msg__actions) { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; white-space: normal; }
+  .asst__log :global(.msg__btn) {
+    display: inline-block; padding: .45rem .75rem; border-radius: 999px; border: 1px solid var(--ink);
+    font-size: var(--step--1); font-weight: 600; text-decoration: none; background: var(--paper);
+  }
+  .asst__log :global(.msg__btn--main) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  @media (hover: hover) {
+    .asst__log :global(.msg__btn:hover) { color: var(--accent); }
+    .asst__log :global(.msg__btn--main:hover) { color: var(--accent-ink); background: var(--ink); border-color: var(--ink); }
+  }
+
+  .asst__starters { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 1.1rem .7rem; }
+  .asst__chip { padding: .4rem .7rem; border: 1px dashed var(--ink-2); border-radius: 999px; background: transparent; font-size: var(--step--1); cursor: pointer; text-align: left; }
+  .asst__chip:hover { border-style: solid; border-color: var(--accent); color: var(--accent); }
+
+  .asst__form { display: flex; gap: .5rem; align-items: flex-end; padding: .7rem .8rem .5rem 1.1rem; border-top: 1px solid var(--line); }
+  .asst__form textarea {
+    flex: 1; resize: none; max-height: 7.5rem; padding: .6rem .2rem; border: 0; background: transparent;
+    font: inherit; color: inherit; line-height: 1.4; outline: none;
+  }
+  .asst__form textarea::placeholder { color: #9b968d; }
+  .asst__send { flex: none; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 1.15rem; cursor: pointer; }
+  .asst__send:disabled { background: var(--line); color: var(--ink-2); cursor: default; }
+  .asst__fine { margin: 0; padding: 0 1.1rem .7rem; font-size: .72rem; color: var(--ink-2); }
+
+  /* Phones: the panel becomes a bottom sheet. */
+  @media (max-width: 560px) {
+    .asst { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+    .asst__panel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: min(88dvh, 680px); border-radius: 16px 16px 0 0; border-width: 1px 0 0; }
+  }
+</style>

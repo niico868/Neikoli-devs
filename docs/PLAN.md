@@ -57,6 +57,7 @@ neikoli/
 1. **Phase 1, public site**. 1a scaffold + hero (approved). 1a+ keepy-uppy game (done). 1b real content and motion for About, Work, Smuggler's Paradise, Services, Contact, building intensity down the page (done, awaiting approval). Still needed from Nico: project screenshots, Smuggler's Paradise designs/content/ethos/story, the Brussels Apparel build URL, a photo for About.
 2. **Phase 2, backend**: Supabase tables (leads, messages, bookings, projects, invoices, page_views) with RLS on every table; Cloudflare adapter.
 3. **Phase 3, contact**: message form → dashboard, Cal.com embed + webhook, then the chatbot (Neikoli's assistant).
+   - Chatbot (first version built): `worker/index.ts` serves the site and `POST /api/chat`. Knowledge and rules live in `worker/knowledge.ts` and read prices straight from `src/data/site.ts`. UI: `src/components/Assistant.astro` + `src/scripts/assistant.ts`. Answers come from Workers AI until a Cloudflare secret `ANTHROPIC_API_KEY` is added, then from Claude Haiku automatically. Leads are handed to Nico as pre-filled email/WhatsApp buttons until the Supabase `leads` table exists.
 4. **Phase 4, dashboard**: `/dashboard` behind Supabase login.
 5. **Launch**: connect neikoli.com in Cloudflare, analytics, real-phone test.
 
