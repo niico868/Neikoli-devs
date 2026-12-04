@@ -66,8 +66,12 @@ export const HERO_CONFIG = {
 
   scroll: {
     heroScrollVh: 220,       // how long (in viewport heights) the hero scroll story lasts
-    stretchScaleX: 1.6,      // peak horizontal stretch of each letter
-    spreadVw: 0.24,          // peak gap opened in the middle of the word (share of vw, min 240px)
+    // Rubber band: the whole word stretches as one piece (letters stay touching),
+    // then snaps back and shoots up into the top-left logo.
+    maxOffscreen: 0.3,       // at the peak, the end letters (N and I) may hang this share of their width off screen
+    thinAtPeak: 0.12,        // the word gets this much thinner at the peak, like a stretched band
+    snapEase: 'back.out(2.6)', // the release: overshoots a little narrower than normal, then settles
+    dockAt: 0.75,            // the word starts flying to the logo once it is this far back to normal size
   },
 
   // Keepy-uppy: single click/tap on the O drops a ball. Hold the pointer (mouse
