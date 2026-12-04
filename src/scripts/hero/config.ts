@@ -64,15 +64,13 @@ export const HERO_CONFIG = {
     strength: 1.4,           // gravity at a 45 degree tilt
   },
 
-  scroll: {
-    heroScrollVh: 220,       // how long (in viewport heights) the hero scroll story lasts
-    // Rubber band: the whole word stretches as one piece (letters stay touching),
-    // then snaps back and shoots up into the top-left logo.
-    maxOffscreen: 0.3,       // at the peak, the end letters (N and I) may hang this share of their width off screen
-    thinAtPeak: 0.16,        // at the peak the middle letters get this much shorter, like a stretched band thinning
-    thinAtEnds: 0.35,        // ...and the end letters thin only this share of that, so the middle bows in most
-    snapEase: 'back.out(2.6)', // the release: overshoots a little narrower than normal, then settles
-    dockAt: 0.75,            // the word starts flying to the logo once it is this far back to normal size
+    scroll: {
+    heroScrollVh: 220,
+    maxOffscreen: 1.5,
+    thinAtPeak: 0.50,
+    thinAtEnds: 0.08,
+    snapEase: 'elastic.out(1.2, 0.4)',
+    dockAt: 0.75,
   },
 
   // Keepy-uppy: single click/tap on the O drops a ball. Hold the pointer (mouse
