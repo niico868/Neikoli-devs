@@ -89,7 +89,7 @@ export const carePlans = [
   { name: 'Essential', ttd: 200, blurb: 'Hosting, backups, security, uptime monitoring.' },
   { name: 'Basic', ttd: 450, blurb: 'Essential, plus basic monthly SEO and 1 hour of edits.' },
   { name: 'Growth', ttd: 900, blurb: 'Basic, plus 3 hours of edits, a monthly report and analytics, and review management.' },
-  { name: 'Premium', ttd: null, ttdFrom: 2500, contact: true, blurb: 'Growth, plus 5 hours of edits, priority support, email marketing, conversion improvements and a monthly strategy call.' },
+  { name: 'Premium', ttd: 2500, contact: true, blurb: 'Growth, plus 5 hours of edits, priority support, email marketing, conversion improvements and a monthly strategy call.' },
 ];
 
 export interface AddOn { name: string; ttd: string; what: string; scope: string }
