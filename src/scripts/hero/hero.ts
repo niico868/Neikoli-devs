@@ -60,6 +60,8 @@ export class Hero {
   private buffer = '';
   private advCache = new Map<string, number>();
   private st = { sx: 1 };   // scroll-driven rubber-band stretch
+  private rel = { k: 0, d: 0 }; // release: k = snap-back (0 stretched, 1 home), d = flight to the nav (0 to 1)
+  private releaseTl: gsap.core.Timeline | null = null;
   private offsets: number[] = [];
 
   constructor(private root: HTMLElement) {
@@ -264,7 +266,7 @@ export class Hero {
 
   /** Rubber-band stretch: the word widens about its centre as one piece, so letters stay touching. */
   private computeOffsets() {
-    const { sx } = this.st;
+    const sx = this.sxNow();
     if (sx === 1) { this.offsets.fill(0); return; }
     const c = this.layout.left + this.layout.width / 2;
     for (const l of this.letters) this.offsets[l.index] = (l.homeX - c) * (sx - 1);
@@ -280,7 +282,7 @@ export class Hero {
 
     const isLetter = it.index >= 0;
     const ox = isLetter ? this.offsets[it.index] : 0;
-    const sx = (isLetter ? this.st.sx : 1) * (1 + it.squash);
+    const sx = (isLetter ? this.sxNow() : 1) * (1 + it.squash);
     const wp = isLetter && it.state === 'home' ? this.warp(it) : { sy: 1, turn: 0 };
     const sy = (1 - it.squash * 0.8) * wp.sy;
     const x = p.x - it.w / 2 + ox + ln.x;
@@ -600,9 +602,10 @@ export class Hero {
    * across the word (-1 left end, 0 centre, 1 right end). Returns the height factor, 1 at rest.
    */
   private thinAt(u: number) {
-    if (this.st.sx <= 1) return 1;
-    const t = Math.min(1, (this.st.sx - 1) / (this.peakSx() - 1));
-    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u); → change u * u to u * u * u * u;
+    const sx = this.sxNow();
+    if (sx <= 1) return 1;
+    const t = Math.min(1, (sx - 1) / (this.peakSx() - 1));
+    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u * u * u);
     return 1 - CFG.scroll.thinAtPeak * t * bow;
   }
 
@@ -620,7 +623,7 @@ export class Hero {
     const hl = this.thinAt((it.homeX - it.w / 2 - c) / half);
     const hr = this.thinAt((it.homeX + it.w / 2 - c) / half);
     // With perspective P, an edge pushed back by z looks P/(P+z) as tall. Solve for the turn.
-    const w = it.w * this.st.sx;
+    const w = it.w * this.sxNow();
     const k = gsap.utils.clamp(-0.5, 0.5, ((hr - hl) / (hr + hl)) * 2 * WARP_PERSPECTIVE / w);
     return { sy, turn: Math.asin(k) };
   }
@@ -638,18 +641,40 @@ export class Hero {
     return { x: r.left - s * L.left, y: capTop - s * L.top, s };
   }
 
+  /**
+   * Width factor actually drawn: the scrubbed stretch, pulled back home by the release.
+   * The elastic release overshoots k past 1, so the word briefly goes narrower than rest.
+   */
+  private sxNow() {
+    return 1 + (this.st.sx - 1) * (1 - this.rel.k);
+  }
+
+  /** Places the word along its flight to the nav. Recomputed every frame, so it lands even if the page keeps scrolling. */
+  private placeWord() {
+    const d = this.rel.d;
+    if (d <= 0) { gsap.set(this.wordEl, { x: 0, y: 0, scale: 1 }); return; }
+    const t = this.dock();
+    const drift = this.stage.getBoundingClientRect().top; // < 0 once the pin has ended
+    gsap.set(this.wordEl, { x: t.x * d, y: (t.y - drift) * d, scale: 1 + (t.s - 1) * d });
+  }
+
   private buildScroll() {
+    const S = CFG.scroll;
     const copy = this.root.querySelector<HTMLElement>('.hero__copy')!;
     const hintWrap = this.root.querySelector('.hero__hint-wrap');
     const controls = this.root.querySelector('.hero__controls');
     const logo = document.querySelector('[data-dock-target]');
     gsap.set(this.wordEl, { transformOrigin: '0 0' });
+    // Pinned distance = the stretch + the nudge that fires the release. Nothing else is pinned.
+    this.root.style.setProperty('--hero-scroll', `${S.stretchPx + S.releasePx}px`);
+    const top = () => this.root.getBoundingClientRect().top + window.scrollY;
 
+    // 1. Stretch, scrubbed by the wheel (~3 clicks).
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: this.root, start: 'top top', end: 'bottom bottom',
-        scrub: 0.6, invalidateOnRefresh → scrub: 0.2, invalidateOnRefresh,
+        trigger: this.root, start: () => top(), end: () => top() + S.stretchPx,
+        scrub: 0.2, invalidateOnRefresh: true,
         onUpdate: (self) => {
           const wasParked = this.scrollP > 0.015;
           this.scrollP = self.progress;
@@ -661,34 +686,34 @@ export class Hero {
         },
       },
     });
+    tl.to([hintWrap, controls, this.spawnEl], { autoAlpha: 0, duration: 0.1 }, 0)
+      // The whole word pulls wider like a rubber band. Resistance builds near the limit.
+      .to(this.st, { sx: () => this.peakSx(), duration: 1, ease: S.stretchEase }, 0)
+      // The tagline lifts away and is gone before the limit.
+      .to(copy, { y: () => -this.layout.height * 0.6, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0.04);
 
-    // Timeline positions are shares of the pinned hero scroll (0 to 1).
-    const STRETCH = 0.46, HOLD = 0.03, SNAP = 0.14, DOCK = 0.26;
-    const snapAt = STRETCH + HOLD;
-    // When the snap-back is CFG.scroll.dockAt of the way home, the word leaves for the logo.
-    const ease = gsap.parseEase(CFG.scroll.snapEase);
-    let lo = 0, hi = 1;
-    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < CFG.scroll.dockAt) lo = m; else hi = m; }
-    const dockAt = snapAt + SNAP * lo;
-    const docked = dockAt + DOCK;
-
-    tl.to([hintWrap, controls, this.spawnEl], { autoAlpha: 0, duration: 0.06 }, 0)
-      // 1. Stretch: the whole word pulls wider like a rubber band. Resistance builds near the limit.
-      .to(this.st, { sx: () => this.peakSx(), duration: STRETCH, ease: 'power2.out' }, 0) → change 'power2.out' to 'power3.out'
-      // The tagline lifts away and fades while the band stretches.
-      .to(copy, { y: () => -this.layout.height * 0.6, autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, 0.02)
-      // 2. Release: it snaps back, overshooting a touch narrower before settling.
-      .to(this.st, { sx: 1, duration: SNAP, ease: CFG.scroll.snapEase }, snapAt)
-      // 3. Three quarters of the way back, it shoots up into the top-left logo.
-      .to(this.wordEl, {
-        x: () => this.dock().x, y: () => this.dock().y, scale: () => this.dock().s,
-        duration: DOCK, ease: 'power2.out',
-      }, dockAt)
-      // 4. Hand over to the header logo the moment it lands; the page scroll carries on.
-      .to(logo, { opacity: 1, duration: 0.02 }, docked - 0.02)
-      .to(this.wordEl, { opacity: 0, duration: 0.02 }, docked - 0.02)
+    // 2 + 3. Release: one more scroll past the limit and it snaps back while shooting into the nav.
+    // Time-based, not scrubbed: the same quick snap however fast or slow the visitor scrolls.
+    const rt = gsap.timeline({ paused: true, onUpdate: () => this.placeWord() });
+    rt.to(this.rel, { k: 1, duration: S.snapSec, ease: S.snapEase }, 0)
+      .to(this.rel, { d: 1, duration: S.dockSec, ease: S.dockEase }, S.dockDelaySec)
+      // 4. Hand over to the header logo the moment it lands.
+      .set(logo, { opacity: 1 }, S.dockDelaySec + S.dockSec)
+      .set(this.wordEl, { opacity: 0 }, S.dockDelaySec + S.dockSec)
       .fromTo('[data-dock-builds]', { opacity: 0, x: -14, clipPath: 'inset(0 100% 0 0)' },
-        { opacity: 1, x: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.05, ease: 'power3.out' }, docked - 0.01);
+        { opacity: 1, x: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.35, ease: 'power3.out' }, S.dockDelaySec + S.dockSec);
+    this.releaseTl = rt;
+
+    ScrollTrigger.create({
+      trigger: this.root,
+      start: () => top() + S.stretchPx + S.releasePx - 1,
+      invalidateOnRefresh: true,
+      onEnter: () => rt.timeScale(1).play(),
+      // Scrolling back up: the word flies back out of the nav, stretched, and the wheel has it again.
+      onLeaveBack: () => rt.timeScale(1.6).reverse(),
+    });
+    // Coming back to the page already scrolled past the hero: start docked.
+    if (window.scrollY > top() + S.stretchPx + S.releasePx) rt.progress(1);
   }
 }
 

@@ -64,13 +64,21 @@ export const HERO_CONFIG = {
     strength: 1.4,           // gravity at a 45 degree tilt
   },
 
-    scroll: {
-    heroScrollVh: 220,
-    maxOffscreen: 1.5,
-    thinAtPeak: 0.50,
-    thinAtEnds: 0.08,
-    snapEase: 'elastic.out(1.2, 0.4)',
-    dockAt: 0.75,
+  // Scroll story: stretch with the wheel, then one more scroll snaps it back into the nav.
+  // A mouse wheel click scrolls about 100px, so stretchPx 300 = the stretch takes ~3 clicks.
+  scroll: {
+    stretchPx: 300,          // scroll distance of the stretch, in px (~3 wheel clicks)
+    releasePx: 24,           // scroll past the limit before the snap fires (the start of the 4th click)
+    maxOffscreen: 1.5,       // at peak, the N and last I hang this share of their width off screen
+    thinAtPeak: 0.50,        // how much the middle of the word thins at full stretch
+    thinAtEnds: 0.08,        // how much the ends thin, relative to the middle
+    stretchEase: 'power3.out',
+    // Release plays in real time, not with the scroll, so it is equally snappy for slow and fast scrollers.
+    snapEase: 'elastic.out(1.4, 0.32)', // the rubber band: overshoots narrower, wobbles, settles
+    snapSec: 0.75,
+    dockDelaySec: 0.04,      // the word starts flying to the nav this soon after the snap starts
+    dockSec: 0.55,
+    dockEase: 'power3.inOut',
   },
 
   // Keepy-uppy: single click/tap on the O drops a ball. Hold the pointer (mouse
