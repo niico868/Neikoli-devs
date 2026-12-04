@@ -59,7 +59,7 @@ export class Hero {
   private releaseQueue = new Set<Item>();
   private buffer = '';
   private advCache = new Map<string, number>();
-  private st = { sx: 1, gap: 0 };   // scroll-driven stretch
+  private st = { sx: 1 };   // scroll-driven rubber-band stretch
   private offsets: number[] = [];
 
   constructor(private root: HTMLElement) {
@@ -262,27 +262,12 @@ export class Hero {
     this.game.update();
   };
 
-  /** Scroll stretch: letters widen and the word splits around a gap between NEI and KOLI. */
+  /** Rubber-band stretch: the word widens about its centre as one piece, so letters stay touching. */
   private computeOffsets() {
-    const { sx, gap } = this.st;
-    const n = this.letters.length;
-    if (sx === 1 && gap === 0) { this.offsets.fill(0); return; }
-    const split = Math.ceil(n / 2) - 1; // last index of the left group
-    const seam = this.letters[split].homeX + this.letters[split].w / 2;
-    // As the gap opens, slide it to the centre of the screen so the tagline rises through it.
-    const splitX = seam + (this.W / 2 - seam) * Math.min(1, gap / this.gapPx());
-    let cur = splitX + gap / 2;
-    for (let i = split + 1; i < n; i++) {
-      const l = this.letters[i];
-      this.offsets[i] = cur + (l.w * sx) / 2 - l.homeX;
-      cur += l.w * sx;
-    }
-    cur = splitX - gap / 2;
-    for (let i = split; i >= 0; i--) {
-      const l = this.letters[i];
-      this.offsets[i] = cur - (l.w * sx) / 2 - l.homeX;
-      cur -= l.w * sx;
-    }
+    const { sx } = this.st;
+    if (sx === 1) { this.offsets.fill(0); return; }
+    const c = this.layout.left + this.layout.width / 2;
+    for (const l of this.letters) this.offsets[l.index] = (l.homeX - c) * (sx - 1);
   }
 
   private render(it: Item) {
@@ -296,11 +281,12 @@ export class Hero {
     const isLetter = it.index >= 0;
     const ox = isLetter ? this.offsets[it.index] : 0;
     const sx = (isLetter ? this.st.sx : 1) * (1 + it.squash);
-    const sy = 1 - it.squash * 0.8;
+    const wp = isLetter && it.state === 'home' ? this.warp(it) : { sy: 1, turn: 0 };
+    const sy = (1 - it.squash * 0.8) * wp.sy;
     const x = p.x - it.w / 2 + ox + ln.x;
     const y = p.y - it.h / 2 + ln.y;
     const a = it.body.angle + ln.r;
-    const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad)${wp.turn ? ` perspective(${WARP_PERSPECTIVE}px) rotateY(${wp.turn.toFixed(4)}rad)` : ''} scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     if (t !== it.last) { it.el.style.transform = t; it.last = t; }
   }
 
@@ -595,7 +581,50 @@ export class Hero {
 
   /* ---------- Scroll story ---------- */
 
-  private gapPx() { return Math.max(240, CFG.scroll.spreadVw * this.W); }
+  /**
+   * Peak stretch, worked out from the screen so the N and the last I hang at most
+   * CFG.scroll.maxOffscreen of their own (stretched) width past the screen edges.
+   */
+  private peakSx() {
+    const L = this.layout, k = CFG.scroll.maxOffscreen;
+    const c = L.left + L.width / 2;
+    const first = this.letters[0], last = this.letters[this.letters.length - 1];
+    const left = c / Math.max(1, c - L.left - k * first.w);
+    const right = (this.W - c) / Math.max(1, L.left + L.width - c - k * last.w);
+    return Math.max(1.05, Math.min(left, right));
+  }
+
+  /**
+   * Squash and stretch: as the word widens it gets shorter, most in the middle and least at
+   * the ends, like a rubber band thinning where it is pulled hardest. u is the position
+   * across the word (-1 left end, 0 centre, 1 right end). Returns the height factor, 1 at rest.
+   */
+  private thinAt(u: number) {
+    if (this.st.sx <= 1) return 1;
+    const t = Math.min(1, (this.st.sx - 1) / (this.peakSx() - 1));
+    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u);
+    return 1 - CFG.scroll.thinAtPeak * t * bow;
+  }
+
+  /**
+   * Height factor for a letter plus a small perspective turn, so its edge nearer the
+   * centre is shorter than its outer edge. Neighbouring letters then join into one smooth
+   * inward warp instead of a staircase of flat blocks.
+   */
+  private warp(it: Item) {
+    const L = this.layout;
+    const c = L.left + L.width / 2, half = L.width / 2;
+    const uC = (it.homeX - c) / half;
+    const sy = this.thinAt(uC);
+    if (sy === 1) return { sy, turn: 0 };
+    const hl = this.thinAt((it.homeX - it.w / 2 - c) / half);
+    const hr = this.thinAt((it.homeX + it.w / 2 - c) / half);
+    // With perspective P, an edge pushed back by z looks P/(P+z) as tall. Solve for the turn.
+    const w = it.w * this.st.sx;
+    const k = gsap.utils.clamp(-0.5, 0.5, ((hr - hl) / (hr + hl)) * 2 * WARP_PERSPECTIVE / w);
+    return { sy, turn: Math.asin(k) };
+  }
+
 
   /** Where the word must go (translate + scale about its top-left) to sit exactly on the header logo. */
   private dock() {
@@ -633,32 +662,38 @@ export class Hero {
       },
     });
 
+    // Timeline positions are shares of the pinned hero scroll (0 to 1).
+    const STRETCH = 0.46, HOLD = 0.03, SNAP = 0.14, DOCK = 0.26;
+    const snapAt = STRETCH + HOLD;
+    // When the snap-back is CFG.scroll.dockAt of the way home, the word leaves for the logo.
+    const ease = gsap.parseEase(CFG.scroll.snapEase);
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < CFG.scroll.dockAt) lo = m; else hi = m; }
+    const dockAt = snapAt + SNAP * lo;
+    const docked = dockAt + DOCK;
+
     tl.to([hintWrap, controls, this.spawnEl], { autoAlpha: 0, duration: 0.06 }, 0)
-      // 1. Stretch: letters widen and pull apart; the tagline rises through the gap.
-      .to(this.st, { sx: CFG.scroll.stretchScaleX, gap: () => this.gapPx(), duration: 0.38, ease: 'power2.inOut' }, 0)
-      .to(copy, {
-        y: () => {
-          const c = copy.getBoundingClientRect();
-          const wordMid = this.layout.top + this.layout.height / 2;
-          return wordMid - (c.top + c.height / 2) - this.layout.height * 0.9;
-        },
-        duration: 0.44,
-      }, 0.02)
-      .to(copy, { autoAlpha: 0, duration: 0.08 }, 0.38)
-      // 2. Snap back together.
-      .to(this.st, { sx: 1, gap: 0, duration: 0.12, ease: 'power4.in' }, 0.42)
-      // 3. Shrink and dock into the top-left logo.
+      // 1. Stretch: the whole word pulls wider like a rubber band. Resistance builds near the limit.
+      .to(this.st, { sx: () => this.peakSx(), duration: STRETCH, ease: 'power2.out' }, 0)
+      // The tagline lifts away and fades while the band stretches.
+      .to(copy, { y: () => -this.layout.height * 0.6, autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, 0.02)
+      // 2. Release: it snaps back, overshooting a touch narrower before settling.
+      .to(this.st, { sx: 1, duration: SNAP, ease: CFG.scroll.snapEase }, snapAt)
+      // 3. Three quarters of the way back, it shoots up into the top-left logo.
       .to(this.wordEl, {
         x: () => this.dock().x, y: () => this.dock().y, scale: () => this.dock().s,
-        duration: 0.34, ease: 'power3.inOut',
-      }, 0.56)
-      .to(logo, { opacity: 1, duration: 0.04 }, 0.92)
+        duration: DOCK, ease: 'power2.out',
+      }, dockAt)
+      // 4. Hand over to the header logo the moment it lands; the page scroll carries on.
+      .to(logo, { opacity: 1, duration: 0.02 }, docked - 0.02)
+      .to(this.wordEl, { opacity: 0, duration: 0.02 }, docked - 0.02)
       .fromTo('[data-dock-builds]', { opacity: 0, x: -14, clipPath: 'inset(0 100% 0 0)' },
-        { opacity: 1, x: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.05, ease: 'power3.out' }, 0.93)
-      .to(this.wordEl, { opacity: 0, duration: 0.04 }, 0.92)
-      .to({}, { duration: 0.04 }, 0.96); // hold, while the next section rises over the stage
+        { opacity: 1, x: 0, clipPath: 'inset(0 0% 0 0)', duration: 0.05, ease: 'power3.out' }, docked - 0.01);
   }
 }
+
+/** Perspective distance for the stretch warp, in px. Smaller exaggerates it. */
+const WARP_PERSPECTIVE = 900;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

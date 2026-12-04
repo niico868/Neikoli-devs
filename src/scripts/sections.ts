@@ -19,8 +19,8 @@ export function initSections() {
     kineticSnap();
     workRows();
     clientCards();
-    smugglersParadise(velocity);
-    kineticWave(velocity);
+    const spPin = smugglersParadise(velocity);
+    kineticWave(velocity, spPin);
     services();
     contactDoors();
     // Fonts change line lengths; measure again once they are in.
@@ -94,7 +94,7 @@ function workRows() {
   });
 }
 
-function smugglersParadise(v: { smooth: number }) {
+function smugglersParadise(v: { smooth: number }): ScrollTrigger | undefined {
   const section = document.querySelector<HTMLElement>('[data-sp]');
   if (!section) return;
   const pin = section.querySelector<HTMLElement>('[data-sp-pin]')!;
@@ -103,7 +103,7 @@ function smugglersParadise(v: { smooth: number }) {
   const marquee = section.querySelector<HTMLElement>('.sp__marquee-track')!;
 
   const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-  gsap.to(track, {
+  const run = gsap.to(track, {
     x: () => -distance(), ease: 'none',
     scrollTrigger: {
       trigger: section, start: 'top top', end: () => '+=' + (distance() + window.innerHeight * 0.4),
@@ -133,25 +133,55 @@ function smugglersParadise(v: { smooth: number }) {
     skew.forEach((f) => f(k * -14));
     stretch.forEach((f) => f(1 + Math.abs(k) * 0.35));
   });
+  return run.scrollTrigger;
 }
 
+/** Wave settings. Smuggler's Paradise runs hotter than Contact. */
+const WAVE = {
+  base: { reactivity: 1, maxAmp: 9, jitter: 0, follow: 0.35 },
+  // reactivity: px of lift per (80px/s) of scroll speed. 2 = twice as reactive as Contact.
+  // jitter: 0 is a clean sine; 1 gives each letter its own height, speed and phase.
+  sp: { reactivity: 2, maxAmp: 18, jitter: 1, follow: 0.22 },
+  spCalmFrom: 0.6,   // share of the pinned carousel scroll where the wave starts calming
+  spFlatAt: 0.7,     // ...and where the title sits on a straight line
+};
+
 /** Smuggler's Paradise and Contact: letters ripple with scroll speed. */
-function kineticWave(v: { smooth: number }) {
+function kineticWave(v: { smooth: number }, spPin?: ScrollTrigger) {
   document.querySelectorAll<HTMLElement>('[data-kinetic="wave"]').forEach((title) => {
     const cs = chars(title);
+    const isSp = !!spPin && !!title.closest('[data-sp]');
+    const cfg = isSp ? WAVE.sp : WAVE.base;
     gsap.from(cs, {
       yPercent: 110, autoAlpha: 0, ease: 'power4.out', stagger: 0.03,
       scrollTrigger: { trigger: title, start: 'top 95%', end: 'top 55%', scrub: 0.5 },
     });
-    const ys = cs.map((c) => gsap.quickTo(c, 'y', { duration: 0.35, ease: 'power2.out' }));
-    const sy = cs.map((c) => gsap.quickTo(c, 'scaleY', { duration: 0.35, ease: 'power2.out' }));
+    const ys = cs.map((c) => gsap.quickTo(c, 'y', { duration: cfg.follow, ease: 'power2.out' }));
+    const sy = cs.map((c) => gsap.quickTo(c, 'scaleY', { duration: cfg.follow, ease: 'power2.out' }));
+    // Per-letter personality: some letters jump much higher or dip lower than the plain wave.
+    const rnd = gsap.utils.random;
+    const gain = cs.map(() => 1 + cfg.jitter * rnd(-0.6, 0.9));
+    const phase = cs.map(() => cfg.jitter * rnd(0, Math.PI * 2));
+    const speed = cs.map(() => 9 * (1 + cfg.jitter * rnd(-0.35, 0.6)));
+    const flutter = cs.map(() => rnd(13, 23));
     let visible = false;
-    ScrollTrigger.create({ trigger: title, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
+    // The Smuggler's title sits inside the pinned carousel, so watch the whole section: a trigger
+    // on the title itself ignores the pin, switches off mid-carousel and froze the letters mid-wave.
+    const watch = isSp ? title.closest('[data-sp]')! : title;
+    ScrollTrigger.create({ trigger: watch, start: 'top bottom', end: 'bottom top', onToggle: (s) => { visible = s.isActive; } });
     gsap.ticker.add((time) => {
       if (!visible) return;
-      const amp = Math.min(Math.abs(v.smooth) / 80, 9);
+      // Smuggler's Paradise: the wave fades out over the carousel and is flat from WAVE.spFlatAt on.
+      let calm = 1;
+      if (isSp) {
+        const p = spPin!.progress;
+        calm = 1 - gsap.utils.clamp(0, 1, (p - WAVE.spCalmFrom) / (WAVE.spFlatAt - WAVE.spCalmFrom));
+        calm = calm * calm * (3 - 2 * calm); // smoothstep, so the letters ease onto the line
+      }
+      const amp = Math.min((Math.abs(v.smooth) / 80) * cfg.reactivity, cfg.maxAmp) * calm;
       cs.forEach((_, i) => {
-        const w = Math.sin(i * 0.7 + time * 9);
+        let w = Math.sin(i * 0.7 + time * speed[i] + phase[i]);
+        if (cfg.jitter) w = (w * 0.7 + Math.sin(time * flutter[i] + phase[i] * 1.7) * 0.3) * gain[i];
         ys[i](w * amp);
         sy[i](1 + Math.max(0, w) * amp / 70);
       });
