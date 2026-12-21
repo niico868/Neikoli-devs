@@ -198,10 +198,12 @@ function services() {
   });
   gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count);
+    const prefix = el.dataset.countPrefix ?? 'TT$';
+    const step = target < 5000 ? 10 : 50;
     const o = { n: 0 };
     gsap.to(o, {
       n: target, duration: 1.4, ease: 'power3.out',
-      onUpdate: () => { el.textContent = 'TT$' + Math.min(target, Math.round(o.n / 50) * 50).toLocaleString('en-US'); },
+      onUpdate: () => { el.textContent = prefix + (o.n >= target ? target : Math.min(target, Math.round(o.n / step) * step)).toLocaleString('en-US'); },
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
     });
   });

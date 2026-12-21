@@ -66,7 +66,7 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
   run
     .catch(async (err) => {
       console.error('chat failed', err);
-      await write("\n\nSorry, I couldn't answer that just now. You can reach Nico directly on WhatsApp or email below.");
+      await write("\n\nSorry, I couldn't answer that just now. You can reach Neikoli directly on WhatsApp or email below.");
     })
     .finally(() => writer.close());
 
@@ -96,7 +96,7 @@ async function streamClaude(apiKey: string, messages: ChatMessage[], write: (t: 
   }
   const final = await stream.finalMessage();
   if (final.stop_reason === 'refusal') {
-    await write("I can't help with that one, but Nico can. Reach out on WhatsApp or email below.");
+    await write("I can't help with that one, but Neikoli can. Reach out on WhatsApp or email below.");
   }
 }
 

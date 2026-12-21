@@ -133,8 +133,8 @@ export function initAssistant() {
       ].filter(Boolean).join('\n');
       const from = handoff.name ? ` from ${handoff.name}` : '';
       const mail = links.email.replace(/^mailto:/, '');
-      row.append(button('Email Nico these details', `mailto:${mail}?subject=${encodeURIComponent(`Project enquiry${from}`)}&body=${encodeURIComponent(lines)}`, true));
-      if (links.whatsapp) row.append(button('Send on WhatsApp', `${links.whatsapp}?text=${encodeURIComponent(`Hi Nico, project enquiry${from}.\n${lines}`)}`));
+      row.append(button('Email Neikoli these details', `mailto:${mail}?subject=${encodeURIComponent(`Project enquiry${from}`)}&body=${encodeURIComponent(lines)}`, true));
+      if (links.whatsapp) row.append(button('Send on WhatsApp', `${links.whatsapp}?text=${encodeURIComponent(`Hi Neikoli, project enquiry${from}.\n${lines}`)}`));
     }
     if (book) {
       if (links.call15) row.append(button('Book a 15-min intro', links.call15, !handoff));
@@ -186,7 +186,7 @@ export function initAssistant() {
       }
     } catch (err) {
       console.error('[assistant]', err);
-      raw ||= "I can't connect right now. You can reach Nico directly on WhatsApp or email in the contact section.";
+      raw ||= "I can't connect right now. You can reach Neikoli directly on WhatsApp or email in the contact section.";
     }
     li.classList.remove('msg--typing');
     li.textContent = visibleText(raw);

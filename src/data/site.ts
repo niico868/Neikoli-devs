@@ -35,23 +35,30 @@ export const work: WorkItem[] = [
   },
 ];
 
-export interface Package { name: string; price: number; tagline: string; includes: string[]; note?: string }
+export interface Package { name: string; usd: number; ttd: number; tagline: string; includes: string[]; note?: string; ownership: string }
+
+/** Exchange rate used everywhere on the site. Package prices below are set by hand and are not recalculated. */
+export const USD_TO_TTD = 6.78;
+/** Converts a TT$ amount to US$ at the site rate, to the nearest dollar. Used only where no US$ price was set by hand. */
+export const toUsd = (ttdAmount: number) => Math.round(ttdAmount / USD_TO_TTD);
 
 export const packages: Package[] = [
   {
-    name: 'Basic', price: 3500, tagline: 'A sharp, custom site that does the essentials well.',
+    name: 'Basic', usd: 486, ttd: 3295, tagline: 'A sharp, custom site that does the essentials well.',
     includes: [
       'Up to 3 custom-designed pages, mobile and desktop friendly',
       'Domain setup and launch',
       'Contact form, email sign-up and Google Maps location',
       'A simple product showcase or a booking request form',
       'SEO setup: sitemap, page titles and descriptions, brand information, privacy policy, Google Business profile',
+      'Domain and hosting for the first year',
       '2 rounds of revisions',
     ],
     note: 'Nothing elaborate: no custom features.',
+    ownership: 'I keep the code. Your site runs on a monthly care plan, which keeps it online after launch.',
   },
   {
-    name: 'Intermediate', price: 6500, tagline: 'Your site plus the tools to run bookings and messages.',
+    name: 'Intermediate', usd: 1287, ttd: 8726, tagline: 'Your site plus the tools to run bookings and messages.',
     includes: [
       'Everything in Basic',
       'Up to 8 custom-designed pages, plus up to a dozen subdomain or product pages',
@@ -59,18 +66,24 @@ export const packages: Package[] = [
       'Website animations',
       'Basic business dashboard: view bookings, messages and a calendar of appointment days',
       'Automatic email confirmations',
+      'Domain and hosting for the first year',
+      '2 rounds of revisions',
     ],
     note: 'No online card payments: that is Premium or an add-on.',
+    ownership: 'I keep the code. Your site runs on a monthly care plan, which keeps it online after launch.',
   },
   {
-    name: 'Premium', price: 9500, tagline: 'The works.',
+    name: 'Premium', usd: 2306, ttd: 15635, tagline: 'The works.',
     includes: [
       'Everything in Intermediate',
       'Up to 24 pages, plus any subdomains needed',
+      'Domain and premium hosting for the first year, with SSL, security tools and backups',
       'Online payments and checkout',
       'Advanced security: logins, roles and data protection',
       'Fully interactive business dashboard with follow-up, reminder, and notification alerts',
+      '30 days of support after launch',
     ],
+    ownership: 'You own the code after launch. A care plan is optional.',
   },
 ];
 
@@ -92,54 +105,62 @@ export const carePlans = [
   { name: 'Premium', ttd: 2500, contact: true, blurb: 'Growth, plus 5 hours of edits, priority support, email marketing, conversion improvements and a monthly strategy call.' },
 ];
 
-export interface AddOn { name: string; ttd: string; what: string; scope: string }
+export interface AddOn { name: string; ttd: string; usd: string; what: string; scope: string }
 
 export const addOns: AddOn[] = [
   {
     name: 'Advanced SEO',
     ttd: 'from TT$1,000/month',
+    usd: 'from US$147/month',
     what: 'Keyword tracking, on-page optimisation, technical audits, monthly reporting',
     scope: 'Keyword tracking, on-page optimization, technical audits, website structure, metadata, performance monitoring, monthly reporting.',
   },
   {
     name: 'Meta Ads Management',
     ttd: 'from TT$800/month',
+    usd: 'from US$118/month',
     what: 'Facebook and Instagram ads. Ad spend billed separately.',
     scope: 'Basic: TT$800/month. Multiple campaigns: TT$1,200–1,800/month. Advanced: custom quote. Ad spend billed separately.',
   },
   {
     name: 'Content Production',
     ttd: 'from TT$1,200/month',
+    usd: 'from US$177/month',
     what: 'Social posts, blog content, video and reels',
     scope: '4–6 posts: TT$900–1,200/month. 8–12 posts: TT$1,200–1,800/month. Video/reels: TT$2,000+/month.',
   },
   {
     name: 'Email Marketing',
     ttd: 'from TT$450/month',
+    usd: 'from US$66/month',
     what: 'Campaign creation, automated sequences, performance monitoring',
     scope: 'Campaign creation & design, segmentation, automated sequences, performance monitoring, conversion optimization. Initial automation setup quoted separately.',
   },
   {
     name: 'AI Chatbot Integration',
     ttd: 'TT$1,000 one-time setup',
+    usd: 'US$147 one-time setup',
     what: 'Chatbot configured and deployed on your site',
     scope: 'Configuration, website integration, basic conversation flows, business info/FAQs, testing & deployment. Complex integrations quoted separately.',
   },
   {
     name: 'Chatbot Maintenance',
     ttd: 'from TT$300/month',
+    usd: 'from US$44/month',
     what: 'Ongoing updates, flow improvements, monitoring',
     scope: 'Ongoing chatbot updates, conversation flow improvements, performance monitoring.',
   },
   {
     name: 'Review Management',
     ttd: 'from TT$350/month',
+    usd: 'from US$52/month',
     what: 'Monitor and respond to reviews, monthly summary',
     scope: 'Monitoring & responding to reviews, basic reputation monitoring, monthly summary.',
   },
   {
     name: 'Analytics + Strategy Call',
     ttd: 'TT$250/hour',
+    usd: 'US$37/hour',
     what: 'Analytics review, recommendations, 1-hour call, follow-up summary',
     scope: 'Analytics review, performance issue diagnosis, recommendations, 1-hour call, follow-up summary.',
   },
@@ -149,14 +170,14 @@ export const addOns: AddOn[] = [
  * Meta ads estimator. Rates follow common small-business agency pricing (2025–26).
  */
 export const metaAdsRates = {
-  usdToTtd: 6.8,
+  usdToTtd: USD_TO_TTD,
   managementBase: 250,
   perActiveAd: 35,
   creative: { image: 45, video: 120 },
   minSpendPerDayUsd: 5,
 };
 
-export const usd = (n: number) => '$' + n.toLocaleString('en-US');
+export const usd = (n: number) => 'US$' + n.toLocaleString('en-US');
 export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
 
 export interface Client {

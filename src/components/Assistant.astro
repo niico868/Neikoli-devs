@@ -5,7 +5,7 @@
  *    sits on the hero's own controls), and any [data-open-assistant] button opens it too.
  *  - Talks to POST /api/chat (worker/index.ts), which streams plain text back.
  *  - The assistant can end a reply with <handoff>{...}</handoff> and/or <book/>; those
- *    lines are hidden and turned into buttons (email / WhatsApp to Nico, Cal.com calls).
+ *    lines are hidden and turned into buttons (email / WhatsApp to Neikoli, Cal.com calls).
  *  - The conversation survives a page reload in the same tab (sessionStorage).
  * Logic lives in src/scripts/assistant.ts.
  */
@@ -34,7 +34,7 @@ const starters = [
     <header class="asst__head">
       <div>
         <p class="asst__title" id="asst-title">Neikoli's assistant</p>
-        <p class="asst__sub">Prices, packages and getting started. Nico reads every lead.</p>
+        <p class="asst__sub">Prices, packages and getting started. Neikoli reads every lead.</p>
       </div>
       <button class="asst__icon" type="button" data-asst-reset aria-label="Start a new chat" title="New chat">↺</button>
       <button class="asst__icon" type="button" data-asst-close aria-label="Close chat">✕</button>
@@ -53,7 +53,7 @@ const starters = [
       <textarea id="asst-input" rows="1" maxlength="1200" placeholder="Type your question…" data-asst-input required></textarea>
       <button class="asst__send" type="submit" data-asst-send aria-label="Send">→</button>
     </form>
-    <p class="asst__fine">AI answers can be wrong. Nico confirms prices and timelines.</p>
+    <p class="asst__fine">AI answers can be wrong. Neikoli confirms prices and timelines.</p>
   </section>
 </div>
 
