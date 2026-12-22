@@ -9,10 +9,10 @@ import { packages, standaloneProducts, carePlans, addOns, work, contact, usd, tt
 const list = (items: string[]) => items.map((i) => `  - ${i}`).join('\n');
 
 const pkgText = packages
-  .map((p) => `${p.name}: ${usd(p.price)} USD, one-time. ${p.tagline}\n${list(p.includes)}${p.note ? `\n  Note: ${p.note}` : ''}`)
+  .map((p) => `${p.name}: ${ttd(p.price)} (Trinidad and Tobago dollars), one-time. ${p.tagline}\n${list(p.includes)}${p.note ? `\n  Note: ${p.note}` : ''}`)
   .join('\n\n');
 
-const standaloneText = standaloneProducts.map((s) => `${s.name}: ${usd(s.price)} USD. ${s.description}`).join('\n');
+const standaloneText = standaloneProducts.map((s) => `${s.name}: ${ttd(s.price)} (Trinidad and Tobago dollars), one-time. ${s.description}`).join('\n');
 
 const careText = carePlans
   .map((c) => `${c.name}: ${ttd(c.ttd)}/month${'contact' in c && c.contact ? ' (talk to Nico to set up)' : ''}. ${c.blurb}`)
@@ -40,7 +40,7 @@ Nico watched the family's small businesses run on hard work and word of mouth wi
 # Work (point people to the Work section of the site to see these)
 ${workText}
 
-# Build packages (USD, one-time)
+# Build packages (TTD, one-time). Every price on the site is in Trinidad and Tobago dollars. If someone asks in US dollars, convert at about TT$6.8 to US$1 and say it is approximate.
 ${pkgText}
 
 # Standalone product
