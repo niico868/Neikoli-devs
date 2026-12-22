@@ -153,10 +153,18 @@ function tone(t: number, f: number, type: OscillatorType, vol: number, dur: numb
 }
 const SFX: Record<string, () => void> = {
   tick() { const t = A.ctx!.currentTime; tone(t, 2600, 'sine', 0.05, 0.025); hiss(t, 6000, 'highpass', 0.012, 0.04, sfxOut); },
+  step() { const t = A.ctx!.currentTime; tone(t, 1900, 'triangle', 0.09, 0.018, 1200); hiss(t, 4200, 'bandpass', 0.015, 0.07, sfxOut); },
   click() { const t = A.ctx!.currentTime; tone(t, 1320, 'sine', 0.08, 0.06, 880); },
   toggle() { const t = A.ctx!.currentTime; tone(t, 880, 'triangle', 0.06, 0.05); tone(t + 0.045, 1319, 'triangle', 0.06, 0.07); },
   submit() { const t = A.ctx!.currentTime; [880, 1109, 1319, 1760].forEach((f, i) => tone(t + i * 0.07, f, 'triangle', 0.06, 0.35)); },
 };
+/* Haptics: a tiny buzz on taps and slider steps. Android browsers support it; iPhone Safari
+   has no vibration for websites, so there it is sound only. */
+const HAPTIC = { tap: 8, toggle: 12, step: 5, submit: [10, 40, 18] as number[] };
+function buzz(p: number | number[]) {
+  try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(p); } catch { /* not supported */ }
+}
+
 export function playSfx(name: string) { if (A.on && A.ctx && SFX[name]) SFX[name](); }
 
 /* ---------- On / off ---------- */
@@ -195,14 +203,24 @@ export function initSound() {
   document.addEventListener('click', (e) => {
     const el = (e.target as Element).closest('button, a.btn, [role="button"]');
     if (!el || el === b || el.closest('[data-gate]')) return;
-    if (el.hasAttribute('aria-pressed')) playSfx('toggle');
-    else if (el.matches('button[type="submit"]')) return; // the form decides: sent = chime
-    else playSfx('click');
+    if (el.hasAttribute('aria-pressed')) { playSfx('toggle'); buzz(HAPTIC.toggle); }
+    else if (el.matches('button[type="submit"]')) buzz(HAPTIC.tap); // the form decides: sent = chime
+    else { playSfx('click'); buzz(HAPTIC.tap); }
   });
   document.addEventListener('change', (e) => {
-    if ((e.target as Element).matches('input[type="checkbox"], input[type="radio"], select')) playSfx('tick');
+    if ((e.target as Element).matches('input[type="checkbox"], input[type="radio"], select')) { playSfx('tick'); buzz(HAPTIC.toggle); }
   });
-  document.addEventListener('nk:sound', (e) => playSfx((e as CustomEvent).detail));
+  // Sliders (the ad journey calculator and any other): a tick and a buzz on every step, like a dial clicking.
+  const last = new WeakMap<HTMLInputElement, string>();
+  document.addEventListener('input', (e) => {
+    const r = e.target as HTMLInputElement;
+    if (!r.matches?.('input[type="range"]')) return;
+    if (last.get(r) === r.value) return;
+    last.set(r, r.value); playSfx('step'); buzz(HAPTIC.step);
+  });
+  document.addEventListener('nk:sound', (e) => {
+    const n = (e as CustomEvent).detail; playSfx(n); if (n === 'submit') buzz(HAPTIC.submit);
+  });
 
   initGate();
 
@@ -229,7 +247,8 @@ function initGate() {
   const root = document.documentElement;
   gate.hidden = false; root.classList.add('gate-open');
   const enter = gate.querySelector<HTMLButtonElement>('[data-gate-sound]')!;
-  enter.focus({ preventScroll: true });
+  // Focus the dialog itself so keyboard users land inside it, without a focus ring drawn round the logo on load.
+  gate.tabIndex = -1; gate.focus({ preventScroll: true });
 
   const close = (withSound: boolean) => {
     if (!root.classList.contains('gate-open')) return;

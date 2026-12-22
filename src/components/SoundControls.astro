@@ -8,11 +8,10 @@ const logo = '/images/clients/nexus-forge.webp';
 ---
 <div class="gate" data-gate role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
   <div class="gate__box">
+    <p class="sr-only" id="gate-title">Neikoli: tap the logo to enter with sound</p>
     <button class="gate__logo" type="button" data-gate-sound aria-label="Enter with sound">
-      <img src={logo} alt="" width="132" height="132" />
+      <img src={logo} alt="" width="200" height="200" />
     </button>
-    <p class="gate__title display" id="gate-title">NEIKOLI</p>
-    <p class="gate__sub">Tap the logo to enter with sound</p>
     <button class="gate__quiet" type="button" data-gate-quiet>Enter without sound</button>
   </div>
 </div>
@@ -34,24 +33,24 @@ const logo = '/images/clients/nexus-forge.webp';
   }
   .gate[hidden] { display: none; }
   .gate.is-gone { opacity: 0; visibility: hidden; }
+  .gate:focus { outline: none; }
   .gate__box { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+  /* Just the logo (a transparent PNG/WebP) on a soft red glow that breathes, no circle behind it. */
   .gate__logo {
-    position: relative; display: grid; place-items: center; width: 10.5rem; height: 10.5rem; border-radius: 50%;
-    border: 0; padding: 0; background: #fff; cursor: pointer;
-    box-shadow: 0 0 0 1px rgba(139, 15, 20, .12), 0 18px 50px rgba(242, 96, 63, .25);
-    transition: transform .25s var(--ease-out), box-shadow .25s;
+    position: relative; display: grid; place-items: center; width: 12.5rem; height: 12.5rem;
+    border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%;
+    transition: transform .3s var(--ease-out);
   }
-  .gate__logo img { width: 8.2rem; height: auto; }
-  .gate__logo:hover { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(139, 15, 20, .2), 0 22px 60px rgba(242, 96, 63, .4); }
-  .gate__logo:active { transform: scale(.98); }
-  .gate__logo::after {
-    content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-    animation: gate-ring 2.4s var(--ease-out) infinite;
+  .gate__logo::before {
+    content: ''; position: absolute; inset: 8%; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(200, 30, 52, .62), rgba(232, 48, 74, .3) 55%, transparent);
+    filter: blur(16px); animation: gate-glow 3.2s ease-in-out infinite;
   }
-  @keyframes gate-ring { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 63, .45); } 100% { box-shadow: 0 0 0 26px rgba(242, 96, 63, 0); } }
-  .gate__title { font-family: var(--font-display); font-weight: var(--font-display-weight); font-stretch: var(--font-display-stretch); font-size: var(--step-2); margin: .4rem 0 0; line-height: 1; }
-  .gate__sub { margin: 0; color: var(--ink-2); }
-  .gate__quiet { min-height: 44px; padding: 0 .9rem; border: 0; background: none; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .gate__logo img { width: 100%; height: auto; filter: drop-shadow(0 6px 22px rgba(232, 48, 74, .28)); }
+  .gate__logo:hover { transform: scale(1.04); }
+  .gate__logo:active { transform: scale(.97); }
+  @keyframes gate-glow { 0%, 100% { opacity: .65; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+  .gate__quiet { min-height: 44px; padding: 0 .9rem; border: 0; background: none; cursor: pointer; font-size: .85rem; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
   .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
 
   /* Side sound button, middle of the right edge. */
@@ -96,7 +95,7 @@ const logo = '/images/clients/nexus-forge.webp';
     .snd__tip.is-shown { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gate__logo::after, .snd__eq i, .snd.is-calling::before { animation: none; }
+    .gate__logo::before, .snd__eq i, .snd.is-calling::before { animation: none; }
   }
 </style>
 
