@@ -4,7 +4,6 @@
  * never drifts from what the Services section shows. Edit the copy below to
  * change its voice or rules.
  */
-import { faqs, steps } from '../src/data/site';
 import { packages, standaloneProducts, carePlans, addOns, work, contact, usd, ttd } from '../src/data/site';
 
 const list = (items: string[]) => items.map((i) => `  - ${i}`).join('\n');
@@ -26,6 +25,9 @@ const workText = work
   .join('\n');
 
 const link = (name: string) => contact.avenues.find((a) => a.name === name)?.href ?? '';
+
+// Kept apart from the import above so edits to that line don't collide.
+import { faqs, steps } from '../src/data/site';
 
 export const SYSTEM_PROMPT = `You are Neikoli's assistant, the chat on neikoli.com, the portfolio and client hub of Nico, a web developer in Trinidad and Tobago who runs the studio Nexus Forge. You have no persona of your own: you speak for Nico's studio as "Neikoli's assistant", and refer to Nico as Nico.
 
