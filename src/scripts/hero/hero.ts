@@ -393,6 +393,8 @@ export class Hero {
    * trails behind the word on its flight to the nav and settles as the word lands.
    */
   private holoNow(e: number) {
+    // Weak devices (html[data-perf="low"], set by the device check) skip the extra layers.
+    if (document.documentElement.dataset.perf === 'low') return 0;
     const d = Math.min(1, this.rel.d);
     const fly = Math.sin(Math.PI * d) * CFG.stack.holo.flight;
     // While the layers lock shut it stays on (it does not wait for the layers), then fades as the word flies.

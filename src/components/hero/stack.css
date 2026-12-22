@@ -17,3 +17,6 @@
   filter: none;
   background: radial-gradient(closest-side, var(--accent), transparent);
 }
+
+/* Weak devices: no extra layers (html[data-perf="low"] comes from the site's device check). */
+html[data-perf="low"] .hero .glyph__holo { display: none; }
