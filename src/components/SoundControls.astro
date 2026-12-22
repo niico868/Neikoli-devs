@@ -38,21 +38,21 @@ const logo = '/images/clients/nexus-forge.webp';
   .gate__logo {
     position: relative; display: grid; place-items: center; width: 10.5rem; height: 10.5rem; border-radius: 50%;
     border: 0; padding: 0; background: #fff; cursor: pointer;
-    box-shadow: 0 0 0 1px rgba(11, 47, 107, .12), 0 18px 50px rgba(30, 155, 240, .25);
+    box-shadow: 0 0 0 1px rgba(139, 15, 20, .12), 0 18px 50px rgba(242, 96, 63, .25);
     transition: transform .25s var(--ease-out), box-shadow .25s;
   }
   .gate__logo img { width: 8.2rem; height: auto; }
-  .gate__logo:hover { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(11, 47, 107, .2), 0 22px 60px rgba(30, 155, 240, .4); }
+  .gate__logo:hover { transform: scale(1.04); box-shadow: 0 0 0 1px rgba(139, 15, 20, .2), 0 22px 60px rgba(242, 96, 63, .4); }
   .gate__logo:active { transform: scale(.98); }
   .gate__logo::after {
     content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
     animation: gate-ring 2.4s var(--ease-out) infinite;
   }
-  @keyframes gate-ring { 0% { box-shadow: 0 0 0 0 rgba(30, 155, 240, .45); } 100% { box-shadow: 0 0 0 26px rgba(30, 155, 240, 0); } }
+  @keyframes gate-ring { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 63, .45); } 100% { box-shadow: 0 0 0 26px rgba(242, 96, 63, 0); } }
   .gate__title { font-family: var(--font-display); font-weight: var(--font-display-weight); font-stretch: var(--font-display-stretch); font-size: var(--step-2); margin: .4rem 0 0; line-height: 1; }
   .gate__sub { margin: 0; color: var(--ink-2); }
   .gate__quiet { min-height: 44px; padding: 0 .9rem; border: 0; background: none; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-  .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #1e9bf0; outline-offset: 4px; }
+  .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
 
   /* Side sound button, middle of the right edge. */
   .snd {
@@ -64,16 +64,16 @@ const logo = '/images/clients/nexus-forge.webp';
   }
   .snd:hover { width: 3.5rem; }
   .snd__logo { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: box-shadow .3s; }
-  .snd.is-on .snd__logo { box-shadow: 0 0 0 2px #1e9bf0; }
+  .snd.is-on .snd__logo { box-shadow: 0 0 0 2px #e8304a; }
   .snd__eq { display: flex; gap: 3px; align-items: flex-end; height: 1.1rem; }
   .snd__eq i { width: 3px; height: .55rem; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: snd-idle 1.6s ease-in-out infinite; transition: transform .1s; }
   .snd__eq i:nth-child(2) { animation-delay: .2s; } .snd__eq i:nth-child(3) { animation-delay: .4s; } .snd__eq i:nth-child(4) { animation-delay: .6s; }
-  .snd.is-on .snd__eq i { animation: none; height: .8rem; background: #3ceafc; }
+  .snd.is-on .snd__eq i { animation: none; height: .8rem; background: #f2603f; }
   @keyframes snd-idle { 0%, 100% { transform: scaleY(.6); } 50% { transform: scaleY(1.4); } }
   .snd__lbl { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .03em; }
   .snd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
   .snd.is-calling::before { animation: snd-ring 1.8s var(--ease-out) 3; }
-  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(30, 155, 240, .6); } 100% { box-shadow: 0 0 0 16px rgba(30, 155, 240, 0); } }
+  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 63, .6); } 100% { box-shadow: 0 0 0 16px rgba(242, 96, 63, 0); } }
   .snd__tip {
     position: fixed; right: 3.9rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
     background: var(--ink); color: var(--paper); padding: .55rem .8rem; border-radius: 6px; font-size: .85rem; white-space: nowrap;
