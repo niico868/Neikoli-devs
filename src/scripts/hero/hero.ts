@@ -5,6 +5,7 @@ import { ensureFonts, layoutWord, measureAdvances, sampleGlyph, type WordLayout 
 import { Fx } from './fx';
 import { RevealCard } from './reveal';
 import { KeepyUppy } from './keepy';
+import { Powers } from './powers';
 
 const { Engine, Bodies, Body, Composite, Constraint, Events, Sleeping } = Matter;
 const STEP = 1000 / 60;
@@ -26,7 +27,14 @@ interface Item {
   lean: { x: number; y: number; r: number; tx: number; ty: number; tr: number };
   squash: number;
   last: string;             // last transform written, to skip identical writes
+  layers: Layer[];          // horizontal bands of the letter (empty for typed characters)
+  ghost: HTMLElement | null; // accent copy of the letter that shows through when the layers shear apart
+  ghostOp: number;
+  split: boolean;           // true while the layers are drawn apart (otherwise the solid copy shows)
 }
+
+/** One horizontal band of a letter. x/v is its sideways spring; hold delays it during the intro. */
+interface Layer { el: HTMLElement; x: number; v: number; hold: number; last: string }
 
 interface Drag {
   item: Item; id: number; x0: number; y0: number; started: boolean;
@@ -40,6 +48,7 @@ export class Hero {
   private fx: Fx;
   private card: RevealCard;
   private game!: KeepyUppy;
+  private powers!: Powers;
   private tapTimer = 0;
 
   private engine = Engine.create({ enableSleeping: true });
@@ -59,10 +68,14 @@ export class Hero {
   private releaseQueue = new Set<Item>();
   private buffer = '';
   private advCache = new Map<string, number>();
-  private st = { sx: 1 };   // scroll-driven rubber-band stretch
-  private rel = { k: 0, d: 0 }; // release: k = snap-back (0 stretched, 1 home), d = flight to the nav (0 to 1)
+  private ex = { t: 0 };    // scroll-driven exploded view of the stack (0 solid, 1 fully apart)
+  private rel = { k: 0, d: 0 }; // release: k = layers lock back together (0 apart, 1 solid), d = flight to the nav (0 to 1)
   private releaseTl: gsap.core.Timeline | null = null;
   private offsets: number[] = [];
+  private labelsEl!: HTMLElement;
+  private labels: HTMLElement[] = [];
+  private labelsLast = -1;
+  private ptr = { x: 0, y: 0, t: 0, has: false };
 
   constructor(private root: HTMLElement) {
     this.stage = root.querySelector('[data-stage]')!;
@@ -90,6 +103,15 @@ export class Hero {
     this.buildScroll();
     new IntersectionObserver(([e]) => { this.inView = e.isIntersecting; }).observe(this.root);
     this.root.querySelector('[data-reset]')!.addEventListener('click', () => this.reset());
+    this.powers = new Powers({
+      root: this.root, stage: this.stage,
+      layout: () => this.layout,
+      letterEl: (i) => this.letters[i].el,
+      nudge: (i, px) => { const it = this.letters[i]; if (it) this.nudge(it, px); },
+      ripple: () => this.ripple(),
+      burst: (x, y, n, spread) => this.fx.burstAt(x, y, n, spread),
+      size: () => ({ W: this.W, H: this.H }),
+    });
     this.game = new KeepyUppy({ engine: this.engine, stage: this.stage, size: () => ({ W: this.W, H: this.H }), wordBox: () => ({ top: this.layout.top, bottom: this.layout.top + this.layout.height }) }, this.root);
 
     gsap.ticker.add(this.tick);
@@ -111,13 +133,33 @@ export class Hero {
       el.type = 'button';
       el.className = 'letter';
       const reveal = CFG.reveals[i];
-      el.setAttribute('aria-label', `${box.char}: ${reveal?.title ?? ''}. Opens a card.${i === CFG.game.letterIndex ? ' Tap once with a mouse or finger to play keepy-uppy.' : ''}`);
+      el.setAttribute('aria-label', `${box.char}: ${reveal?.title ?? ''}. Opens a card.${i === CFG.game.letterIndex ? ' Tap once with a mouse or finger to play keepy-uppy.' : ' Tap once with a mouse or finger for its power.'}`);
+      // The letter is drawn as a stack of horizontal layers over an accent "core" copy.
       const glyph = document.createElement('span');
-      glyph.className = 'glyph display';
+      glyph.className = 'glyph glyph--stack display';
       glyph.setAttribute('aria-hidden', 'true');
-      glyph.textContent = box.char;
+      const ghost = document.createElement('span');
+      ghost.className = 'glyph__ghost';
+      ghost.textContent = box.char;
+      glyph.appendChild(ghost);
+      // One solid copy is shown while every layer is in register, so no seams can show at rest.
+      const solid = document.createElement('span');
+      solid.className = 'glyph__solid';
+      solid.textContent = box.char;
+      glyph.appendChild(solid);
+      const layers: Layer[] = Array.from({ length: CFG.stack.layers }, () => {
+        const band = document.createElement('span');
+        band.className = 'glyph__layer';
+        const ink = document.createElement('span');
+        ink.className = 'glyph__ink';
+        ink.textContent = box.char;
+        band.appendChild(ink);
+        glyph.appendChild(band);
+        return { el: band, x: 0, v: 0, hold: 0, last: '' };
+      });
       el.appendChild(glyph);
       this.wordEl.appendChild(el);
+      el.addEventListener('focus', () => this.nudge(item, 9));
       el.addEventListener('click', (e) => {
         if ((e as MouseEvent).detail === 0) this.openReveal(item, true); // keyboard activation only
       });
@@ -125,11 +167,38 @@ export class Hero {
         el, glyph, body: null as unknown as Matter.Body, w: 0, h: 0, index: i,
         homeX: 0, homeY: 0, state: 'home', tween: null,
         lean: { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 }, squash: 0, last: '',
+        layers, ghost, ghostOp: -1, split: true,
       };
       this.sizeLetter(item);
       return item;
     });
     this.offsets = this.letters.map(() => 0);
+
+    // Exploded-view labels: one per layer of the stack, shown only while the word is pulled apart.
+    this.labelsEl?.remove();
+    this.labelsEl = document.createElement('div');
+    this.labelsEl.className = 'hero__layers';
+    this.labelsEl.setAttribute('aria-hidden', 'true');
+    this.labels = CFG.stack.labels.slice(0, CFG.stack.layers).map((text, i) => {
+      const row = document.createElement('span');
+      row.className = 'hero__layer-label';
+      row.innerHTML = `<span class="hero__layer-n">${String(i + 1).padStart(2, '0')}</span><span class="hero__layer-t"></span><span class="hero__layer-rule"></span>`;
+      row.querySelector('.hero__layer-t')!.textContent = text;
+      this.labelsEl.appendChild(row);
+      return row;
+    });
+    this.wordEl.appendChild(this.labelsEl);
+    this.labelsLast = -1;
+  }
+
+  /** Band geometry for the current layout: each layer's top and height inside the letter box. */
+  private band(i: number) {
+    const n = CFG.stack.layers, h = this.layout.letters[0].h;
+    const pad = h * 0.12; // room for overshoot (the O dips below the baseline and above the cap line)
+    const top = i === 0 ? -pad : (h * i) / n;
+    // Inner bands overlap the next one by a pixel, so no hairline seam shows while they are in register.
+    const bottom = i === n - 1 ? h + pad : (h * (i + 1)) / n + 1.5;
+    return { top, height: bottom - top };
   }
 
   /** Apply the current layout to a letter: element size, glyph offset, and a fresh static body at home. */
@@ -138,7 +207,20 @@ export class Hero {
     const box = L.letters[item.index];
     item.w = box.w; item.h = box.h; item.homeX = box.homeX; item.homeY = box.homeY;
     Object.assign(item.el.style, { width: box.w + 'px', height: box.h + 'px' });
-    Object.assign(item.glyph.style, { fontSize: L.fontSize + 'px', top: box.glyphTop + 'px' });
+    if (item.layers.length) {
+      const padX = box.h * 0.2;
+      Object.assign(item.glyph.style, { fontSize: L.fontSize + 'px', top: '0px', width: box.w + 'px', height: box.h + 'px' });
+      item.ghost!.style.top = box.glyphTop + 'px';
+      (item.ghost!.nextElementSibling as HTMLElement).style.top = box.glyphTop + 'px';
+      item.layers.forEach((ly, i) => {
+        const b = this.band(i);
+        Object.assign(ly.el.style, { top: b.top + 'px', height: b.height + 'px', left: -padX + 'px', width: box.w + padX * 2 + 'px' });
+        Object.assign((ly.el.firstChild as HTMLElement).style, { top: box.glyphTop - b.top + 'px', left: padX + 'px' });
+        ly.last = '';
+      });
+    } else {
+      Object.assign(item.glyph.style, { fontSize: L.fontSize + 'px', top: box.glyphTop + 'px' });
+    }
     if (item.body) Composite.remove(this.engine.world, item.body);
     item.tween?.kill(); item.tween = null;
     item.state = 'home';
@@ -182,6 +264,7 @@ export class Hero {
     if (this.W === prevW && Math.abs(this.H - prevH) < 140) return;
     this.card.close(false, true);
     this.game.park();
+    this.powers.stop();
     this.endDrag();
     this.layout = layoutWord(CFG, this.W, this.H);
     this.letters.forEach((it) => this.sizeLetter(it));
@@ -217,11 +300,23 @@ export class Hero {
 
     await this.fx.assemble(targets, I.fragmentSize, I.assembleMs);
 
+    // The layers arrive out of register, alternating left and right, and slide into place
+    // from the bottom layer up, like a stack being built.
+    const S = CFG.stack, now = performance.now();
+    for (const l of this.letters) {
+      const bandH = l.h / S.layers;
+      l.layers.forEach((ly, i) => {
+        const dir = (i + l.index) % 2 ? 1 : -1;
+        ly.x = dir * bandH * S.introOffset;
+        ly.v = 0;
+        ly.hold = now + (S.layers - 1 - i) * S.introStaggerMs + l.index * 28;
+      });
+    }
     this.fx.resolveIntro(I.resolveMs);
     gsap.to(els, { autoAlpha: 1, duration: (I.resolveMs / 1000) * 0.5, ease: 'power1.out' });
     gsap.fromTo(glyphs,
-      { color: CFG.colors.accent, scale: 1.1 },
-      { color: CFG.colors.ink, scale: 1, duration: 0.7, ease: 'back.out(3)', stagger: 0.035, clearProps: 'color' });
+      { color: CFG.colors.accent },
+      { color: CFG.colors.ink, duration: 0.9, ease: 'power2.out', stagger: 0.035, delay: 0.15, clearProps: 'color' });
 
     await wait(I.resolveMs + I.taglineDelayMs);
     gsap.to(this.root.querySelector('.hero__tagline'), { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' });
@@ -254,25 +349,33 @@ export class Hero {
     } else if (parked) {
       // Scrolling takes over: bring every letter home quickly and stop the physics.
       if (this.drag) this.endDrag();
+      if (this.powers.busy) this.powers.stop();
       if (this.game.busy) this.game.park();
       for (const it of this.letters) if (it.state === 'loose') this.returnHome(it, 500, 'power3.out');
     }
 
-    this.computeOffsets();
-    for (const it of this.letters) this.render(it);
-    if (!parked) for (const it of this.typed) this.render(it);
+    const e = this.explodeNow();
+    for (const it of this.letters) this.render(it, e);
+    if (!parked) for (const it of this.typed) this.render(it, 0);
+    this.renderLabels(e);
     this.game.update();
   };
 
-  /** Rubber-band stretch: the word widens about its centre as one piece, so letters stay touching. */
-  private computeOffsets() {
-    const sx = this.sxNow();
-    if (sx === 1) { this.offsets.fill(0); return; }
-    const c = this.layout.left + this.layout.width / 2;
-    for (const l of this.letters) this.offsets[l.index] = (l.homeX - c) * (sx - 1);
+  /** How far apart the layers are drawn: the scrubbed explode, pulled shut by the release. */
+  private explodeNow() {
+    return this.ex.t * (1 - this.rel.k);
   }
 
-  private render(it: Item) {
+  /** Exploded-view geometry for layer i at amount e: vertical spread plus an oblique step. */
+  private spread(i: number, e: number) {
+    const S = CFG.stack, n = S.layers;
+    const bandH = this.layout.letters[0].h / n;
+    const gap = Math.max(this.W < 700 ? S.minGapPxPhone : S.minGapPx, bandH * S.gapRatio) * e;
+    const c = i - (n - 1) / 2;
+    return { dx: c * bandH * S.obliqueRatio * e, dy: c * gap, gap };
+  }
+
+  private render(it: Item, e: number) {
     const p = it.body.position;
     const ln = it.lean;
     if (it.state !== 'home') { ln.tx = ln.ty = ln.tr = 0; }
@@ -280,16 +383,71 @@ export class Hero {
     it.squash *= 0.82;
     if (it.squash < 0.002) it.squash = 0;
 
-    const isLetter = it.index >= 0;
-    const ox = isLetter ? this.offsets[it.index] : 0;
-    const sx = (isLetter ? this.sxNow() : 1) * (1 + it.squash);
-    const wp = isLetter && it.state === 'home' ? this.warp(it) : { sy: 1, turn: 0 };
-    const sy = (1 - it.squash * 0.8) * wp.sy;
-    const x = p.x - it.w / 2 + ox + ln.x;
+    const sx = 1 + it.squash;
+    const sy = 1 - it.squash * 0.8;
+    const x = p.x - it.w / 2 + ln.x;
     const y = p.y - it.h / 2 + ln.y;
     const a = it.body.angle + ln.r;
-    const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad)${wp.turn ? ` perspective(${WARP_PERSPECTIVE}px) rotateY(${wp.turn.toFixed(4)}rad)` : ''} scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     if (t !== it.last) { it.el.style.transform = t; it.last = t; }
+    if (it.layers.length) this.renderLayers(it, it.state === 'home' ? e : 0);
+  }
+
+  /**
+   * Each layer is a lightly damped spring that slides sideways. Pointer movement pushes the
+   * layers it passes through; scrolling spreads them into an exploded view of the stack.
+   */
+  private renderLayers(it: Item, e: number) {
+    const S = CFG.stack, now = performance.now();
+    const max = it.h * S.maxShiftRatio;
+    let shear = 0, moving = e > 0;
+    it.layers.forEach((ly, i) => {
+      if (now >= ly.hold) {
+        ly.v = ly.v * S.damping - ly.x * S.stiffness;
+        ly.x = Math.max(-max, Math.min(max, ly.x + ly.v));
+        if (Math.abs(ly.x) < 0.05 && Math.abs(ly.v) < 0.05) { ly.x = 0; ly.v = 0; }
+      }
+      shear = Math.max(shear, Math.abs(ly.x));
+      if (ly.x !== 0 || ly.v !== 0 || now < ly.hold) moving = true;
+      const s = this.spread(i, e);
+      const t = `translate3d(${(ly.x + s.dx).toFixed(1)}px,${s.dy.toFixed(1)}px,0)`;
+      if (t !== ly.last) { ly.el.style.transform = t; ly.last = t; }
+    });
+    // The accent core shows through only while the layers are out of register.
+    const op = Math.round(Math.min(1, shear / S.ghostFullAtPx) * S.ghostMax * 100) / 100 * (1 - e);
+    if (op !== it.ghostOp) { it.ghost!.style.opacity = String(op); it.ghostOp = op; }
+    if (moving !== it.split) { it.glyph.classList.toggle('is-split', moving); it.split = moving; }
+  }
+
+  /** Places the exploded-view labels in the gaps above each layer. */
+  private renderLabels(e: number) {
+    const q = Math.round(e * 500) / 500;
+    if (q === this.labelsLast) return;
+    this.labelsLast = q;
+    this.labelsEl.style.visibility = q > 0.02 ? 'visible' : 'hidden';
+    if (q <= 0.02) return;
+    const L = this.layout;
+    this.labels.forEach((row, i) => {
+      const s = this.spread(i, q);
+      const b = this.band(i);
+      const bandTop = i === 0 ? 0 : b.top; // the visible band edge, ignoring overshoot padding
+      const y = L.top + bandTop + s.dy - s.gap / 2 - (i === 0 ? Math.max(s.gap / 2, 10 * q) : 0);
+      // Each label fades in a beat after the one above it.
+      const op = Math.max(0, Math.min(1, (q - 0.35 - i * 0.08) / 0.3));
+      row.style.transform = `translate3d(${(L.left + s.dx).toFixed(1)}px,${y.toFixed(1)}px,0) translateY(-50%)`;
+      row.style.width = L.width + 'px';
+      row.style.opacity = String(op);
+    });
+  }
+
+  /** A wave through the whole word, left to right. */
+  private ripple() {
+    this.letters.forEach((it, i) => setTimeout(() => this.nudge(it, 14), i * 55));
+  }
+
+  /** Give one letter's layers a sideways kick (keyboard focus, taps). */
+  private nudge(it: Item, px: number) {
+    it.layers.forEach((ly, i) => { ly.v += (i % 2 ? -px : px) * (0.6 + 0.4 * (i / it.layers.length)); });
   }
 
   /* ---------- Physics state changes ---------- */
@@ -364,18 +522,33 @@ export class Hero {
     });
   }
 
-  /** Letters at rest lean and ripple away from a nearby pointer. */
+  /**
+   * The pointer moves through the stack like a hand through a deck of cards: layers it passes
+   * over are dragged along with its sideways speed, then spring back into register.
+   */
   private field(x: number, y: number) {
-    const { radius, push, tilt } = CFG.cursor;
+    const now = performance.now();
+    if (x < -1e4) { this.ptr.has = false; return; }
+    const P = this.ptr;
+    if (!P.has || now - P.t > 120) { Object.assign(P, { x, y, t: now, has: true }); return; }
+    const dt = Math.max(8, now - P.t);
+    const vx = Math.max(-60, Math.min(60, ((x - P.x) / dt) * 16.7));
+    Object.assign(P, { x, y, t: now });
+    if (Math.abs(vx) < 0.3) return;
+    const S = CFG.stack, n = S.layers;
     for (const it of this.letters) {
-      const dx = it.homeX + this.offsets[it.index] - x, dy = it.homeY - y;
-      const d = Math.hypot(dx, dy);
-      const ln = it.lean;
-      if (d > radius || it.state !== 'home') { ln.tx = ln.ty = ln.tr = 0; continue; }
-      const f = Math.pow(1 - d / radius, 2);
-      ln.tx = (dx / (d || 1)) * push * f;
-      ln.ty = (dy / (d || 1)) * push * f;
-      ln.tr = ((Math.sign(dx) * tilt * f) * Math.PI) / 180;
+      if (it.state !== 'home') continue;
+      const dx = it.homeX - x;
+      if (Math.abs(dx) > S.radius + it.w / 2) continue;
+      for (let i = 0; i < n; i++) {
+        const b = this.band(i);
+        const cy = this.layout.top + b.top + b.height / 2;
+        // Vertical distance counts double, so the layer under the pointer moves most.
+        const d = Math.hypot(dx, (cy - y) * 2);
+        if (d >= S.radius) continue;
+        const f = (1 - d / S.radius) ** 2;
+        it.layers[i].v += vx * S.gain * f;
+      }
     }
   }
 
@@ -386,6 +559,7 @@ export class Hero {
     const rect = this.stage.getBoundingClientRect();
     this.drag = { item: it, id: e.pointerId, x0: e.clientX, y0: e.clientY, started: false, constraint: null, rect };
     gsap.fromTo(it.glyph, { scale: 1 }, { scale: 1.08, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' });
+    this.nudge(it, 7);
     this.root.classList.add('is-grabbing');
     this.touch();
 
@@ -427,11 +601,14 @@ export class Hero {
         } else {
           const tap = { item: it, t: now };
           this.lastTap = tap;
-          // A single tap on the game letter (the O) drops a ball, once we know it is not a double tap.
-          if (it.index === CFG.game.letterIndex) {
+          // A single tap runs the letter's power (the O drops a ball), once we know it is not a double tap.
+          if (it.index === CFG.game.letterIndex || this.powers.has(it.index)) {
             clearTimeout(this.tapTimer);
             this.tapTimer = window.setTimeout(() => {
-              if (this.lastTap === tap && this.scrollP <= 0.015) { this.lastTap = null; this.game.start(it.body.position.x); }
+              if (this.lastTap !== tap || this.scrollP > 0.015) return;
+              this.lastTap = null;
+              if (it.index === CFG.game.letterIndex) { this.powers.stop(); this.game.start(it.body.position.x); }
+              else { this.game.park(); this.card.close(false, true); this.powers.toggle(it.index); }
             }, 340);
           }
         }
@@ -454,14 +631,14 @@ export class Hero {
 
   private openReveal(it: Item, viaKeyboard = false) {
     const content = CFG.reveals[it.index];
-    if (content) this.card.open(it.index, it.el, it.glyph.textContent ?? '', content, viaKeyboard);
+    if (content) this.card.open(it.index, it.el, this.layout.letters[it.index].char, content, viaKeyboard);
   }
 
   /* ---------- Typing into the scene ---------- */
 
   private bindKeys() {
     window.addEventListener('keydown', (e) => {
-      if (!this.live || !this.inView || this.scrollP > 0.015) return;
+      if (!this.live || !this.inView || this.scrollP > 0.015 || this.powers.busy) return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.key === ' ') return;
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable]') || this.card.isOpen) return;
@@ -503,6 +680,7 @@ export class Hero {
     const it: Item = {
       el, glyph, body, w, h, index: -1, homeX: x, homeY: -h, state: 'loose', tween: null,
       lean: { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 }, squash: 0, last: '',
+      layers: [], ghost: null, ghostOp: 0, split: false,
     };
     body.plugin = { item: it };
     Composite.add(this.engine.world, body);
@@ -569,6 +747,7 @@ export class Hero {
   /* ---------- Reset ---------- */
 
   private reset() {
+    this.powers.stop();
     this.card.close(false, true);
     this.game.park();
     this.endDrag();
@@ -583,52 +762,6 @@ export class Hero {
 
   /* ---------- Scroll story ---------- */
 
-  /**
-   * Peak stretch, worked out from the screen so the N and the last I hang at most
-   * CFG.scroll.maxOffscreen of their own (stretched) width past the screen edges.
-   */
-  private peakSx() {
-    const L = this.layout, k = CFG.scroll.maxOffscreen;
-    const c = L.left + L.width / 2;
-    const first = this.letters[0], last = this.letters[this.letters.length - 1];
-    const left = c / Math.max(1, c - L.left - k * first.w);
-    const right = (this.W - c) / Math.max(1, L.left + L.width - c - k * last.w);
-    return Math.max(1.05, Math.min(left, right));
-  }
-
-  /**
-   * Squash and stretch: as the word widens it gets shorter, most in the middle and least at
-   * the ends, like a rubber band thinning where it is pulled hardest. u is the position
-   * across the word (-1 left end, 0 centre, 1 right end). Returns the height factor, 1 at rest.
-   */
-  private thinAt(u: number) {
-    const sx = this.sxNow();
-    if (sx <= 1) return 1;
-    const t = Math.min(1, (sx - 1) / (this.peakSx() - 1));
-    const bow = 1 - (1 - CFG.scroll.thinAtEnds) * Math.min(1, u * u * u * u);
-    return 1 - CFG.scroll.thinAtPeak * t * bow;
-  }
-
-  /**
-   * Height factor for a letter plus a small perspective turn, so its edge nearer the
-   * centre is shorter than its outer edge. Neighbouring letters then join into one smooth
-   * inward warp instead of a staircase of flat blocks.
-   */
-  private warp(it: Item) {
-    const L = this.layout;
-    const c = L.left + L.width / 2, half = L.width / 2;
-    const uC = (it.homeX - c) / half;
-    const sy = this.thinAt(uC);
-    if (sy === 1) return { sy, turn: 0 };
-    const hl = this.thinAt((it.homeX - it.w / 2 - c) / half);
-    const hr = this.thinAt((it.homeX + it.w / 2 - c) / half);
-    // With perspective P, an edge pushed back by z looks P/(P+z) as tall. Solve for the turn.
-    const w = it.w * this.sxNow();
-    const k = gsap.utils.clamp(-0.5, 0.5, ((hr - hl) / (hr + hl)) * 2 * WARP_PERSPECTIVE / w);
-    return { sy, turn: Math.asin(k) };
-  }
-
-
   /** Where the word must go (translate + scale about its top-left) to sit exactly on the header logo. */
   private dock() {
     const logo = document.querySelector<HTMLElement>('[data-dock-target]');
@@ -639,14 +772,6 @@ export class Hero {
     const s = fs / L.fontSize;
     const capTop = r.top + ((L.metrics.baseline - L.metrics.capAscent) * fs) / 100;
     return { x: r.left - s * L.left, y: capTop - s * L.top, s };
-  }
-
-  /**
-   * Width factor actually drawn: the scrubbed stretch, pulled back home by the release.
-   * The elastic release overshoots k past 1, so the word briefly goes narrower than rest.
-   */
-  private sxNow() {
-    return 1 + (this.st.sx - 1) * (1 - this.rel.k);
   }
 
   /** Places the word along its flight to the nav. Recomputed every frame, so it lands even if the page keeps scrolling. */
@@ -666,14 +791,14 @@ export class Hero {
     const logo = document.querySelector('[data-dock-target]');
     gsap.set(this.wordEl, { transformOrigin: '0 0' });
     // Pinned distance = the stretch + the nudge that fires the release. Nothing else is pinned.
-    this.root.style.setProperty('--hero-scroll', `${S.stretchPx + S.releasePx}px`);
+    this.root.style.setProperty('--hero-scroll', `${S.explodePx + S.releasePx}px`);
     const top = () => this.root.getBoundingClientRect().top + window.scrollY;
 
-    // 1. Stretch, scrubbed by the wheel (~3 clicks).
+    // 1. Exploded view, scrubbed by the wheel (~3 clicks): the layers of the name pull apart.
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: this.root, start: () => top(), end: () => top() + S.stretchPx,
+        trigger: this.root, start: () => top(), end: () => top() + S.explodePx,
         scrub: 0.2, invalidateOnRefresh: true,
         onUpdate: (self) => {
           const wasParked = this.scrollP > 0.015;
@@ -687,15 +812,15 @@ export class Hero {
       },
     });
     tl.to([hintWrap, controls, this.spawnEl], { autoAlpha: 0, duration: 0.1 }, 0)
-      // The whole word pulls wider like a rubber band. Resistance builds near the limit.
-      .to(this.st, { sx: () => this.peakSx(), duration: 1, ease: S.stretchEase }, 0)
+      // The stack separates into its layers, each labelled like an exploded diagram.
+      .to(this.ex, { t: 1, duration: 1, ease: S.explodeEase }, 0)
       // The tagline lifts away and is gone before the limit.
       .to(copy, { y: () => -this.layout.height * 0.6, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0.04);
 
-    // 2 + 3. Release: one more scroll past the limit and it snaps back while shooting into the nav.
+    // 2 + 3. Release: one more scroll past the limit and the layers lock shut, then the word flies into the nav.
     // Time-based, not scrubbed: the same quick snap however fast or slow the visitor scrolls.
     const rt = gsap.timeline({ paused: true, onUpdate: () => this.placeWord() });
-    rt.to(this.rel, { k: 1, duration: S.snapSec, ease: S.snapEase }, 0)
+    rt.to(this.rel, { k: 1, duration: S.lockSec, ease: S.lockEase }, 0)
       .to(this.rel, { d: 1, duration: S.dockSec, ease: S.dockEase }, S.dockDelaySec)
       // 4. Hand over to the header logo the moment it lands.
       .set(logo, { opacity: 1 }, S.dockDelaySec + S.dockSec)
@@ -706,19 +831,16 @@ export class Hero {
 
     ScrollTrigger.create({
       trigger: this.root,
-      start: () => top() + S.stretchPx + S.releasePx - 1,
+      start: () => top() + S.explodePx + S.releasePx - 1,
       invalidateOnRefresh: true,
       onEnter: () => rt.timeScale(1).play(),
-      // Scrolling back up: the word flies back out of the nav, stretched, and the wheel has it again.
+      // Scrolling back up: the word flies back out of the nav, opens up again, and the wheel has it.
       onLeaveBack: () => rt.timeScale(1.6).reverse(),
     });
     // Coming back to the page already scrolled past the hero: start docked.
-    if (window.scrollY > top() + S.stretchPx + S.releasePx) rt.progress(1);
+    if (window.scrollY > top() + S.explodePx + S.releasePx) rt.progress(1);
   }
 }
-
-/** Perspective distance for the stretch warp, in px. Smaller exaggerates it. */
-const WARP_PERSPECTIVE = 900;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
