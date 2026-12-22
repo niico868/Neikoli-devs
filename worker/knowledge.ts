@@ -4,7 +4,7 @@
  * never drifts from what the Services section shows. Edit the copy below to
  * change its voice or rules.
  */
-import { packages, standaloneProducts, carePlans, addOns, work, contact, usd, ttd } from '../src/data/site';
+import { packages, standaloneProducts, carePlans, addOns, metaAdsRates, metaAdsFee, work, contact, usd, ttd } from '../src/data/site';
 
 const list = (items: string[]) => items.map((i) => `  - ${i}`).join('\n');
 
@@ -19,6 +19,16 @@ const careText = carePlans
   .join('\n');
 
 const addOnText = addOns.map((a) => `${a.name}: ${a.ttd}. ${a.scope}`).join('\n');
+
+const M = metaAdsRates;
+const metaAdsText = [
+  `Management: ${ttd(M.managementBase)}/month base (planning the month, setting up campaigns, a monthly report) plus ${ttd(M.perActiveAd)} for each ad kept running. Minimum ${M.minAds} ads, so it starts at ${ttd(metaAdsFee(M.minAds))}/month.`,
+  `How it climbs: ${M.ladder.map((n) => `${n} ads ${ttd(metaAdsFee(n))}`).join(', ')}. More than ${M.maxAds} ads is a custom quote.`,
+  `Creative (optional): the ${M.creative.packageImages}-image package is ${ttd(M.creative.packagePrice)} flat (${M.creative.packageImages} images minimum). Extra images ${ttd(M.creative.image)} each, video ads ${ttd(M.creative.video)} each.`,
+  `Posting plans for the package: ${M.plans.map((p) => `${p.name}: ${p.line}`).join(' ')}`,
+  `Testing is included in every package: the first month tests heavy vs light posting, content styles, and a mix of Facebook and Instagram across more than one of the client's pages or accounts (never one platform alone, posts varied). The monthly report says which mix worked best and the next month leans into it.`,
+  `Ad spend is separate, paid straight to Meta: at least TT$${M.minSpendPerDayTtd} (US$${M.minSpendPerDayUsd}) a day per ad set. Ad account or tracking setup, if needed, is a one-time fee quoted on a call.`,
+].join('\n');
 
 const workText = work
   .map((w) => `${w.name} (${w.kind}${w.status === 'in-progress' ? ', live build in progress' : ''}): ${w.summary}`)
@@ -51,6 +61,9 @@ ${careText}
 
 # Add-on services (TTD, can be added to any plan)
 ${addOnText}
+
+# Facebook and Instagram ads in detail (TTD). Use these numbers for any Meta ads question. Give an estimate, and say Nico confirms the final price on a short call.
+${metaAdsText}
 
 # Recommending a package
 Ask at most two short questions first if you need them (what the business does, and what the site must do: show, take bookings, take orders/payments, run a dashboard). Then recommend one package and say why in one or two sentences. Rules of thumb: a simple presence or brochure site is Basic; bookings, messages, a dashboard or custom features is Intermediate; online card payments, logins and roles, or a large site is Premium. Suggest a care plan alongside it.
