@@ -286,7 +286,8 @@ export const steps = [
  * and the SEO check needs every question shown on the page word for word.
  * Only facts Nico has confirmed go here (answers for time, payment, ownership, editing and
  * what to have ready were given on Dec 22 2026). Code: included on Intermediate and
- * Premium; on Basic a copy is quoted on request (no fee set). Care plans are optional but recommended.
+ * Premium; on Basic a copy is quoted on request (no fee set). Care plans are optional but recommended;
+ * a Basic client without one picks hosting on its own or buying the code (both quoted on request).
  */
 export const faqs: { q: string; a: string }[] = [
   {
@@ -303,11 +304,11 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Do I need to pay monthly?',
-    a: "No, a care plan is optional, but I strongly recommend one. From TT$200 a month, it keeps your site online, backed up and secure, and watched in case anything goes down. The bigger plans include hours for changes, so updating prices, photos or opening hours is one message away. Your site is the shop front that never closes, and this keeps the lights on.",
+    a: "A care plan is optional, but I strongly recommend one. From TT$200 a month, it keeps your site online, backed up and secure, and watched in case anything goes down. The bigger plans include hours for changes, so updating prices, photos or opening hours is one message away. Your site is the shop front that never closes, and this keeps the lights on. On Intermediate and Premium the code is yours, so you can host the site anywhere. On Basic, the site lives on my hosting, so without a care plan you choose: pay for hosting on its own, or buy the code and host it yourself. Both are quoted on request.",
   },
   {
     q: 'Do I own my website?',
-    a: "Your web address and everything on your site are yours: your words, photos and logo. On Intermediate and Premium, the full site and its code are yours too, included in the price. On Basic, the site runs on my hosting; if you want a full copy of the code to take elsewhere, I quote it on request.",
+    a: "Your web address and everything on your site are yours: your words, photos and logo. On Intermediate and Premium, the full site and its code are yours too, included in the price. On Basic, the site runs on my hosting; if you want a full copy of the code to host it yourself, I quote it on request.",
   },
   {
     q: 'Can I update my website myself?',
