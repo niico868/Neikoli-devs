@@ -1,0 +1,250 @@
+/**
+ * Sound: the entry screen, the side sound button, the soundtrack and the interface sounds.
+ *
+ * Nothing makes a sound until the visitor asks for it, by tapping the logo on the entry
+ * screen or the sound button on the right edge. After that:
+ *  - the soundtrack plays (Nico's file at SOUND.trackUrl, or a stand-in loop synthesised here),
+ *  - buttons click, ticks and choices tick, toggles chirp, and a sent brief plays a soft chime.
+ * Pausing the soundtrack silences everything.
+ *
+ * Other scripts can ask for a sound with:
+ *   document.dispatchEvent(new CustomEvent('nk:sound', { detail: 'submit' }))
+ * and the background listens for 'nk:beat' to pulse its glow on the kick drum.
+ */
+
+export const SOUND = {
+  /** Nico's track, e.g. '/audio/neikoli-theme.mp3' (put the file in public/audio/). Empty = stand-in loop. */
+  trackUrl: '',
+  /** Soundtrack loudness, 0 to 1. */
+  musicVolume: 0.5,
+  /** One knob for every click, tick and chime, 0 to 1. Keep it low. */
+  uiVolume: 0.5,
+  /** Show the entry screen once per visit (browser tab session). */
+  gate: true,
+};
+
+type Ctx = AudioContext;
+const A = {
+  ctx: null as Ctx | null,
+  on: false,
+  timer: 0 as number,
+  next: 0,
+  step: 0,
+  kicks: [] as number[],
+};
+let master: GainNode, duck: GainNode, comp: DynamicsCompressorNode, sfxOut: GainNode, arpF: BiquadFilterNode;
+let noise: AudioBuffer;
+let track: HTMLAudioElement | null = null;
+
+const BPM = 128, S16 = 60 / BPM / 4;
+const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
+const CHORDS = [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]]; // Am F C G
+const BASS = [33, 29, 36, 31];
+
+function build() {
+  const c = (A.ctx = new (window.AudioContext || (window as any).webkitAudioContext)());
+  comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  master = c.createGain(); master.gain.value = 0;
+  comp.connect(master).connect(c.destination);
+  duck = c.createGain(); duck.connect(comp);
+  const delay = c.createDelay(1); delay.delayTime.value = S16 * 3;
+  const fb = c.createGain(); fb.gain.value = 0.38;
+  const damp = c.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 2400;
+  delay.connect(damp).connect(fb).connect(delay); damp.connect(comp);
+  arpF = c.createBiquadFilter(); arpF.type = 'lowpass'; arpF.Q.value = 6; arpF.connect(comp); arpF.connect(delay);
+  sfxOut = c.createGain(); sfxOut.gain.value = SOUND.uiVolume; sfxOut.connect(c.destination);
+  noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (SOUND.trackUrl) {
+    track = new Audio(SOUND.trackUrl); track.loop = true; track.preload = 'none';
+    const src = c.createMediaElementSource(track);
+    const an = c.createAnalyser(); an.fftSize = 512; src.connect(an); src.connect(comp);
+    watchBeats(an);
+  }
+}
+
+/* ---------- Stand-in loop (until Nico's track arrives) ---------- */
+function env(g: GainNode, t: number, a: number, peak: number, rel: number) {
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + rel);
+}
+function kick(t: number) {
+  const c = A.ctx!, o = c.createOscillator(), g = c.createGain();
+  o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+  env(g, t, 0.002, 1, 0.38); o.connect(g).connect(comp); o.start(t); o.stop(t + 0.45);
+  duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(0.25, t); duck.gain.linearRampToValueAtTime(1, t + 0.22);
+  A.kicks.push(t);
+}
+function hiss(t: number, freq: number, type: BiquadFilterType, dur: number, vol: number, out?: AudioNode) {
+  const c = A.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = noise; f.type = type; f.frequency.value = freq; env(g, t, 0.001, vol, dur);
+  s.connect(f).connect(g).connect(out || comp); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+}
+function bass(t: number, m: number) {
+  const c = A.ctx!, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mtof(m);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.15);
+  env(g, t, 0.005, 0.32, 0.16); o.connect(f).connect(g).connect(duck); o.start(t); o.stop(t + 0.25);
+}
+function pad(t: number, chord: number[], dur: number) {
+  const c = A.ctx!, f = c.createBiquadFilter(), g = c.createGain();
+  f.type = 'lowpass'; f.frequency.value = 1100;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.4); g.gain.linearRampToValueAtTime(0, t + dur);
+  f.connect(g).connect(duck);
+  chord.forEach((m) => [-7, 7].forEach((cents) => {
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = cents;
+    o.connect(f); o.start(t); o.stop(t + dur + 0.05);
+  }));
+}
+function pluck(t: number, m: number) {
+  const c = A.ctx!, o = c.createOscillator(), g = c.createGain();
+  o.type = 'square'; o.frequency.value = mtof(m); env(g, t, 0.002, 0.06, 0.12);
+  o.connect(g).connect(arpF); o.start(t); o.stop(t + 0.2);
+}
+function schedule() {
+  const c = A.ctx!;
+  while (A.next < c.currentTime + 0.12) {
+    const t = A.next, st = A.step % 16, bar = Math.floor(A.step / 16), ch = bar % 4, sec = bar % 32;
+    const drums = sec >= 4 && sec < 28; // 4-bar intro, 4-bar breakdown every 32 bars
+    arpF.frequency.setValueAtTime(900 + 2600 * (0.5 + 0.5 * Math.sin(A.step / 64)), t);
+    if (st === 0) pad(t, CHORDS[ch], S16 * 16);
+    if (drums && st % 4 === 0) kick(t);
+    if (st % 4 === 2) hiss(t, 9000, 'highpass', 0.05, drums ? 0.22 : 0.12);
+    else if (drums) hiss(t, 11000, 'highpass', 0.02, 0.05);
+    if (drums && (st === 4 || st === 12)) hiss(t, 1700, 'bandpass', 0.16, 0.5);
+    if (drums && st % 2 === 0 && st % 4 !== 0) bass(t, BASS[ch] + (st === 14 ? 12 : 0));
+    const arp = CHORDS[ch].concat(CHORDS[ch][0] + 12);
+    pluck(t, arp[[0, 1, 2, 3, 2, 1, 3, 2][A.step % 8]] + 12);
+    A.step++; A.next += S16;
+  }
+}
+
+/* ---------- Beats out to the background ---------- */
+let beatLoop = 0;
+function beatTick() {
+  if (!A.on) return;
+  if (A.kicks.length && A.ctx!.currentTime >= A.kicks[0]) { A.kicks.shift(); beat(); }
+  beatLoop = requestAnimationFrame(beatTick);
+}
+function watchBeats(an: AnalyserNode) {
+  const bins = new Uint8Array(an.frequencyBinCount);
+  let avg = 0, last = 0;
+  const loop = (now: number) => {
+    if (A.on && track && !track.paused) {
+      an.getByteFrequencyData(bins);
+      let e = 0; for (let i = 1; i < 6; i++) e += bins[i]; e /= 5;
+      if (e > avg * 1.25 && e > 140 && now - last > 230) { beat(); last = now; }
+      avg = avg * 0.94 + e * 0.06;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+const bars = () => Array.from(document.querySelectorAll<HTMLElement>('.snd__eq i'));
+function beat() {
+  document.dispatchEvent(new Event('nk:beat'));
+  bars().forEach((b, i) => { b.style.transform = `scaleY(${1.6 - i * 0.15})`; setTimeout(() => (b.style.transform = ''), 120); });
+}
+
+/* ---------- Interface sounds (quiet, short, in A minor like the loop) ---------- */
+function tone(t: number, f: number, type: OscillatorType, vol: number, dur: number, f2?: number) {
+  const c = A.ctx!, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur * 0.6);
+  env(g, t, 0.002, vol, dur); o.connect(g).connect(sfxOut); o.start(t); o.stop(t + dur + 0.05);
+}
+const SFX: Record<string, () => void> = {
+  tick() { const t = A.ctx!.currentTime; tone(t, 2600, 'sine', 0.05, 0.025); hiss(t, 6000, 'highpass', 0.012, 0.04, sfxOut); },
+  click() { const t = A.ctx!.currentTime; tone(t, 1320, 'sine', 0.08, 0.06, 880); },
+  toggle() { const t = A.ctx!.currentTime; tone(t, 880, 'triangle', 0.06, 0.05); tone(t + 0.045, 1319, 'triangle', 0.06, 0.07); },
+  submit() { const t = A.ctx!.currentTime; [880, 1109, 1319, 1760].forEach((f, i) => tone(t + i * 0.07, f, 'triangle', 0.06, 0.35)); },
+};
+export function playSfx(name: string) { if (A.on && A.ctx && SFX[name]) SFX[name](); }
+
+/* ---------- On / off ---------- */
+const btn = () => document.querySelector<HTMLButtonElement>('[data-snd]');
+async function setOn(on: boolean) {
+  try {
+    if (on && !A.ctx) build();
+    const c = A.ctx; if (!c) return;
+    const now = c.currentTime;
+    master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now);
+    if (on) {
+      await c.resume();
+      A.on = true;
+      master.gain.linearRampToValueAtTime(SOUND.musicVolume, now + 1.8);
+      if (track) await track.play();
+      else { A.next = c.currentTime + 0.08; A.kicks = []; A.timer = window.setInterval(schedule, 25); schedule(); }
+      beatLoop = requestAnimationFrame(beatTick);
+    } else {
+      A.on = false; clearInterval(A.timer); cancelAnimationFrame(beatLoop);
+      master.gain.linearRampToValueAtTime(0, now + 0.6);
+      if (track) setTimeout(() => { if (!A.on) track!.pause(); }, 650);
+    }
+  } catch { A.on = false; }
+  const b = btn(); if (!b) return;
+  b.classList.toggle('is-on', A.on);
+  b.setAttribute('aria-pressed', String(A.on));
+  b.setAttribute('aria-label', A.on ? 'Pause the soundtrack' : 'Play the soundtrack');
+  b.querySelector('.snd__lbl')!.textContent = A.on ? 'Pause sound' : 'Play sound';
+}
+
+export function initSound() {
+  const b = btn();
+  b?.addEventListener('click', () => { setOn(!A.on); hint(false); });
+
+  // Interface sounds, wired by delegation so every section gets them without changes.
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element).closest('button, a.btn, [role="button"]');
+    if (!el || el === b || el.closest('[data-gate]')) return;
+    if (el.hasAttribute('aria-pressed')) playSfx('toggle');
+    else if (el.matches('button[type="submit"]')) return; // the form decides: sent = chime
+    else playSfx('click');
+  });
+  document.addEventListener('change', (e) => {
+    if ((e.target as Element).matches('input[type="checkbox"], input[type="radio"], select')) playSfx('tick');
+  });
+  document.addEventListener('nk:sound', (e) => playSfx((e as CustomEvent).detail));
+
+  initGate();
+
+  // A one-time nudge toward the sound button, after the entry screen is out of the way.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shown = false;
+  const nudge = () => { if (shown || A.on || document.documentElement.classList.contains('gate-open')) return; shown = true; hint(true); setTimeout(() => hint(false), 4200); };
+  addEventListener('scroll', () => { if (scrollY > innerHeight * 1.2) nudge(); }, { passive: true });
+  function hint(on: boolean) {
+    document.querySelector('.snd__tip')?.classList.toggle('is-shown', on);
+    if (on && !reduce && b) { b.classList.remove('is-calling'); void b.offsetWidth; b.classList.add('is-calling'); }
+  }
+}
+
+/* ---------- Entry screen ---------- */
+function initGate() {
+  const gate = document.querySelector<HTMLElement>('[data-gate]');
+  if (!gate) return;
+  let seen = !SOUND.gate;
+  try { seen ||= sessionStorage.getItem('nk-entered') === '1'; } catch {}
+  // Deep links (#contact, #prices…) skip the screen: those visitors came for something specific.
+  if (seen || location.hash) { gate.remove(); return; }
+
+  const root = document.documentElement;
+  gate.hidden = false; root.classList.add('gate-open');
+  const enter = gate.querySelector<HTMLButtonElement>('[data-gate-sound]')!;
+  enter.focus({ preventScroll: true });
+
+  const close = (withSound: boolean) => {
+    if (!root.classList.contains('gate-open')) return;
+    root.classList.remove('gate-open'); gate.classList.add('is-gone');
+    try { sessionStorage.setItem('nk-entered', '1'); } catch {}
+    if (withSound) setOn(true);
+    setTimeout(() => gate.remove(), 600);
+    removeEventListener('wheel', quiet); removeEventListener('touchmove', quiet); removeEventListener('keydown', key);
+  };
+  const quiet = () => close(false);
+  const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(false); };
+  enter.addEventListener('click', () => close(true));
+  gate.querySelector('[data-gate-quiet]')!.addEventListener('click', () => close(false));
+  // Scrolling is entering too, quietly: nobody gets stuck behind the screen.
+  addEventListener('wheel', quiet, { passive: true });
+  addEventListener('touchmove', quiet, { passive: true });
+  addEventListener('keydown', key);
+}

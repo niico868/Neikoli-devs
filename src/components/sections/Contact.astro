@@ -222,6 +222,7 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
       };
       window.location.href = mailto;
       form.classList.add('is-sent');
+      document.dispatchEvent(new CustomEvent('nk:sound', { detail: 'submit' })); // soft chime, only if sound is on
       const done = form.querySelector<HTMLElement>('[data-done]')!;
       done.hidden = false;
       done.focus();
