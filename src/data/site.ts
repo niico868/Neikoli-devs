@@ -11,6 +11,17 @@ export interface WorkItem {
   liveUrl?: string;
 }
 
+/**
+ * How the Work section shows each site (Neikoli's call, Dec 22 2026: stills for now).
+ *   'still' – screenshot of each site's home screen only. Fastest; nothing outside loads.
+ *   'auto'  – the real site plays inside the laptop and phone, but only on devices that pass
+ *             the check in src/scripts/device.ts, and it switches back to the screenshot if
+ *             the device starts lagging. Measured on a slowed-down phone, the live sites made
+ *             the Work section freeze for up to a third of a second at a time.
+ * Screenshots live in public/images/work/<slug>-desktop.webp and <slug>-mobile.webp.
+ */
+export const workPreviews: { mode: 'still' | 'auto' } = { mode: 'still' };
+
 export const work: WorkItem[] = [
   {
     slug: 'cathys', name: "Cathy's Clean Green Classics", kind: 'Website',
