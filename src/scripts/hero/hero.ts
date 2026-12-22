@@ -5,6 +5,7 @@ import { ensureFonts, layoutWord, measureAdvances, sampleGlyph, type WordLayout 
 import { Fx } from './fx';
 import { RevealCard } from './reveal';
 import { KeepyUppy } from './keepy';
+import { Powers } from './powers';
 
 const { Engine, Bodies, Body, Composite, Constraint, Events, Sleeping } = Matter;
 const STEP = 1000 / 60;
@@ -47,6 +48,7 @@ export class Hero {
   private fx: Fx;
   private card: RevealCard;
   private game!: KeepyUppy;
+  private powers!: Powers;
   private tapTimer = 0;
 
   private engine = Engine.create({ enableSleeping: true });
@@ -101,6 +103,15 @@ export class Hero {
     this.buildScroll();
     new IntersectionObserver(([e]) => { this.inView = e.isIntersecting; }).observe(this.root);
     this.root.querySelector('[data-reset]')!.addEventListener('click', () => this.reset());
+    this.powers = new Powers({
+      root: this.root, stage: this.stage,
+      layout: () => this.layout,
+      letterEl: (i) => this.letters[i].el,
+      nudge: (i, px) => { const it = this.letters[i]; if (it) this.nudge(it, px); },
+      ripple: () => this.ripple(),
+      burst: (x, y, n, spread) => this.fx.burstAt(x, y, n, spread),
+      size: () => ({ W: this.W, H: this.H }),
+    });
     this.game = new KeepyUppy({ engine: this.engine, stage: this.stage, size: () => ({ W: this.W, H: this.H }), wordBox: () => ({ top: this.layout.top, bottom: this.layout.top + this.layout.height }) }, this.root);
 
     gsap.ticker.add(this.tick);
@@ -122,7 +133,7 @@ export class Hero {
       el.type = 'button';
       el.className = 'letter';
       const reveal = CFG.reveals[i];
-      el.setAttribute('aria-label', `${box.char}: ${reveal?.title ?? ''}. Opens a card.${i === CFG.game.letterIndex ? ' Tap once with a mouse or finger to play keepy-uppy.' : ''}`);
+      el.setAttribute('aria-label', `${box.char}: ${reveal?.title ?? ''}. Opens a card.${i === CFG.game.letterIndex ? ' Tap once with a mouse or finger to play keepy-uppy.' : ' Tap once with a mouse or finger for its power.'}`);
       // The letter is drawn as a stack of horizontal layers over an accent "core" copy.
       const glyph = document.createElement('span');
       glyph.className = 'glyph glyph--stack display';
@@ -253,6 +264,7 @@ export class Hero {
     if (this.W === prevW && Math.abs(this.H - prevH) < 140) return;
     this.card.close(false, true);
     this.game.park();
+    this.powers.stop();
     this.endDrag();
     this.layout = layoutWord(CFG, this.W, this.H);
     this.letters.forEach((it) => this.sizeLetter(it));
@@ -337,6 +349,7 @@ export class Hero {
     } else if (parked) {
       // Scrolling takes over: bring every letter home quickly and stop the physics.
       if (this.drag) this.endDrag();
+      if (this.powers.busy) this.powers.stop();
       if (this.game.busy) this.game.park();
       for (const it of this.letters) if (it.state === 'loose') this.returnHome(it, 500, 'power3.out');
     }
@@ -425,6 +438,11 @@ export class Hero {
       row.style.width = L.width + 'px';
       row.style.opacity = String(op);
     });
+  }
+
+  /** A wave through the whole word, left to right. */
+  private ripple() {
+    this.letters.forEach((it, i) => setTimeout(() => this.nudge(it, 14), i * 55));
   }
 
   /** Give one letter's layers a sideways kick (keyboard focus, taps). */
@@ -583,11 +601,14 @@ export class Hero {
         } else {
           const tap = { item: it, t: now };
           this.lastTap = tap;
-          // A single tap on the game letter (the O) drops a ball, once we know it is not a double tap.
-          if (it.index === CFG.game.letterIndex) {
+          // A single tap runs the letter's power (the O drops a ball), once we know it is not a double tap.
+          if (it.index === CFG.game.letterIndex || this.powers.has(it.index)) {
             clearTimeout(this.tapTimer);
             this.tapTimer = window.setTimeout(() => {
-              if (this.lastTap === tap && this.scrollP <= 0.015) { this.lastTap = null; this.game.start(it.body.position.x); }
+              if (this.lastTap !== tap || this.scrollP > 0.015) return;
+              this.lastTap = null;
+              if (it.index === CFG.game.letterIndex) { this.powers.stop(); this.game.start(it.body.position.x); }
+              else { this.game.park(); this.card.close(false, true); this.powers.toggle(it.index); }
             }, 340);
           }
         }
@@ -617,7 +638,7 @@ export class Hero {
 
   private bindKeys() {
     window.addEventListener('keydown', (e) => {
-      if (!this.live || !this.inView || this.scrollP > 0.015) return;
+      if (!this.live || !this.inView || this.scrollP > 0.015 || this.powers.busy) return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.key === ' ') return;
       const t = e.target as HTMLElement;
       if (t.closest('input, textarea, select, [contenteditable]') || this.card.isOpen) return;
@@ -726,6 +747,7 @@ export class Hero {
   /* ---------- Reset ---------- */
 
   private reset() {
+    this.powers.stop();
     this.card.close(false, true);
     this.game.park();
     this.endDrag();

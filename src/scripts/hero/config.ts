@@ -6,7 +6,7 @@
 export const HERO_CONFIG = {
   word: 'NEIKOLI',
   tagline: "Full-stack development from an entrepreneur's mindset. Bringing the same care and purpose you put into your business/organization, into your build.",
-  hint: 'Grab the letters.',
+  hint: 'Tap any letter. Each one does something.',
 
   colors: {
     paper: '#F4F1EA',
@@ -83,6 +83,57 @@ export const HERO_CONFIG = {
     minGapPx: 30,            // ...but never smaller than this, so the labels have room
     minGapPxPhone: 44,       // on screens under 700px wide, where the layers are thin
     obliqueRatio: 0.35,      // sideways step per layer, giving the stack a sense of depth
+  },
+
+  // Letter powers: one tap on a letter runs its power (the O runs keepy-uppy).
+  // Code lives in src/scripts/hero/powers.ts; the words live here.
+  powers: {
+    network: {   // N
+      caption: 'Brands built with so far. Tap one.',
+    },
+    envision: {  // E
+      label: 'Type your business name',
+      placeholder: 'Your business',
+      sample: 'YOUR BRAND',
+      note: 'Same care, your name on it.',
+      cta: "Let's build it →",
+    },
+    terminal: {  // K
+      boot: ['Last login: just now on neikoli.com', 'Welcome. Type help to see what this terminal can do.'],
+      help: [
+        'whoami     who builds this',
+        'stack      what each layer is built with',
+        'ls         list the sections of this site',
+        'cd <name>  jump to a section (work, services, clients...)',
+        'hire       ask the Assistant about your project',
+        'book       book a 15-minute call',
+        'clear      clear the screen   ·   exit   close the terminal',
+      ],
+      whoami: [
+        'Nico, founder of Nexus Forge.',
+        'Full-stack developer in Trinidad & Tobago, building websites',
+        'and the systems behind them for real businesses.',
+      ],
+      stack: [
+        '01 Interface       Astro, HTML/CSS, GSAP motion',
+        '02 Logic & APIs    TypeScript, Cloudflare Workers, Claude API',
+        '03 Data            Supabase (Postgres), forms, dashboards',
+        '04 Infrastructure  Cloudflare edge hosting, CI from GitHub',
+      ],
+      bookUrl: 'https://cal.com/neikoli-dev-dwosum/15min',
+    },
+    launch: {    // L
+      steps: [
+        'Pulling the latest code from main',
+        'Installing dependencies',
+        'Building pages',
+        'Optimising images and fonts',
+        'Checking accessibility, SEO and speed',
+        'Deploying to the edge',
+      ],
+      live: 'Live at neikoli.com',
+      cta: 'Launch yours →',
+    },
   },
 
   // Scroll story: about 3 wheel clicks open the stack, then one more locks it and sends it to the nav.
