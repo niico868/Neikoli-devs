@@ -267,7 +267,7 @@ export const steps = [
   },
   {
     title: 'Get one fixed price',
-    body: "I recommend the package that fits and tell you the price up front, in TT dollars. If you want something extra later, it's quoted and agreed before any work starts.",
+    body: "I recommend the package that fits and tell you the price up front, in TT dollars. Pay half to start and half at launch, or stage by stage as you see results.",
   },
   {
     title: 'I design and build it',
@@ -283,7 +283,9 @@ export const steps = [
  * Questions business owners ask before hiring someone to build their site. Worded the way
  * people search, because the FAQ section, its structured data and llms.txt all read this list,
  * and the SEO check needs every question shown on the page word for word.
- * Only facts Nico has confirmed go here; unanswered ones wait in faqsPending.
+ * Only facts Nico has confirmed go here (answers for time, payment, ownership, editing and
+ * what to have ready were given on Dec 22 2026). Code ownership terms and fees are not set yet:
+ * say they are agreed before the build, never promise them.
  */
 export const faqs: { q: string; a: string }[] = [
   {
@@ -291,8 +293,24 @@ export const faqs: { q: string; a: string }[] = [
     a: "My builds are a fixed price in TT dollars: TT$3,500 for Basic, TT$6,500 for Intermediate and TT$9,500 for Premium. The package price is what you pay for the build. If you want something extra later, like a new feature, it's quoted and agreed before any work starts.",
   },
   {
+    q: 'How long does it take to build a website?',
+    a: 'From our first call to launch, with every step included: about 1 month for Basic, about 2 months for Intermediate and about 3 months for Premium. Need it sooner? Say so on the first call. I can put more hands on your project and speed it up.',
+  },
+  {
+    q: 'How do I pay for my website?',
+    a: "Two ways. Pay half when we start and half at launch. Or split it into 3 or 4 payments, one at the end of each stage of the build, and pay each one only once you're happy with that stage. That way you pay as you see results, and you get more time to pay.",
+  },
+  {
     q: 'Do I need to pay monthly?',
     a: 'After launch, you pick a monthly care plan, from TT$200. It keeps your site online, backed up and secure, and the bigger plans include hours for changes, so updating prices, photos or opening hours is one message away.',
+  },
+  {
+    q: 'Do I own my website?',
+    a: "Your web address and everything on your site are yours: your words, photos and logo. The site itself runs on my hosting. If you want a full copy of the site's code to take elsewhere, we agree that, and any cost, before the build starts.",
+  },
+  {
+    q: 'Can I update my website myself?',
+    a: "Yes, if you want to. Tell me which parts you'll change often, like prices, photos, menus, opening hours or whole pages, and I'll build you a simple dashboard to edit them yourself, no tech skills needed. Ask for it before the build so it's in your price.",
   },
   {
     q: 'Can you help my business show up on Google?',
@@ -303,15 +321,11 @@ export const faqs: { q: string; a: string }[] = [
     a: "No. You tell me about your business in your own words and I handle the technical side. Anything you need to decide, I explain in plain language.",
   },
   {
+    q: 'What do I need to have ready before we start?',
+    a: "Your logo, photos of your work, products or place, any text you already have, like your services, prices and story, and a rough idea of what you want the site to do. Missing something? That's fine. Tell me on the first call and we'll plan around it.",
+  },
+  {
     q: 'I already have a website. Can you fix it instead?',
     a: "Yes, redesigns are welcome. Send me the link and tell me what isn't working, and I'll tell you which option is better value.",
   },
-];
-
-/** Questions waiting on Nico's answer. Move one into faqs once it has a confirmed answer. */
-export const faqsPending = [
-  'How long does it take to build a website?',
-  'How do I pay?',
-  'Do I own my website?',
-  'What do I need to have ready?',
 ];
