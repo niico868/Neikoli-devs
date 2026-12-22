@@ -17,6 +17,10 @@ body {
   background: var(--paper);
   overflow-x: clip;
 }
+/* Belt and braces against sideways scroll: entrance animations slide rows and
+   letters in from the sides, so nothing inside main may paint past the screen
+   edge. clip (not hidden) keeps position: sticky and the vertical axis working. */
+main { overflow-x: clip; max-width: 100%; }
 img, svg, video { display: block; max-width: 100%; }
 a { color: inherit; }
 a:hover { color: var(--accent); }

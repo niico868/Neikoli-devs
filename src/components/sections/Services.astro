@@ -129,6 +129,18 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
   .addons tbody th { font-weight: 700; white-space: nowrap; }
   .addons td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .addons tr:last-child th, .addons tr:last-child td { border-bottom: 0; }
+  /* Phones: no sideways-scrolling table. Each add-on stacks as a small card:
+     name and price on one line, what it is underneath. */
+  @media (max-width: 600px) {
+    .addons { min-width: 0; }
+    .addons thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .addons tbody, .addons tr { display: block; }
+    .addons tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem 1rem; padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+    .addons tr:last-child { border-bottom: 0; }
+    .addons th, .addons td { display: block; padding: 0; border: 0; }
+    .addons tbody th { white-space: normal; }
+    .addons td:last-child { grid-column: 1 / -1; color: var(--ink-2); }
+  }
 
   .calc { border: 1.5px solid var(--ink); border-radius: 10px; padding: clamp(1.1rem, 3vw, 1.8rem); display: grid; gap: 1.2rem; max-width: 720px; background: var(--paper); }
   .calc__mode { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .6rem; }
