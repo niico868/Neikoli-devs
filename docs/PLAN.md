@@ -79,7 +79,7 @@ Hero, What you get, Work, CTA strip, Clients, Smuggler's Paradise, How it works,
 
 ## Before selling to customers (owner to-dos)
 
-- Decide how a Basic site stays online without a care plan (care plans are optional, but Basic sites run on Nico's hosting). Optionally set a fee for a Basic code copy (now "quoted on request").
+- Set prices for Basic hosting on its own and for a Basic code copy (both say "quoted on request" for now). A Basic client without a care plan picks one of the two.
 - Google Search Console + sitemap, Bing Webmaster Tools, Google Business Profile, then add profile links to `sameAs` in `src/data/seo.ts` (details in `docs/SEO.md`).
 - Buy the Akira Expanded commercial licence, or keep Archivo.
 - Optional: set `ANTHROPIC_API_KEY` as a Worker secret so the assistant uses Claude.
