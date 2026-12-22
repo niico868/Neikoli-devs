@@ -2,7 +2,7 @@
 
 ## Name
 
-The owner's full name is **Neikoli Augustine**. "Neikoli" (also the brand) is pronounced **Nicholai**, and "Augustine" is said as in **Saint Augustine**. Dictation often spells the first name "Nikolai", "Nikoli" or "Nicholai": read those as Neikoli, and always write Neikoli.
+The owner's full name is **Neikoli Augustine**. "Neikoli" (also the brand) is pronounced **Nicholai**, and "Augustine" (spelled that way) is pronounced **Agostin**. Dictation often spells the first name "Nikolai", "Nikoli" or "Nicholai": read those as Neikoli, and always write Neikoli.
 
 ## Usage budget (Claude Pro, 5-hour window)
 
