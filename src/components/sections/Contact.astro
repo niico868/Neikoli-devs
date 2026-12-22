@@ -21,13 +21,13 @@ import { contact } from '../../data/site';
 // Where a brief is delivered. Read from the avenues so there is one place to change them.
 const email = (contact.avenues.find((a) => a.name === 'Email')?.href ?? '').replace('mailto:', '');
 const whatsapp = contact.avenues.find((a) => a.name === 'WhatsApp')?.href ?? '';
-const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesign', 'Not sure yet'];
+const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard to run things', 'Fix my current site', 'Not sure yet'];
 ---
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="wrap">
-    <p class="section__label"><span>06</span> / Contact</p>
+    <p class="section__label"><span>09</span> / Contact</p>
     <KineticTitle id="contact-title" text="Let's talk." mode="wave" class="contact__title" accentLast />
-    <p class="contact__intro">Tell me what you're building. Three things are needed, the rest is up to you. I reply myself, usually the same day.</p>
+    <p class="contact__intro">Tell me about your business and what you want your website to do. Three things are needed, the rest is up to you. I reply myself, usually the same day, with a recommended package and a fixed price.</p>
 
     <div class="contact__grid">
       <form class="brief" id="brief" novalidate data-brief data-email={email} data-whatsapp={whatsapp}>
@@ -37,7 +37,7 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
         </div>
 
         <fieldset class="chips" data-brief-part>
-          <legend>What are you after? <span class="tag">optional</span></legend>
+          <legend>What do you need? <span class="tag">optional</span></legend>
           <div class="chips__row">
             {intents.map((t) => (
               <label class="chip">
@@ -84,19 +84,19 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
           <div class="field field--req field--full" data-brief-part>
             <label class="field__box field__box--area">
               <span class="field__in">Message</span>
-              <textarea name="message" rows="5" required placeholder="What's the project, and what would a good result look like?" aria-describedby="err-msg"></textarea>
+              <textarea name="message" rows="5" required placeholder="What does your business do, and what should the website help with? More bookings, selling online, looking more professional…" aria-describedby="err-msg"></textarea>
             </label>
-            <p class="field__err" id="err-msg" hidden>A line or two about the project is enough.</p>
+            <p class="field__err" id="err-msg" hidden>A line or two about your business is enough.</p>
           </div>
         </div>
 
         <div class="brief__foot" data-brief-part>
           <button type="submit" class="send" data-send>
             <span class="send__fill" aria-hidden="true"></span>
-            <span class="send__label">Send my brief</span>
+            <span class="send__label">Send to Nico</span>
             <span class="send__count" data-count aria-live="polite">0 of 3 required</span>
           </button>
-          <p class="brief__note">No newsletter, no sharing. It goes straight to me.</p>
+          <p class="brief__note">No newsletter, no sharing, no obligation. It goes straight to me.</p>
         </div>
 
         <div class="brief__done" data-done hidden tabindex="-1">
@@ -229,6 +229,15 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
     });
 
     update();
+
+    // "Start with Basic" etc. in Prices: note the package at the top of the message.
+    const msg = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    document.querySelectorAll<HTMLElement>('[data-pick-package]').forEach((btn) => btn.addEventListener('click', () => {
+      const line = `I'm interested in the ${btn.dataset.pickPackage}.`;
+      if (!msg.value.includes(line)) msg.value = msg.value.trim() ? `${line}\n${msg.value}` : `${line}\n`;
+      msg.closest('.field')?.classList.add('is-filled');
+      update();
+    }));
   }
 </script>
 

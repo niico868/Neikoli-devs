@@ -4,9 +4,9 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
 ---
 <section id="services" class="section services" aria-labelledby="services-title" data-cur-scope="ttd">
   <div class="wrap">
-    <p class="section__label"><span>05</span> / Services and pricing</p>
+    <p class="section__label"><span>06</span> / Prices</p>
     <KineticTitle id="services-title" text="Prices, out in the open." mode="snap" class="services__title" accentLast />
-    <p class="services__intro">Every build is quoted by package, in Trinidad and Tobago dollars. The one-time SEO setup is included in every build.</p>
+    <p class="services__intro">Three website packages for businesses in Trinidad and Tobago, one fixed price each, in TT dollars. Every one includes setting you up on Google. Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
 
     <div class="pkgs">
       {packages.map((p, i) => (
@@ -15,16 +15,18 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
             <h3 class="pkg__name">{p.name}</h3>
             <p class="pkg__price"><span data-count={p.price}>{ttd(p.price)}</span><small>TTD</small></p>
             <p class="pkg__tagline">{p.tagline}</p>
+            <p class="pkg__for"><b>Best for</b> {p.bestFor}</p>
           </header>
           <ul class="pkg__list">{p.includes.map((x) => <li>{x}</li>)}</ul>
           {p.note && <p class="pkg__note">{p.note}</p>}
+          <a class="pkg__cta" href="#contact" data-pick-package={`${p.name} package (${ttd(p.price)})`}>Start with {p.name} <span aria-hidden="true">→</span></a>
         </article>
       ))}
     </div>
 
     <div class="block">
-      <h3 class="block__title">Monthly care plans</h3>
-      <p class="block__intro">Pitched with every proposal, not after launch. Each tier has a cap on edit hours, and new features are always quoted separately.</p>
+      <h3 class="block__title">After launch: monthly care</h3>
+      <p class="block__intro">A website needs looking after, like any part of the business. Pick a plan and I keep yours online, safe and up to date, so you never have to think about it. Each plan includes a set number of hours for changes; anything new is quoted first.</p>
       <ul class="care" role="list">
         {carePlans.map((c) => (
           <li data-care>
@@ -44,11 +46,11 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
           <button type="button" aria-pressed="false" data-cur-btn="usd">USD</button>
         </div>
       </div>
-      <p class="block__intro">Any service can be added to any plan for a monthly fee. A service bought on its own always costs more than it does inside a plan. USD prices are at about TT$6.8 to US$1.</p>
+      <p class="block__intro">Want more customers once you're live? Add any of these to any plan, month to month. A service bought on its own costs more than it does inside a plan. US dollar prices are approximate, at about TT$6.8 to US$1.</p>
       <div class="table-scroll">
         <table class="addons">
           <thead><tr><th scope="col">Service</th><th scope="col">Price / month</th><th scope="col">What it is</th></tr></thead>
-          <tbody>{addOns.map((a) => <tr><th scope="row">{a.name}</th><td><span class="c-ttd">{a.ttd}</span><span class="c-usd">{a.usd}</span></td><td>{a.what}</td></tr>)}</tbody>
+          <tbody>{addOns.map((a) => <tr><th scope="row">{a.name}</th><td><span class="c-ttd">{a.ttd}</span><span class="c-usd">{a.ttd.replace(/TT\$([\d,]+)/g, (_m: string, n: string) => 'about US$' + Math.round(Number(n.replace(/,/g, '')) / 6.8 / 5) * 5)}</span></td><td>{a.what}</td></tr>)}</tbody>
         </table>
       </div>
     </div>
@@ -97,6 +99,14 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
   .pkg__price small { font-family: var(--font-body); font-stretch: 100%; font-size: var(--step--1); font-weight: 500; opacity: .7; }
   .pkg--top .pkg__price span { color: var(--paper); }
   .pkg__tagline { margin: 0; color: var(--ink-2); }
+  .pkg__for { margin: .8rem 0 0; font-size: var(--step--1); line-height: 1.45; }
+  .pkg__for b { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: .15rem; }
+  .pkg--top .pkg__for b { color: #ff7a7e; }
+  .pkg__cta { margin-top: .4rem; display: inline-flex; justify-content: center; gap: .5em; padding: .8em 1.2em; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--ink); color: var(--paper); transition: background .25s var(--ease-out); }
+  .pkg__cta:hover { background: var(--accent); color: var(--accent-ink); }
+  .pkg--top .pkg__cta { background: var(--paper); color: var(--ink); }
+  .pkg--top .pkg__cta:hover { background: var(--accent); color: var(--accent-ink); }
+  .services__intro a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
   .pkg--top .pkg__tagline { color: rgba(244, 241, 234, .75); }
   .pkg__list { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; font-size: var(--step--1); }
   .pkg__list li { padding-left: 1.2rem; position: relative; }

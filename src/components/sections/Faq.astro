@@ -1,0 +1,45 @@
+---
+/**
+ * Questions business owners ask before hiring someone. Plain <details> so it works without
+ * JavaScript and every answer stays in the page for search engines and AI answers.
+ * Copy: `faqs` in site.ts. Render each question exactly as stored: the SEO check compares them.
+ */
+import KineticTitle from '../KineticTitle.astro';
+import { faqs } from '../../data/site';
+---
+<section id="faq" class="section faq" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <div>
+      <p class="section__label"><span>08</span> / Questions</p>
+      <KineticTitle id="faq-title" text="Good questions to ask." mode="snap" class="faq__title" />
+      <p class="faq__aside">Something else on your mind? <a href="#contact">Ask me directly</a>, or try the assistant in the corner.</p>
+    </div>
+    <div class="faq__list" data-reveal>
+      {faqs.map((f) => (
+        <details class="qa">
+          <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+<style>
+  .faq__grid { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .faq__grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
+  :global(.faq__title) { font-size: var(--step-3); max-width: 12ch; }
+  .faq__aside { color: var(--ink-2); margin: 1.5rem 0 0; max-width: 32ch; }
+  .faq__aside a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+  .faq__list { border-top: 2px solid var(--ink); }
+  .qa { border-bottom: 1px solid var(--line); }
+  .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.15rem 0; font-weight: 600; font-size: var(--step-0); }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary:hover span { color: var(--accent); }
+  .qa summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .qa i { position: relative; flex: none; width: 14px; height: 14px; }
+  .qa i::before, .qa i::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: var(--accent); transition: transform .3s var(--ease-out); }
+  .qa i::after { transform: rotate(90deg); }
+  .qa[open] i::after { transform: rotate(0deg); }
+  .qa p { margin: 0 0 1.3rem; color: var(--ink-2); max-width: 60ch; }
+  @media (prefers-reduced-motion: reduce) { .qa i::before, .qa i::after { transition: none; } }
+</style>

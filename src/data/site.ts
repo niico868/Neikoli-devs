@@ -14,62 +14,66 @@ export interface WorkItem {
 export const work: WorkItem[] = [
   {
     slug: 'cathys', name: "Cathy's Clean Green Classics", kind: 'Website',
-    summary: 'Ordering site for made-to-order salads, homestyle meals and diabetic-friendly cold-pressed juices, with customer accounts for quick repeat orders and delivery slots built in.',
-    tags: ['Design', 'Build', 'Online ordering', 'SEO setup'], status: 'live', url: 'https://cathyscleangreenclassics.com',
+    summary: 'Customers order made-to-order salads, homestyle meals and diabetic-friendly cold-pressed juices online, pick a delivery slot, and reorder in a couple of taps from their own account.',
+    tags: ['Online ordering', 'Delivery slots', 'Customer accounts', 'Set up on Google'], status: 'live', url: 'https://cathyscleangreenclassics.com',
   },
   {
     slug: 'melt-elite', name: 'Melt Elite Aesthetics', kind: 'Clinic website + dashboard app',
-    summary: 'A consultation-first body contouring clinic in El Dorado. Clients plan treatments and book consultations online; the clinic runs bookings and messages from its own dashboard.',
-    tags: ['Website', 'Dashboard', 'Bookings'], status: 'live', url: 'https://meltawaysspa.com',
+    summary: 'A body contouring clinic in El Dorado. Clients plan their treatment and book a consultation online, and the clinic handles every booking and message from its own dashboard.',
+    tags: ['Online booking', 'Business dashboard', 'Website'], status: 'live', url: 'https://meltawaysspa.com',
   },
   {
-    slug: 'smugglers-builder', name: "Smuggler's Paradise custom builder", kind: 'Own build',
-    summary: 'Storefront and design studio for my own brand: shoppers build their own heavyweight tee on the site, and every piece is printed to order.',
-    tags: ['Custom feature', 'Product builder', 'Storefront'], status: 'live', url: 'https://smugpara.com/design',
+    slug: 'smugglers-builder', name: "Smuggler's Paradise custom builder", kind: 'My own brand',
+    summary: 'My own clothing brand. Shoppers design their own heavyweight tee right on the site, and every piece is printed to order, so no stock sits unsold.',
+    tags: ['Design-your-own tool', 'Online store', 'Printed to order'], status: 'live', url: 'https://smugpara.com/design',
   },
   {
     slug: 'bruffels', name: 'Bruffels Apparel × Passport to Paradise', kind: 'Storefront',
-    summary: 'Authentic one-of-one menswear and bulk accessories under one roof. Being built right now: the live build is visible as it comes together.',
-    tags: ['Website', 'Storefront', 'In progress'], status: 'in-progress',
+    summary: 'One-of-one menswear and bulk accessories from two brands, sold from one online store. Being built right now, so you can watch the real site come together.',
+    tags: ['Online store', 'Two brands, one shop', 'In progress'], status: 'in-progress',
     liveUrl: 'https://bruffles-apparelxptp.neikoliaugustine.workers.dev'
   },
 ];
 
-export interface Package { name: string; price: number; tagline: string; includes: string[]; note?: string }
+/** bestFor is the one line a business owner reads to pick a package. Keep includes free of tech words. */
+export interface Package { name: string; price: number; tagline: string; bestFor: string; includes: string[]; note?: string }
 
 export const packages: Package[] = [
   {
     name: 'Basic', price: 3500, tagline: 'A sharp, custom site that does the essentials well.',
+    bestFor: 'Getting your business online, looking professional and easy to find.',
     includes: [
-      'Up to 3 custom-designed pages, mobile and desktop friendly',
-      'Domain setup and launch',
-      'Contact form, email sign-up and Google Maps location',
-      'A simple product showcase or a booking request form',
-      'SEO setup: sitemap, page titles and descriptions, brand information, privacy policy, Google Business profile',
-      '2 rounds of revisions',
+      'Up to 3 pages, designed for your business and easy to use on a phone',
+      'Your web address (domain) connected and the site launched',
+      'A contact form, an email sign-up and your location on Google Maps',
+      'A showcase of your products, or a form for booking requests',
+      'Set up to show on Google: your Google Business profile, page titles and descriptions, and a privacy policy',
+      '2 rounds of changes before launch',
     ],
-    note: 'Nothing elaborate: no custom features.',
+    note: 'Kept simple: no custom tools.',
   },
   {
     name: 'Intermediate', price: 6500, tagline: 'Your site plus the tools to run bookings and messages.',
+    bestFor: 'Businesses that take bookings, orders or enquiries every day.',
     includes: [
       'Everything in Basic',
-      'Up to 8 custom-designed pages, plus up to a dozen subdomain or product pages',
-      'Up to 3 custom-coded features, such as a freight calculator or a product designer with AI images',
-      'Website animations',
-      'Basic business dashboard: view bookings, messages and a calendar of appointment days',
-      'Automatic email confirmations',
+      'Up to 8 pages, plus up to 12 product or service pages',
+      'Up to 3 tools made for your business, like a shipping cost calculator or a design-your-own product tool with AI images',
+      'Movement and animation that make the site feel alive',
+      'A simple dashboard: see your bookings, messages and appointment days in one place',
+      'Confirmation emails sent to customers automatically',
     ],
-    note: 'No online card payments: that is Premium or an add-on.',
+    note: "Doesn't take card payments online. That's in Premium, or as an add-on.",
   },
   {
     name: 'Premium', price: 9500, tagline: 'The works.',
+    bestFor: 'Selling online and running more of the business from your site.',
     includes: [
       'Everything in Intermediate',
-      'Up to 24 pages, plus any subdomains needed',
-      'Online payments and checkout',
-      'Advanced security: logins, roles and data protection',
-      'Fully interactive business dashboard with follow-up, reminder, and notification alerts',
+      'Up to 24 pages, plus extra sites under your name, like shop.yourbusiness.com',
+      'Take card payments online, with a full checkout',
+      'Logins for you and your staff, each with the right access, and customer data kept safe',
+      'A full business dashboard that sends you follow-ups, reminders and alerts, so nothing slips',
     ],
   },
 ];
@@ -81,15 +85,15 @@ export const standaloneProducts: StandaloneProduct[] = [
     name: 'Fully Interactive Business Dashboard',
     price: 2500,
     tagline: 'Your operations, all in one place.',
-    description: 'Fully interactive business dashboard with follow-up, reminder, and notification alerts. Can be added to any existing site.',
+    description: 'A full business dashboard that sends you follow-ups, reminders and alerts, so nothing slips. Can be added to a site you already have.',
   },
 ];
 
 export const carePlans = [
-  { name: 'Essential', ttd: 200, blurb: 'Hosting, backups, security, uptime monitoring.' },
-  { name: 'Basic', ttd: 450, blurb: 'Essential, plus basic monthly SEO and 1 hour of edits.' },
-  { name: 'Growth', ttd: 900, blurb: 'Basic, plus 3 hours of edits, a monthly report and analytics, and review management.' },
-  { name: 'Premium', ttd: 2500, contact: true, blurb: 'Growth, plus 5 hours of edits, priority support, email marketing, conversion improvements and a monthly strategy call.' },
+  { name: 'Essential', ttd: 200, blurb: 'Your site kept online, backed up and secure, and watched around the clock in case anything goes down.' },
+  { name: 'Basic', ttd: 450, blurb: 'Everything in Essential, plus monthly upkeep so Google keeps showing you, and 1 hour of changes.' },
+  { name: 'Growth', ttd: 900, blurb: 'Everything in Basic, plus 3 hours of changes, a monthly report on who visited, and replies to your reviews handled.' },
+  { name: 'Premium', ttd: 2500, contact: true, blurb: 'Everything in Growth, plus 5 hours of changes, first in line for help, email campaigns, ongoing tweaks that turn more visitors into customers, and a monthly planning call.' },
 ];
 
 export interface AddOn { name: string; ttd: string; what: string; scope: string }
@@ -170,11 +174,11 @@ export interface Client {
 export const clients: Client[] = [
   {
     name: 'Nexus Forge', logo: '/images/clients/nexus-forge.webp', url: 'https://neikoli.com',
-    descriptor: 'Where the dream took form. Years of quiet conviction — that the highest version of this work lives at the intersection of code, creativity, and freedom. Building toward a life designed entirely on its own terms.',
+    descriptor: 'My studio, and where every build on this page comes from. Started from a simple belief: a business owner should get the same care building their website that they put into building their business.',
   },
   {
     name: 'Melt Elite Aesthetics', logo: '/images/clients/melt-aways.webp', url: 'https://meltawaysspa.com',
-    descriptor: "Consultation-first body contouring in El Dorado. Clients plan treatments and book online; Krystal runs it all from her dashboard.",
+    descriptor: "Body contouring in El Dorado. Clients plan treatments and book online, and Krystal runs it all from her dashboard.",
   },
   {
     name: "Cathy's Clean Green Classics", logo: '/images/clients/ccgc.webp', url: 'https://cathyscleangreenclassics.com',
@@ -194,8 +198,98 @@ export const contact = {
   avenues: [
     { name: 'WhatsApp', line: '+1 (868) 344-6257 · quickest for a short question', href: 'https://wa.me/18683446257' as string | null, external: true },
     { name: 'Email', line: 'neikolidev@gmail.com', href: 'mailto:neikolidev@gmail.com' as string | null, external: false },
-    { name: 'Book a 15-minute call', line: 'A quick intro at a time that suits you', href: 'https://cal.com/neikoli-dev-dwosum/15min' as string | null, external: true },
-    { name: 'Book a 30-minute call', line: 'Walk me through the project in detail', href: 'https://cal.com/neikoli-dev-dwosum/30min' as string | null, external: true },
-    { name: 'Ask the assistant', line: 'Prices and packages, answered any time', href: null as string | null, external: false },
+    { name: 'Book a 15-minute call', line: "A quick chat to see if we're a good fit", href: 'https://cal.com/neikoli-dev-dwosum/15min' as string | null, external: true },
+    { name: 'Book a 30-minute call', line: 'Walk me through your business and what you need', href: 'https://cal.com/neikoli-dev-dwosum/30min' as string | null, external: true },
+    { name: 'Ask the assistant', line: 'Prices and which package fits, answered any time', href: null as string | null, external: false },
   ],
 };
+
+/*
+ * Page copy for business owners. Written for someone with no tech background:
+ * say what the site does for their business, not how it is built.
+ */
+
+/** Hero: the first thing a visitor reads under the name. */
+export const heroCopy = {
+  headline: "Websites built with a business owner's mindset.",
+  sub: 'For businesses in Trinidad and Tobago: get found on Google, take bookings and orders online, and look as good as the work you do. Fixed prices from TT$3,500.',
+  primary: { label: 'Get a price', href: '#contact' },
+  secondary: { label: 'See my work', href: '#work' },
+};
+
+/** What a site does for the business, each backed by something already built. */
+export const outcomes = [
+  {
+    title: 'Get found',
+    body: 'When someone searches for what you sell, you show up. Every build sets you up on Google properly: your business profile, your location on the map, and pages Google can read.',
+  },
+  {
+    title: 'Take bookings and orders while you sleep',
+    body: "Customers book, order or ask for a quote at any hour, without waiting for you to answer the phone. Cathy's Clean Green Classics takes meal orders with delivery slots; Melt Elite's clients book consultations online.",
+  },
+  {
+    title: 'Run it from one place',
+    body: 'Bookings, messages and appointment days in one dashboard, with confirmation emails sent to customers for you. Less chasing, fewer missed messages.',
+  },
+  {
+    title: 'Look as good as your work',
+    body: 'A design made for your business, not a template, that looks right on a phone, where most of your customers will see it first. First impressions decide whether they call you or the next business.',
+  },
+];
+
+/** How working together goes, start to finish. */
+export const steps = [
+  {
+    title: 'Tell me about your business',
+    body: "Send a message, WhatsApp me or book a 15-minute call. Tell me what you do and what you want the site to help with. No tech words needed.",
+  },
+  {
+    title: 'Get one fixed price',
+    body: "I recommend the package that fits and tell you the price up front, in TT dollars. If you want something extra later, it's quoted and agreed before any work starts.",
+  },
+  {
+    title: 'I design and build it',
+    body: 'You see your site before anyone else does, and get two rounds of changes until it feels right.',
+  },
+  {
+    title: 'Launch, then keep growing',
+    body: 'I connect your web address, launch the site and set you up on Google. After that, a care plan from TT$200 a month keeps it online, safe and up to date.',
+  },
+];
+
+/**
+ * Questions business owners ask before hiring someone to build their site. Worded the way
+ * people search, because the FAQ section, its structured data and llms.txt all read this list,
+ * and the SEO check needs every question shown on the page word for word.
+ * Only facts Nico has confirmed go here; unanswered ones wait in faqsPending.
+ */
+export const faqs: { q: string; a: string }[] = [
+  {
+    q: 'How much does a website cost in Trinidad and Tobago?',
+    a: "My builds are a fixed price in TT dollars: TT$3,500 for Basic, TT$6,500 for Intermediate and TT$9,500 for Premium. The package price is what you pay for the build. If you want something extra later, like a new feature, it's quoted and agreed before any work starts.",
+  },
+  {
+    q: 'Do I need to pay monthly?',
+    a: 'After launch, you pick a monthly care plan, from TT$200. It keeps your site online, backed up and secure, and the bigger plans include hours for changes, so updating prices, photos or opening hours is one message away.',
+  },
+  {
+    q: 'Can you help my business show up on Google?',
+    a: 'Yes. Every package includes setting you up on Google: your Google Business profile, your location on the map, page titles and descriptions, and a list of your pages that Google reads. To keep climbing the results month after month, there is a monthly "Get found on Google" add-on.',
+  },
+  {
+    q: 'Do I need to know anything about websites or tech?',
+    a: "No. You tell me about your business in your own words and I handle the technical side. Anything you need to decide, I explain in plain language.",
+  },
+  {
+    q: 'I already have a website. Can you fix it instead?',
+    a: "Yes, redesigns are welcome. Send me the link and tell me what isn't working, and I'll tell you which option is better value.",
+  },
+];
+
+/** Questions waiting on Nico's answer. Move one into faqs once it has a confirmed answer. */
+export const faqsPending = [
+  'How long does it take to build a website?',
+  'How do I pay?',
+  'Do I own my website?',
+  'What do I need to have ready?',
+];

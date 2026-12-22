@@ -4,17 +4,19 @@ import KineticTitle from '../KineticTitle.astro';
 <section id="about" class="section about" aria-labelledby="about-title">
   <div class="wrap about__grid">
     <div class="about__head">
-      <p class="section__label"><span>01</span> / About</p>
+      <p class="section__label"><span>07</span> / About</p>
       <KineticTitle id="about-title" text="I learned to build it myself." mode="stretch" class="about__title" />
     </div>
     <div class="about__body" data-reveal>
       <p class="about__lead">Most good businesses are better than their websites. I close that gap.</p>
       <p>It started at home. I watched my family's businesses run on hard work and word of mouth, with nothing online that matched the quality of what they did. So I taught myself to build it. My mother's site came first, then my own clothing brand, Smuggler's Paradise, with a design studio where customers build their own tees.</p>
-      <p>Now I build for clinics, kitchens and clothing brands across Trinidad and Tobago: ordering sites, booking dashboards, storefronts and custom tools. Each one is made to be found, trusted and used, so it brings in work instead of just sitting there.</p>
+      <p>Now I build for clinics, kitchens and clothing brands across Trinidad and Tobago: sites that take orders and bookings, online stores, dashboards and tools made for one business. Each one is made to be found, trusted and used, so it brings in work instead of just sitting there.</p>
+      <p>I run my own businesses too, so I think about your site the way you think about your business: what it costs, what it brings in, and whether customers find it easy. You deal with me directly, from the first message to launch day.</p>
+      <p class="about__cta"><a href="#contact">Tell me about your business <span aria-hidden="true">→</span></a></p>
       <dl class="about__facts">
         <div><dt>Studio</dt><dd>Nexus Forge</dd></div>
         <div><dt>Based in</dt><dd>Trinidad and Tobago</dd></div>
-        <div><dt>I build</dt><dd>Websites, dashboards, custom tools</dd></div>
+        <div><dt>I build</dt><dd>Websites, online booking and ordering, business dashboards</dd></div>
       </dl>
     </div>
   </div>
@@ -26,6 +28,7 @@ import KineticTitle from '../KineticTitle.astro';
   .about__body { display: grid; gap: 1.1rem; max-width: 58ch; }
   .about__body p { margin: 0; }
   .about__lead { font-size: var(--step-1); line-height: 1.4; }
+  .about__cta a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
   .about__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 1rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--line); }
   .about__facts dt { font-size: var(--step--1); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
   .about__facts dd { margin: .2rem 0 0; font-weight: 600; }
