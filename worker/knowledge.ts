@@ -4,7 +4,7 @@
  * never drifts from what the Services section shows. Edit the copy below to
  * change its voice or rules.
  */
-import { packages, standaloneProducts, carePlans, addOns, metaAdsRates, metaAdsFee, work, contact, usd, ttd } from '../src/data/site';
+import { packages, standaloneProducts, carePlans, addOns, metaAdsRates, metaAdsFee, work, contact, ttd } from '../src/data/site';
 
 const list = (items: string[]) => items.map((i) => `  - ${i}`).join('\n');
 
@@ -18,7 +18,9 @@ const careText = carePlans
   .map((c) => `${c.name}: ${ttd(c.ttd)}/month${'contact' in c && c.contact ? ' (talk to Nico to set up)' : ''}. ${c.blurb}`)
   .join('\n');
 
-const addOnText = addOns.map((a) => `${a.name}: ${a.ttd}. ${a.scope}`).join('\n');
+// `what` is the plain-words line the page shows; `scope` holds the tiers and fine print,
+// written for Nico, so the assistant gets it as background to translate, not to repeat.
+const addOnText = addOns.map((a) => `${a.name}: ${a.ttd}. ${a.what} (Background, put into plain words if asked: ${a.scope})`).join('\n');
 
 const M = metaAdsRates;
 const metaAdsText = [

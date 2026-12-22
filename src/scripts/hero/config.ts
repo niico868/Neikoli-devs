@@ -5,7 +5,6 @@
  */
 export const HERO_CONFIG = {
   word: 'NEIKOLI',
-  tagline: "Full-stack development from an entrepreneur's mindset. Bringing the same care and purpose you put into your business/organization, into your build.",
   hint: 'Tap any letter. Each one does something.',
 
   colors: {
@@ -62,11 +61,13 @@ export const HERO_CONFIG = {
   },
 
   // The name as a stack. Each letter is cut into horizontal layers, like the layers of a
-  // full-stack build. Moving the pointer through the word shears the layers it passes over;
+  // website. Moving the pointer through the word shears the layers it passes over;
   // they spring back into register. Scrolling opens the stack into a labelled exploded view.
+  // Every visitor sees these labels, so they are in plain words for business owners
+  // (the K terminal's `stack` command keeps the technical names for the curious).
   stack: {
     layers: 4,
-    labels: ['Interface', 'Logic & APIs', 'Data', 'Infrastructure'], // one per layer, top to bottom
+    labels: ['The look', 'What it does', 'Your customer info', 'Kept online & safe'], // one per layer, top to bottom
     // Pointer shear
     radius: 240,             // px around the pointer that pushes layers
     gain: 0.12,              // how much of the pointer's sideways speed goes into a layer
@@ -168,7 +169,7 @@ export const HERO_CONFIG = {
     maxSwipe: 90,            // cap on that speed, so one flick can launch it off screen but not to infinity
     swipeMinSpeed: 6,
     wallBreakSpeed: 30,      // px/frame: only a sideways hit faster than this escapes through the side walls
-    wallBounce: 0.7,         // speed kept after bouncing off a side wall        // px/frame: faster than this kicks from any side, not just from below
+    wallBounce: 0.7,         // speed kept after bouncing off a side wall
   },
 
   // Double-click / double-tap a letter to flip it and reveal a card.
@@ -177,7 +178,7 @@ export const HERO_CONFIG = {
     { title: 'About Nico', body: 'Founder of Nexus Forge. Builds websites and the systems behind them.', href: '#about', cta: 'Read the story' },
     { title: 'Experience', body: 'Sites, booking dashboards and custom builders for real businesses.', href: '#work', cta: 'See the work' },
     { title: 'Ideas lab', body: 'Experiments, prototypes and things in the oven.', href: '#smugglers-paradise', cta: 'Take a look' },
-    { title: 'Clients', body: "Cathy's Clean Green Classics, Melt Elite Aesthetics, Bruffels × PTP and more.", href: '#work', cta: 'Meet them' },
+    { title: 'Clients', body: "Cathy's Clean Green Classics, Melt Elite Aesthetics, Bruffels × PTP and more.", href: '#clients', cta: 'Meet them' },
     { title: 'Origin story', body: "It started with my mother's site, my father's and my own.", href: '#about', cta: 'How it began' },
     { title: 'Live build: Bruffels × PTP', body: 'In progress right now. Watch it come together.', href: '#live-build', cta: 'View the build' },
     { title: 'Inquire', body: 'Ask the assistant, message me, or book a call.', href: '#contact', cta: 'Start a project' },
