@@ -1,6 +1,7 @@
 ---
 import KineticTitle from '../KineticTitle.astro';
-import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site';
+import { packages, carePlans, addOns, metaAdsRates, metaAdsFee, ttd } from '../../data/site';
+const M = metaAdsRates;
 ---
 <section id="services" class="section services" aria-labelledby="services-title" data-cur-scope="ttd">
   <div class="wrap">
@@ -54,26 +55,56 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
     </div>
 
     <div class="block">
-      <h3 class="block__title">Meta ads: built around you</h3>
-      <p class="block__intro">Facebook and Instagram ads are priced on what you actually run, so there's no fixed package. Set the sliders for an estimate. Ad spend is paid to Meta separately, and account setup (Business Manager, pixel, conversion tracking, audiences) is a one-time fee.</p>
-      <form class="calc" data-calc data-rates={JSON.stringify(metaAdsRates)} onsubmit="return false">
+      <h3 class="block__title">Facebook and Instagram ads, priced for local business</h3>
+      <p class="block__intro">You pay me a monthly fee to run your ads, and you pay Meta (the company behind Facebook and Instagram) for the ads to be shown. Two separate bills, so you always see exactly where your money goes. My fee starts at {ttd(M.managementBase)} a month, which covers planning the month, setting up the campaigns and a monthly report, plus {ttd(M.perActiveAd)} for each ad kept running.</p>
+
+      <ol class="ladder" role="list" aria-label="How the monthly fee climbs">
+        {M.ladder.map((n) => <li><b>{n} ads</b><span>{ttd(metaAdsFee(n))}</span></li>)}
+        <li><b>More than {M.maxAds}</b><span>Custom quote</span></li>
+      </ol>
+
+      <div class="ads">
+        <article class="ad">
+          <h4>The 7-image creative package</h4>
+          <p class="ad__price">{ttd(M.creative.packagePrice)} <small>flat, for {M.creative.packageImages} ready-to-run image ads</small></p>
+          <p>Don't have ads ready? I make them. Every package is at least {M.creative.packageImages} images, written and designed to work together, so there's enough to post consistently and enough to compare. Extra images are {ttd(M.creative.image)} each, and a video ad is {ttd(M.creative.video)}.</p>
+          <p class="ad__hours">Pick how they go out:</p>
+          <ul class="ad__plans" role="list">
+            {M.plans.map((p) => <li><b>{p.name}:</b> {p.line}</li>)}
+          </ul>
+        </article>
+        <article class="ad">
+          <h4>Testing is built in</h4>
+          <p class="ad__price">Included <small>in every package</small></p>
+          <p>Nobody knows for sure what your customers will respond to until it's tried. So the first month runs a planned test instead of a guess: heavy posting against light posting, one style of content against another, and your posts spread across Facebook and Instagram, and across more than one of your pages or accounts. Never one platform alone, and never the same post copied everywhere.</p>
+          <p class="ad__hours">Your monthly report shows which mix brought the most messages and sales, and the next month puts more behind it.</p>
+        </article>
+      </div>
+
+      <form class="calc" data-calc data-rates={JSON.stringify(M)} onsubmit="return false">
         <fieldset class="calc__mode">
           <legend class="sr-only">What you need</legend>
-          <label><input type="radio" name="mode" value="manage" checked /> <span><b>Management</b><small>You supply the ads; I run them</small></span></label>
-          <label><input type="radio" name="mode" value="creative" /> <span><b>Management + creative</b><small>I make the ads too</small></span></label>
+          <label><input type="radio" name="mode" value="manage" checked /> <span><b>I have my ads</b><small>You supply them; I run them</small></span></label>
+          <label><input type="radio" name="mode" value="creative" /> <span><b>Make my ads too</b><small>Running plus the 7-image package</small></span></label>
         </fieldset>
         <label class="calc__row">
           <span>Ads running each week <output data-out="ads">3</output></span>
-          <input type="range" name="ads" min="1" max="15" value="3" />
+          <input type="range" name="ads" min={M.minAds} max={M.maxAds} value="3" />
         </label>
         <div class="calc__creative" data-creative hidden>
+          <fieldset class="calc__mode">
+            <legend class="calc__legend">Posting plan</legend>
+            {M.plans.map((p, i) => (
+              <label><input type="radio" name="plan" value={p.id} checked={i === 0} /> <span><b>{p.name}</b><small>{p.line}</small></span></label>
+            ))}
+          </fieldset>
           <label class="calc__row">
-            <span>New ads made each month <output data-out="per">4</output></span>
-            <input type="range" name="per" min="1" max="20" value="4" />
+            <span>New images each month <output data-out="img">{M.creative.packageImages}</output></span>
+            <input type="range" name="img" min={M.creative.packageImages} max={M.creative.maxImages} value={M.creative.packageImages} />
           </label>
           <label class="calc__row">
-            <span>Share that are video <output data-out="vid">50%</output></span>
-            <input type="range" name="vid" min="0" max="100" step="25" value="50" />
+            <span>New video ads each month <output data-out="vid">0</output></span>
+            <input type="range" name="vid" min="0" max={M.creative.maxVideos} value="0" />
           </label>
         </div>
         <div class="calc__total" aria-live="polite">
@@ -81,7 +112,7 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
           <strong data-total>—</strong>
           <small data-breakdown></small>
         </div>
-        <p class="calc__note">This is an estimate, not a quote. Your final price depends on goals, audiences and how much testing the account needs. Plan on ad spend of at least <span data-minspend></span> per ad set, paid directly to Meta.</p>
+        <p class="calc__note">This is an estimate, not a quote; we confirm it on a short call. On top of this, plan for an ad budget of at least <span data-minspend></span> per ad set, paid straight to Meta. If your ad account or tracking isn't set up yet, that's a one-time setup fee, quoted on the call.</p>
       </form>
     </div>
   </div>
@@ -166,30 +197,48 @@ import { packages, carePlans, addOns, metaAdsRates, ttd } from '../../data/site'
   .ad__price small { color: var(--ink-2); font-weight: 500; }
   .ad p { margin: 0 0 .6rem; font-size: var(--step--1); }
   .ad__hours { color: var(--ink-2); margin-bottom: 0 !important; }
+  .ads { margin-bottom: 1.4rem; }
+  .ad__plans { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .4rem; font-size: var(--step--1); }
+  .ladder { list-style: none; padding: 0; margin: 0 0 1.4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); gap: .5rem; max-width: 720px; }
+  .ladder li { border: 1px solid var(--line); border-radius: 6px; padding: .7rem .8rem; display: grid; gap: .15rem; }
+  .ladder b { font-size: var(--step--1); color: var(--ink-2); font-weight: 600; }
+  .ladder span { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .calc__legend { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-bottom: .4rem; padding: 0; }
 </style>
 <script>
-  // Meta ads estimator: management base + per running ad, plus new creative when chosen.
+  // Meta ads estimator, in TT$: base + each running ad, plus the 7-image package,
+  // extra images and videos when "Make my ads too" is chosen.
   const form = document.querySelector<HTMLFormElement>('[data-calc]');
   if (form) {
     const R = JSON.parse(form.dataset.rates!);
+    const C = R.creative;
     const scopeEl = document.querySelector<HTMLElement>('#services');
-    const money = (usd: number) => scopeEl?.dataset.curScope === 'usd'
-      ? 'US$' + Math.round(usd).toLocaleString('en-US')
-      : 'TT$' + (Math.round((usd * R.usdToTtd) / 50) * 50).toLocaleString('en-US');
+    const money = (tt: number) => scopeEl?.dataset.curScope === 'usd'
+      ? 'about US$' + (Math.round(tt / R.usdToTtd / 5) * 5).toLocaleString('en-US')
+      : 'TT$' + Math.round(tt).toLocaleString('en-US');
     const out = (k: string) => form.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
     const calc = () => {
       const f = new FormData(form);
       const creative = f.get('mode') === 'creative';
-      const ads = Number(f.get('ads')), per = Number(f.get('per')), vid = Number(f.get('vid')) / 100;
+      const ads = Number(f.get('ads')), img = Number(f.get('img')), vid = Number(f.get('vid'));
+      const plan = R.plans.find((p: { id: string }) => p.id === f.get('plan')) ?? R.plans[0];
       form.querySelector<HTMLElement>('[data-creative]')!.hidden = !creative;
-      out('ads').value = String(ads); out('per').value = String(per); out('vid').value = Math.round(vid * 100) + '%';
+      out('ads').value = String(ads); out('img').value = String(img); out('vid').value = String(vid);
       const manage = R.managementBase + R.perActiveAd * ads;
-      const make = creative ? per * (R.creative.image * (1 - vid) + R.creative.video * vid) : 0;
+      const extraImg = Math.max(0, img - C.packageImages);
+      const make = creative ? C.packagePrice + extraImg * C.image + vid * C.video : 0;
       form.querySelector('[data-total]')!.textContent = money(manage + make) + ' / month';
-      form.querySelector('[data-breakdown]')!.textContent = creative
-        ? `Management ${money(manage)} + creative ${money(make)}`
-        : `Management for ${ads} running ad${ads === 1 ? '' : 's'}`;
-      form.querySelector('[data-minspend]')!.textContent = money(R.minSpendPerDayUsd) + ' a day';
+      const parts = [`Running ${ads} ads ${money(manage)}`];
+      if (creative) {
+        parts.push(`${C.packageImages}-image package ${money(C.packagePrice)}`);
+        if (extraImg) parts.push(`${extraImg} extra image${extraImg === 1 ? '' : 's'} ${money(extraImg * C.image)}`);
+        if (vid) parts.push(`${vid} video${vid === 1 ? '' : 's'} ${money(vid * C.video)}`);
+      }
+      form.querySelector('[data-breakdown]')!.textContent = parts.join(' + ')
+        + (creative ? `. ${plan.name} posting plan, testing included.` : '.');
+      form.querySelector('[data-minspend]')!.textContent = scopeEl?.dataset.curScope === 'usd'
+        ? `US$${R.minSpendPerDayUsd} a day`
+        : `TT$${R.minSpendPerDayTtd} (US$${R.minSpendPerDayUsd}) a day`;
     };
     form.addEventListener('input', calc);
     document.querySelectorAll('[data-cur-btn]').forEach((b) => b.addEventListener('click', () => requestAnimationFrame(calc)));

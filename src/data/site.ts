@@ -146,15 +146,37 @@ export const addOns: AddOn[] = [
 ];
 
 /**
- * Meta ads estimator. Rates follow common small-business agency pricing (2025–26).
+ * Meta ads pricing, in TT$, for first local clients (set by Neikoli, Dec 22 2026).
+ * Management = base + each running ad. 2 ads = TT$800, 6 = TT$1,200, 12 = TT$1,800,
+ * which is what the Meta ads row in addOns says. More than 12 ads is a custom quote.
+ * Creative starts at a 7-image package (7 x TT$175 = TT$1,225 flat); extra images and
+ * videos are per piece. Posting tests are built into every package, not sold extra.
+ * The calculator, the price ladder and the assistant all read from here.
  */
 export const metaAdsRates = {
   usdToTtd: 6.8,
-  managementBase: 250,
-  perActiveAd: 35,
-  creative: { image: 45, video: 120 },
+  managementBase: 600,
+  perActiveAd: 100,
+  minAds: 2,
+  maxAds: 12,
+  ladder: [2, 4, 6, 9, 12],
+  creative: {
+    image: 175,
+    video: 1000,
+    packageImages: 7,
+    packagePrice: 1225,
+    maxImages: 21,
+    maxVideos: 4,
+  },
+  minSpendPerDayTtd: 35,
   minSpendPerDayUsd: 5,
+  plans: [
+    { id: 'intensive', name: 'Intensive', line: '7 images over 7 days, one a day. For a launch, a sale or a big weekend.' },
+    { id: 'spread', name: 'Spread', line: '7 images across the month, about two a week. For staying in front of people steadily.' },
+  ],
 };
+
+export const metaAdsFee = (ads: number) => metaAdsRates.managementBase + metaAdsRates.perActiveAd * ads;
 
 export const usd = (n: number) => '$' + n.toLocaleString('en-US');
 export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
