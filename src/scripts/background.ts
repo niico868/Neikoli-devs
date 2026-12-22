@@ -34,6 +34,11 @@ export const FOG = {
   /** Render scale: fraction of screen pixels drawn (phones / desktop). */
   scalePhone: 0.4,
   scaleDesktop: 0.55,
+  /** Frames drawn per second. The ribbon moves slowly, so 30 looks the same as 60 at half the work. */
+  fps: 30,
+  /** Weak devices (html[data-perf="low"], or measured lag): lower resolution and frame rate. */
+  lowScale: 0.25,
+  lowFps: 20,
 };
 
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -111,9 +116,13 @@ export function initBackground() {
   for (const [k, v] of Object.entries(FOG.colors)) gl.uniform3fv(U('c' + k[0].toUpperCase() + k.slice(1)), rgb(v));
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Device tier from src/scripts/device.ts when present (html[data-perf="low"]); otherwise we measure.
+  const low = () => document.documentElement.dataset.perf === 'low';
+  let shrink = 1, maxScroll = 1;
   const size = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    const s = dpr * (innerWidth < 700 ? FOG.scalePhone : FOG.scaleDesktop);
+    const base = innerWidth < 700 ? FOG.scalePhone : FOG.scaleDesktop;
+    const s = dpr * (low() ? Math.min(base, FOG.lowScale) : base) * shrink;
     canvas.width = Math.round(innerWidth * s); canvas.height = Math.round(innerHeight * s);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);
@@ -130,8 +139,11 @@ export function initBackground() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  addEventListener('resize', size);
-  size();
+  const measure = () => { maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  addEventListener('resize', () => { size(); measure(); });
+  addEventListener('load', measure);
+  size(); measure();
+  new MutationObserver(size).observe(document.documentElement, { attributes: true, attributeFilter: ['data-perf'] });
   canvas.classList.add('is-on');
   if (still) return;
 
@@ -147,20 +159,35 @@ export function initBackground() {
   document.addEventListener('nk:beat', () => { beat = 1; });
 
   const t0 = performance.now();
-  let running = true;
+  let running = true, last = 0, frozen = false;
+  // Lag guard: if frames keep arriving late, draw fewer pixels; if that is still slow, hold a still frame.
+  let slow = 0, seen = 0;
+  const watch = (dt: number) => {
+    if (dt > 200) return; // tab switch or a one-off hitch
+    seen++; if (dt > 45) slow++;
+    if (seen < 60) return;
+    if (slow > 20) {
+      if (shrink > 0.5) { shrink *= 0.7; size(); }
+      else { frozen = true; }
+    }
+    seen = slow = 0;
+  };
   const frame = (now: number) => {
-    if (!running) return;
-    mouse.x += (aim.x - mouse.x) * 0.06; mouse.y += (aim.y - mouse.y) * 0.06;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const target = max > 0 ? (scrollY / max) * FOG.scrollTravel : 0;
-    scroll += (target - scroll) * 0.08;
-    beat *= 0.9;
-    draw((now - t0) / 1000);
+    if (!running || frozen) return;
     requestAnimationFrame(frame);
+    const gap = 1000 / (low() ? FOG.lowFps : FOG.fps);
+    if (now - last < gap - 2) return;
+    if (last) watch(now - last);
+    last = now;
+    mouse.x += (aim.x - mouse.x) * 0.11; mouse.y += (aim.y - mouse.y) * 0.11;
+    const target = (scrollY / maxScroll) * FOG.scrollTravel;
+    scroll += (target - scroll) * 0.15;
+    beat *= 0.8; // per drawn frame (30 fps)
+    draw((now - t0) / 1000);
   };
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
-    if (running) requestAnimationFrame(frame);
+    if (running) { last = 0; requestAnimationFrame(frame); }
   });
   requestAnimationFrame(frame);
 }
