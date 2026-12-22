@@ -83,13 +83,13 @@ import './powers.css';
        The snap and the flight to the nav play in real time, so the page scrolls on straight away. */
     height: calc(100svh + var(--hero-scroll, 324px));
   }
-  .hero + :global(*) { position: relative; z-index: 1; background: var(--paper); }
+  .hero + :global(*) { position: relative; z-index: 1; }
   .hero__stage {
     position: sticky; top: 0;
     height: 100svh; width: 100%;
     overflow: hidden;
     user-select: none; -webkit-user-select: none;
-    background: var(--paper);
+    /* No fill: the site fog (.bg-fog) shows through. */
   }
   .hero__fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
   .hero__glow {
