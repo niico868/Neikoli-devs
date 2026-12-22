@@ -60,6 +60,7 @@ export const packages: Package[] = [
       'Up to 8 pages, plus up to 12 product or service pages',
       'Up to 3 tools made for your business, like a shipping cost calculator or a design-your-own product tool with AI images',
       'Movement and animation that make the site feel alive',
+      'The full site and its code are yours to keep, included in the price',
       'A simple dashboard: see your bookings, messages and appointment days in one place',
       'Confirmation emails sent to customers automatically',
     ],
@@ -113,7 +114,7 @@ export const addOns: AddOn[] = [
   },
   {
     name: 'Content made for you',
-    ttd: 'from TT$1,200/month',
+    ttd: 'from TT$900/month',
     what: 'Posts, short videos, reels and articles for your pages, so you stay visible without filming or writing it yourself.',
     scope: '4–6 posts: TT$900–1,200/month. 8–12 posts: TT$1,200–1,800/month. Video/reels: TT$2,000+/month.',
   },
@@ -284,8 +285,8 @@ export const steps = [
  * people search, because the FAQ section, its structured data and llms.txt all read this list,
  * and the SEO check needs every question shown on the page word for word.
  * Only facts Nico has confirmed go here (answers for time, payment, ownership, editing and
- * what to have ready were given on Dec 22 2026). Code ownership terms and fees are not set yet:
- * say they are agreed before the build, never promise them.
+ * what to have ready were given on Dec 22 2026). Code: included on Intermediate and
+ * Premium; on Basic a copy is quoted on request (no fee set). Care plans are optional but recommended.
  */
 export const faqs: { q: string; a: string }[] = [
   {
@@ -302,11 +303,11 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Do I need to pay monthly?',
-    a: 'After launch, you pick a monthly care plan, from TT$200. It keeps your site online, backed up and secure, and the bigger plans include hours for changes, so updating prices, photos or opening hours is one message away.',
+    a: "No, a care plan is optional, but I strongly recommend one. From TT$200 a month, it keeps your site online, backed up and secure, and watched in case anything goes down. The bigger plans include hours for changes, so updating prices, photos or opening hours is one message away. Your site is the shop front that never closes, and this keeps the lights on.",
   },
   {
     q: 'Do I own my website?',
-    a: "Your web address and everything on your site are yours: your words, photos and logo. The site itself runs on my hosting. If you want a full copy of the site's code to take elsewhere, we agree that, and any cost, before the build starts.",
+    a: "Your web address and everything on your site are yours: your words, photos and logo. On Intermediate and Premium, the full site and its code are yours too, included in the price. On Basic, the site runs on my hosting; if you want a full copy of the code to take elsewhere, I quote it on request.",
   },
   {
     q: 'Can I update my website myself?',
