@@ -113,6 +113,32 @@ import { HERO_CONFIG as CFG } from '../../scripts/hero/config';
     line-height: 1; white-space: pre; color: var(--ink);
     transform-style: preserve-3d; backface-visibility: hidden;
   }
+  /* The name as a stack: horizontal layers over an accent core. */
+  :global(.hero .glyph--stack) { top: 0; }
+  :global(.hero .glyph__ghost) {
+    position: absolute; left: 0; line-height: 1; white-space: pre;
+    color: var(--accent); opacity: 0;
+  }
+  :global(.hero .glyph__layer) {
+    position: absolute; overflow: hidden; will-change: transform;
+  }
+  :global(.hero .glyph__ink) { position: absolute; line-height: 1; white-space: pre; }
+  :global(.hero .glyph__solid) { position: absolute; left: 0; line-height: 1; white-space: pre; }
+  :global(.hero .glyph--stack:not(.is-split) .glyph__layer) { visibility: hidden; }
+  :global(.hero .glyph--stack.is-split .glyph__solid) { visibility: hidden; }
+
+  /* Exploded-view labels, drawn in the gaps between layers while scrolling. */
+  :global(.hero__layers) { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  :global(.hero__layer-label) {
+    position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .9em;
+    font-family: var(--font-body); font-size: clamp(.62rem, .55rem + .25vw, .78rem);
+    letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2);
+    opacity: 0; white-space: nowrap; will-change: transform, opacity;
+  }
+  :global(.hero__layer-n) { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  :global(.hero__layer-t) { font-weight: 600; color: var(--ink); }
+  :global(.hero__layer-rule) { flex: 1; height: 1px; background: currentColor; opacity: .35; }
+
   :global(.hero .letter--typed) { pointer-events: none; }
   :global(.hero .letter--typed .glyph) { color: var(--accent); }
 
