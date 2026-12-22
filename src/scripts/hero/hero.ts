@@ -30,11 +30,16 @@ interface Item {
   layers: Layer[];          // horizontal bands of the letter (empty for typed characters)
   ghost: HTMLElement | null; // accent copy of the letter that shows through when the layers shear apart
   ghostOp: number;
+  holoOp: number;
   split: boolean;           // true while the layers are drawn apart (otherwise the solid copy shows)
 }
 
 /** One horizontal band of a letter. x/v is its sideways spring; hold delays it during the intro. */
-interface Layer { el: HTMLElement; x: number; v: number; hold: number; last: string }
+interface Layer {
+  el: HTMLElement; x: number; v: number; hold: number; last: string;
+  holo: HTMLElement[];      // [red, shade]: offset copies of this band for the holographic double exposure
+  holoLast: string;
+}
 
 interface Drag {
   item: Item; id: number; x0: number; y0: number; started: boolean;
@@ -142,12 +147,29 @@ export class Hero {
       ghost.className = 'glyph__ghost';
       ghost.textContent = box.char;
       glyph.appendChild(ghost);
+      // Holographic double exposure: per layer, a textured red copy and a second shade of ink,
+      // offset down and to the right of the ink. Drawn behind the ink, shown while the stack is open.
+      const holo = document.createElement('span');
+      holo.className = 'glyph__holo';
+      glyph.appendChild(holo);
       // One solid copy is shown while every layer is in register, so no seams can show at rest.
       const solid = document.createElement('span');
       solid.className = 'glyph__solid';
       solid.textContent = box.char;
       glyph.appendChild(solid);
+      const holoBand = (cls: string) => {
+        const b = document.createElement('span');
+        b.className = `glyph__holo-band ${cls}`;
+        const ink = document.createElement('span');
+        ink.className = 'glyph__ink';
+        ink.textContent = box.char;
+        b.appendChild(ink);
+        return b;
+      };
       const layers: Layer[] = Array.from({ length: CFG.stack.layers }, () => {
+        const shade = holoBand('glyph__holo-band--shade');
+        const red = holoBand('glyph__holo-band--red');
+        holo.append(shade, red);
         const band = document.createElement('span');
         band.className = 'glyph__layer';
         const ink = document.createElement('span');
@@ -155,7 +177,7 @@ export class Hero {
         ink.textContent = box.char;
         band.appendChild(ink);
         glyph.appendChild(band);
-        return { el: band, x: 0, v: 0, hold: 0, last: '' };
+        return { el: band, x: 0, v: 0, hold: 0, last: '', holo: [red, shade], holoLast: '' };
       });
       el.appendChild(glyph);
       this.wordEl.appendChild(el);
@@ -167,7 +189,7 @@ export class Hero {
         el, glyph, body: null as unknown as Matter.Body, w: 0, h: 0, index: i,
         homeX: 0, homeY: 0, state: 'home', tween: null,
         lean: { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 }, squash: 0, last: '',
-        layers, ghost, ghostOp: -1, split: true,
+        layers, ghost, ghostOp: -1, holoOp: -1, split: true,
       };
       this.sizeLetter(item);
       return item;
@@ -211,12 +233,16 @@ export class Hero {
       const padX = box.h * 0.2;
       Object.assign(item.glyph.style, { fontSize: L.fontSize + 'px', top: '0px', width: box.w + 'px', height: box.h + 'px' });
       item.ghost!.style.top = box.glyphTop + 'px';
-      (item.ghost!.nextElementSibling as HTMLElement).style.top = box.glyphTop + 'px';
+      item.glyph.querySelector<HTMLElement>('.glyph__solid')!.style.top = box.glyphTop + 'px';
       item.layers.forEach((ly, i) => {
         const b = this.band(i);
         Object.assign(ly.el.style, { top: b.top + 'px', height: b.height + 'px', left: -padX + 'px', width: box.w + padX * 2 + 'px' });
         Object.assign((ly.el.firstChild as HTMLElement).style, { top: box.glyphTop - b.top + 'px', left: padX + 'px' });
-        ly.last = '';
+        for (const hb of ly.holo) {
+          Object.assign(hb.style, { top: b.top + 'px', height: b.height + 'px', left: -padX + 'px', width: box.w + padX * 2 + 'px' });
+          Object.assign((hb.firstChild as HTMLElement).style, { top: box.glyphTop - b.top + 'px', left: padX + 'px' });
+        }
+        ly.last = ''; ly.holoLast = '';
       });
     } else {
       Object.assign(item.glyph.style, { fontSize: L.fontSize + 'px', top: box.glyphTop + 'px' });
@@ -355,11 +381,24 @@ export class Hero {
     }
 
     const e = this.explodeNow();
-    for (const it of this.letters) this.render(it, e);
-    if (!parked) for (const it of this.typed) this.render(it, 0);
+    const holo = this.holoNow(e);
+    for (const it of this.letters) this.render(it, e, holo);
+    if (!parked) for (const it of this.typed) this.render(it, 0, 0);
     this.renderLabels(e);
     this.game.update();
   };
+
+  /**
+   * Strength of the holographic double exposure (0 to 1). It follows the exploded view, then
+   * trails behind the word on its flight to the nav and settles as the word lands.
+   */
+  private holoNow(e: number) {
+    const d = Math.min(1, this.rel.d);
+    const fly = Math.sin(Math.PI * d) * CFG.stack.holo.flight;
+    // While the layers lock shut it stays on (it does not wait for the layers), then fades as the word flies.
+    const hold = this.rel.k > 0 ? this.ex.t * Math.max(0, 1 - d * 1.6) : 0;
+    return Math.min(1.6, Math.max(e, hold, fly));
+  }
 
   /** How far apart the layers are drawn: the scrubbed explode, pulled shut by the release. */
   private explodeNow() {
@@ -375,7 +414,7 @@ export class Hero {
     return { dx: c * bandH * S.obliqueRatio * e, dy: c * gap, gap };
   }
 
-  private render(it: Item, e: number) {
+  private render(it: Item, e: number, holo: number) {
     const p = it.body.position;
     const ln = it.lean;
     if (it.state !== 'home') { ln.tx = ln.ty = ln.tr = 0; }
@@ -390,16 +429,17 @@ export class Hero {
     const a = it.body.angle + ln.r;
     const t = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${a.toFixed(4)}rad) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     if (t !== it.last) { it.el.style.transform = t; it.last = t; }
-    if (it.layers.length) this.renderLayers(it, it.state === 'home' ? e : 0);
+    if (it.layers.length) this.renderLayers(it, it.state === 'home' ? e : 0, it.state === 'home' ? holo : 0);
   }
 
   /**
    * Each layer is a lightly damped spring that slides sideways. Pointer movement pushes the
    * layers it passes through; scrolling spreads them into an exploded view of the stack.
    */
-  private renderLayers(it: Item, e: number) {
+  private renderLayers(it: Item, e: number, holo: number) {
     const S = CFG.stack, now = performance.now();
     const max = it.h * S.maxShiftRatio;
+    const H = S.holo, on = holo > 0.004;
     let shear = 0, moving = e > 0;
     it.layers.forEach((ly, i) => {
       if (now >= ly.hold) {
@@ -412,7 +452,27 @@ export class Hero {
       const s = this.spread(i, e);
       const t = `translate3d(${(ly.x + s.dx).toFixed(1)}px,${s.dy.toFixed(1)}px,0)`;
       if (t !== ly.last) { ly.el.style.transform = t; ly.last = t; }
+      if (on) {
+        // Red sits just down-right of the ink, the second shade of ink further out: the colour
+        // shows on the right of each letter and peeks below it, never left over the labels.
+        const k = holo * it.h * (1 + H.vary * Math.sin(i * 1.9 + it.index * 2.3) + H.shimmer * Math.sin(now / 700 + i * 1.3 + it.index));
+        const x0 = ly.x + s.dx, y0 = s.dy;
+        const ht = `${(x0 + k * H.redX).toFixed(1)},${(y0 + k * H.redY).toFixed(1)},${(x0 + k * H.shadeX).toFixed(1)},${(y0 + k * H.shadeY).toFixed(1)}`;
+        if (ht !== ly.holoLast) {
+          const [rx, ry, sx, sy] = ht.split(',');
+          ly.holo[0].style.transform = `translate3d(${rx}px,${ry}px,0)`;
+          ly.holo[1].style.transform = `translate3d(${sx}px,${sy}px,0)`;
+          ly.holoLast = ht;
+        }
+      }
     });
+    const hop = on ? Math.round(Math.min(1, holo * 1.6) * 100) / 100 : 0;
+    if (hop !== it.holoOp) {
+      const box = it.ghost!.nextElementSibling as HTMLElement; // .glyph__holo
+      box.style.opacity = String(hop);
+      box.style.visibility = hop > 0 ? 'visible' : 'hidden';
+      it.holoOp = hop;
+    }
     // The accent core shows through only while the layers are out of register.
     const op = Math.round(Math.min(1, shear / S.ghostFullAtPx) * S.ghostMax * 100) / 100 * (1 - e);
     if (op !== it.ghostOp) { it.ghost!.style.opacity = String(op); it.ghostOp = op; }
@@ -680,7 +740,7 @@ export class Hero {
     const it: Item = {
       el, glyph, body, w, h, index: -1, homeX: x, homeY: -h, state: 'loose', tween: null,
       lean: { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 }, squash: 0, last: '',
-      layers: [], ghost: null, ghostOp: 0, split: false,
+      layers: [], ghost: null, ghostOp: 0, holoOp: 0, split: false,
     };
     body.plugin = { item: it };
     Composite.add(this.engine.world, body);

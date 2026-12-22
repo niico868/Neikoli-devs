@@ -1,0 +1,19 @@
+/* The Stack: holographic double exposure behind the layers (src/scripts/hero/hero.ts). */
+.hero .glyph__holo { position: absolute; inset: 0; visibility: hidden; opacity: 0; pointer-events: none; }
+.hero .glyph__holo-band { position: absolute; overflow: hidden; will-change: transform; }
+/* Signature red (--accent, #8B0F14) with a lighter red sweep and fine scanlines. */
+.hero .glyph__holo-band--red .glyph__ink {
+  color: transparent;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(244, 241, 234, .3) 2px 3px),
+    linear-gradient(105deg, var(--accent) 0%, #b3161e 48%, var(--accent) 100%);
+  -webkit-background-clip: text; background-clip: text;
+}
+/* A second, softer shade of the ink. */
+.hero .glyph__holo-band--shade .glyph__ink { color: rgba(17, 17, 17, .3); }
+
+/* The cursor glow: a gradient instead of a 70px blur filter, which was costly to repaint as it moved. */
+.hero .hero__stage .hero__glow {
+  filter: none;
+  background: radial-gradient(closest-side, var(--accent), transparent);
+}
