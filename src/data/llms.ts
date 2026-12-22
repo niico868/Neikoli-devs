@@ -6,6 +6,7 @@
  * Built from src/data/site.ts and src/data/seo.ts, so prices and work stay in sync.
  */
 import { SEO } from './seo';
+import { readFaqs } from './schema';
 import { packages, carePlans, addOns, work, contact, ttd } from './site';
 
 /** Ends a sentence that may or may not already have a full stop. */
@@ -60,6 +61,14 @@ export function buildLlms(full: boolean) {
     out.push(`- [${w.name}](${url}): ${w.kind}${w.status === 'in-progress' ? ' (in progress)' : ''}. ${w.summary}`);
   }
   out.push('');
+
+  const faqs = readFaqs();
+  if (faqs.length) {
+    out.push('## Questions people ask');
+    out.push('');
+    for (const f of faqs) out.push(`- **${f.question}** ${f.answer}`);
+    out.push('');
+  }
 
   out.push('## Pages');
   out.push('');

@@ -119,6 +119,10 @@ for (const b of blocks) {
   if (biz && !biz.sameAs) warn('JSON-LD: no sameAs profiles yet (Google Business Profile, LinkedIn, Instagram...). Add them in src/data/seo.ts.');
   const logo = graph.find((n) => n['@type'] === 'ImageObject');
   if (logo && !existsSync(resolve(DIST, '.' + new URL(logo.url).pathname))) fail(`JSON-LD: logo file missing: ${logo.url}`);
+  // FAQ markup must match questions actually shown on the page.
+  const faq = graph.find((n) => n['@type'] === 'FAQPage');
+  const visible = decode(html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+  for (const q of faq?.mainEntity ?? []) if (!visible.includes(q.name)) fail(`JSON-LD: FAQ question not visible on the page: "${q.name}"`);
   // Every price on the page should match one in the structured data.
   const pagePrices = new Set([...html.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/TT\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, ''))));
   const schemaPrices = new Set(JSON.stringify(data).match(/"(?:price|minPrice)":(\d+)/g)?.map((s) => Number(s.split(':')[1])));

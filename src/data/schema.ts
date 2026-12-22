@@ -11,6 +11,24 @@
  */
 import { SEO, abs } from './seo';
 import { packages, carePlans, addOns, work, contact } from './site';
+import * as site from './site';
+
+/**
+ * FAQ answers, if the site has an FAQ section (an array called `faqs` in site.ts, with
+ * question/answer or q/a fields). Read loosely so the build works with or without it.
+ * Google no longer shows FAQ rich results, but AI assistants read FAQ markup to answer
+ * questions like "how much does a website cost in Trinidad?".
+ */
+export function readFaqs(): { question: string; answer: string }[] {
+  const raw = (site as Record<string, unknown>).faqs;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((f: Record<string, unknown>) => ({
+      question: String(f.question ?? f.q ?? '').trim(),
+      answer: String(f.answer ?? f.a ?? '').trim(),
+    }))
+    .filter((f) => f.question && f.answer);
+}
 
 const ID = {
   website: abs('/#website'),
@@ -234,6 +252,22 @@ export function buildSchema(page: PageMeta) {
     },
   ];
   if (isHome) graph.push(portfolio);
+
+  const faqs = isHome ? readFaqs() : [];
+  if (faqs.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': abs('/#faq'),
+      url: abs('/#faq'),
+      isPartOf: { '@id': ID.website },
+      about: { '@id': ID.business },
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    });
+  }
 
   return { '@context': 'https://schema.org', '@graph': graph };
 }
