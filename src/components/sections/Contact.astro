@@ -8,7 +8,7 @@
  *    so extra context costs a tap, not typing.
  *  - Colour tells required from optional: required fields carry a deep-red marker and a solid ink edge;
  *    optional fields sit on a softer card with a dashed edge and an "optional" tag. A legend at the top says so.
- *  - Each box carries an inside label ("WhatsApp", "Company:") with the faint grey placeholder after it,
+ *  - Each box carries an inside label ("WhatsApp", "Business") with the faint grey placeholder after it,
  *    so the placeholder itself is the instruction.
  *  - The send button shows live readiness ("2 of 3 required") instead of failing late.
  *  - Other avenues (WhatsApp, email, call, assistant) sit beside the form as a rail, so nobody is forced
@@ -59,8 +59,8 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
 
           <div class="field field--opt" data-brief-part>
             <label class="field__box">
-              <span class="field__in">Company:</span>
-              <input name="company" autocomplete="organization" placeholder="XYZ Limited" />
+              <span class="field__in">Business</span>
+              <input name="company" autocomplete="organization" placeholder="Your business name" />
               <span class="tag">optional</span>
             </label>
           </div>
@@ -200,7 +200,7 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
       // Worker that emails Nico), POST `lead` there first and keep these as the fallback.
       const text = [
         `Name: ${lead.first_name}`,
-        lead.company && `Company: ${lead.company}`,
+        lead.company && `Business: ${lead.company}`,
         `Email: ${lead.email}`,
         lead.phone && `WhatsApp: ${lead.phone}`,
         lead.intents.length && `Looking for: ${lead.intents.join(', ')}`,

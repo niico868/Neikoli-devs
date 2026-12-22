@@ -274,7 +274,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Can you help my business show up on Google?',
-    a: 'Yes. Every package includes setting you up on Google: your Google Business profile, your location on the map, page titles and descriptions, and a list of your pages that Google reads. To keep climbing the results month after month, there is a monthly "Get found on Google" add-on.',
+    a: 'Yes. Every package includes setting you up on Google: your Google Business profile, your location on the map, page titles and descriptions, and a list of your pages that Google reads. To keep climbing the results month after month, there is a monthly add-on where I keep working on it and report what changed.',
   },
   {
     q: 'Do I need to know anything about websites or tech?',
