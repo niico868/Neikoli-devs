@@ -1,5 +1,5 @@
 {
-  // Cloudflare Worker for neikoli.com: the Astro static build plus the /api/chat route.
+  // Cloudflare Worker for neikoli.com: the Astro static build plus the /api/chat and /api/lead routes.
   "name": "neikoli-devs",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-24",
@@ -11,6 +11,16 @@
     // Only API calls wake the Worker; every other request is served straight from the static files.
     "run_worker_first": ["/api/*"]
   },
+  // Contact-form leads. Private: only this Worker and the Cloudflare dashboard can read it.
+  // Table layout: migrations/0001_leads.sql.
+  "d1_databases": [
+    { "binding": "LEADS_DB", "database_name": "neikoli-leads", "database_id": "ab4793ed-bec4-4b2d-af4c-41e07ddd3ad8", "migrations_dir": "migrations" }
+  ],
+  // Emails Nico about each new lead. Locked to one recipient so it can never email anyone else.
+  // Needs neikoli.com onboarded in Email Service and neikolidev@gmail.com verified (see docs/leads.md).
+  "send_email": [
+    { "name": "LEAD_EMAIL", "destination_address": "neikolidev@gmail.com" }
+  ],
   // Workers AI: answers the chat when no ANTHROPIC_API_KEY secret is set.
   "ai": { "binding": "AI" },
   "observability": { "enabled": true }

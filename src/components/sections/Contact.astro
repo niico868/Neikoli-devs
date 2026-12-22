@@ -90,6 +90,11 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
           </div>
         </div>
 
+        <!-- Spam trap: hidden from people and screen readers; bots fill it in. -->
+        <div class="brief__trap" aria-hidden="true">
+          <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
         <div class="brief__foot" data-brief-part>
           <button type="submit" class="send" data-send>
             <span class="send__fill" aria-hidden="true"></span>
@@ -97,6 +102,15 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
             <span class="send__count" data-count aria-live="polite">0 of 3 required</span>
           </button>
           <p class="brief__note">No newsletter, no sharing, no obligation. It goes straight to me.</p>
+        </div>
+
+        <div class="brief__done" data-saved hidden tabindex="-1">
+          <p class="display brief__done-title">Got it<span data-saved-name></span>.</p>
+          <p>Your message is with me. I'll reply to <strong data-saved-email></strong>, usually the same day, with a recommended package and a fixed price.</p>
+          <p class="brief__done-alt">Want a faster answer? Send it on WhatsApp too:</p>
+          <div class="brief__done-actions">
+            <a class="btn" data-saved-wa href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+          </div>
         </div>
 
         <div class="brief__done" data-done hidden tabindex="-1">
@@ -145,10 +159,16 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
   /**
    * Brief form behaviour: live required-count on the send button, chips, inline errors, submit.
    * Works without GSAP; motion extras are added in sections.ts.
+   *
+   * Submit: the enquiry is POSTed to /api/lead (worker/leads.ts), which saves it and emails Nico.
+   * Only when the server confirms it was saved does the visitor see "Got it". If saving fails for
+   * any reason (offline, timeout, server error), the old path runs: the visitor's email app opens
+   * with the message written out, with WhatsApp and copy as backups. So no lead is ever lost.
    */
   const form = document.querySelector<HTMLFormElement>('[data-brief]');
   const NICO_EMAIL = form?.dataset.email ?? '';
   const NICO_WHATSAPP = form?.dataset.whatsapp ?? '';
+  const openedAt = Date.now();
   if (form) {
     const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
     const count = form.querySelector<HTMLElement>('[data-count]')!;
@@ -195,9 +215,6 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
         source: 'contact-form',
       };
 
-      // Delivery: there is no server inbox yet, so the visitor's own email app sends the brief
-      // to Nico, with WhatsApp and copy as backups. When a backend exists (Supabase `leads` or a
-      // Worker that emails Nico), POST `lead` there first and keep these as the fallback.
       const text = [
         `Name: ${lead.first_name}`,
         lead.company && `Business: ${lead.company}`,
@@ -211,6 +228,23 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
       const mailto = `mailto:${NICO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
       const wa = `${NICO_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
+      // 1) Try to save it on the server.
+      const label = send.querySelector<HTMLElement>('.send__label')!;
+      send.disabled = true;
+      label.textContent = 'Sending…';
+      const saved = await saveLead({ ...lead, website: String(data.get('website') || ''), elapsed_ms: Date.now() - openedAt });
+      send.disabled = false;
+      label.textContent = 'Send to Nico';
+
+      if (saved) {
+        form.querySelector('[data-saved-name]')!.textContent = lead.first_name ? `, ${lead.first_name}` : '';
+        form.querySelector('[data-saved-email]')!.textContent = lead.email;
+        form.querySelector<HTMLAnchorElement>('[data-saved-wa]')!.href = wa;
+        showPanel('[data-saved]');
+        return;
+      }
+
+      // 2) Not saved: hand it to the visitor's own email app, with WhatsApp and copy as backups.
       form.querySelector('[data-done-name]')!.textContent = lead.first_name ? `, ${lead.first_name}` : '';
       form.querySelector('[data-done-email]')!.textContent = lead.email;
       form.querySelector<HTMLAnchorElement>('[data-done-wa]')!.href = wa;
@@ -221,13 +255,37 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
         catch { copyBtn.textContent = `Email me at ${NICO_EMAIL}`; }
       };
       window.location.href = mailto;
-      form.classList.add('is-sent');
-      document.dispatchEvent(new CustomEvent('nk:sound', { detail: 'submit' })); // soft chime, only if sound is on
-      const done = form.querySelector<HTMLElement>('[data-done]')!;
-      done.hidden = false;
-      done.focus();
-      form.dispatchEvent(new CustomEvent('brief:sent'));
+      showPanel('[data-done]');
     });
+
+    /** Resolves true only when the server confirms the lead is stored. */
+    async function saveLead(payload: Record<string, unknown>): Promise<boolean> {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal,
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; saved?: boolean };
+        return res.ok && body.ok === true && body.saved === true;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function showPanel(selector: string) {
+      form!.classList.add('is-sent');
+      const panel = form!.querySelector<HTMLElement>(selector)!;
+      panel.hidden = false;
+      panel.focus();
+      form!.dispatchEvent(new CustomEvent('brief:sent'));
+      document.dispatchEvent(new CustomEvent('nk:sound', { detail: 'submit' })); // soft chime, only if sound is on
+    }
 
     update();
 
@@ -329,6 +387,10 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
   .send:active { transform: translateY(1px) scale(.98); }
   .send.is-ready .send__count { opacity: 1; }
   .brief__note { margin: 0; font-size: var(--step--1); color: var(--ink-2); }
+
+  /* Spam trap: off-screen, not display:none (some bots skip hidden fields) */
+  .brief__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .send:disabled { cursor: progress; opacity: .8; }
 
   /* Sent state */
   .brief.is-sent > :not(.brief__done) { display: none; }
