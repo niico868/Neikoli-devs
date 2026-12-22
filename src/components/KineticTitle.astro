@@ -4,21 +4,23 @@
  * mode: 'stretch' (letters widen then settle), 'snap' (letters fly in and snap together),
  *       'wave' (letters ripple with scroll speed).
  * Screen readers get the plain text; the letters are aria-hidden.
+ * A zero-width real space sits between words so Google and AI crawlers, which read text
+ * without CSS, see "Latest work" rather than one glued word ("Latestwork").
  */
 interface Props { text: string; as?: 'h2' | 'h3' | 'p'; mode?: 'stretch' | 'snap' | 'wave'; class?: string; id?: string; accentLast?: boolean }
 const { text, as: Tag = 'h2', mode = 'stretch', class: cls = '', id, accentLast = false } = Astro.props;
 const words = text.split(' ');
 ---
 <Tag class:list={['kt', 'display', cls]} data-kinetic={mode} id={id}>
-  <span class="sr-only">{text}</span>
-  <span class="kt__inner" aria-hidden="true">
-    {words.map((w, wi) => (
+  <span class="sr-only">{text}</span><span class="kt__sp"> </span><span class="kt__inner" aria-hidden="true">
+    {words.map((w, wi) => (<Fragment>
+      {wi > 0 && <span class="kt__sp"> </span>}
       <span class="kt__word">
         {[...w].map((c, ci) => (
           <span class:list={['kt__ch', { accent: accentLast && wi === words.length - 1 && ci === w.length - 1 }]}>{c}</span>
         ))}
       </span>
-    ))}
+    </Fragment>))}
   </span>
 </Tag>
 <style>
@@ -26,6 +28,7 @@ const words = text.split(' ');
   .kt__inner { display: inline; }
   .kt__word { display: inline-block; white-space: nowrap; margin-right: .28em; }
   .kt__word:last-child { margin-right: 0; }
+  .kt__sp { font-size: 0; }
   /* Wave titles reveal letters from behind each word's own edge, so nothing spills onto the copy below. */
   :global([data-kinetic="wave"]) .kt__word { overflow: clip; overflow-clip-margin: .12em; padding-block: .06em; }
   .kt__ch { display: inline-block; transform-origin: 50% 100%; will-change: transform; }

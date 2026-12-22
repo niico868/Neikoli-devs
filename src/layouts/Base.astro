@@ -1,22 +1,85 @@
 ---
 import '../styles/global.css';
-interface Props { title?: string; description?: string }
+import { SEO, abs } from '../data/seo';
+import { buildSchema } from '../data/schema';
+
+interface Props {
+  /** Page title. The home page uses SEO.title. */
+  title?: string;
+  /** Page description (140–160 characters is ideal). */
+  description?: string;
+  /** Social share picture, 1200 x 630. */
+  image?: string;
+  imageAlt?: string;
+  /** Keep a page out of Google (404, thank-you pages...). */
+  noindex?: boolean;
+}
 const {
-  title = 'Neikoli: websites and systems for businesses',
-  description = 'Nico, founder of Nexus Forge. I build websites and systems that make businesses look as good as they are.',
+  title = SEO.title,
+  description = SEO.description,
+  image = SEO.image,
+  imageAlt = SEO.imageAlt,
+  noindex = false,
 } = Astro.props;
+
+// One set of inputs drives the title, description, canonical, social cards and structured data,
+// so they can never disagree with each other.
+const path = Astro.url.pathname.replace(/\/index\.html$|\.html$/, '') || '/';
+const canonical = abs(path);
+const imageUrl = abs(image);
+const schema = noindex ? null : buildSchema({ path, title, description, image, imageAlt });
+const robots = noindex
+  ? 'noindex, follow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4f1ea" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="robots" content={robots} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta name="author" content={`${SEO.person.name}, ${SEO.studio.name}`} />
+    <meta name="theme-color" content={SEO.themeColor} />
+
+    <!-- Fonts first: the browser needs them before it can paint the headline. -->
     <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Link previews: WhatsApp, Facebook, Instagram DMs, LinkedIn, iMessage, Slack -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SEO.name} />
+    <meta property="og:locale" content={SEO.locale} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:secure_url" content={imageUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+
+    <!-- X / Twitter uses the same text and picture -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+
+    <!-- A plain-text summary for AI assistants and agents -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Neikoli, summarised for AI assistants" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+
     <script is:inline>
       // Set before paint so CSS can branch on it without a flash.
       document.documentElement.classList.add('js');
