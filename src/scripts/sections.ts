@@ -83,9 +83,11 @@ function clientCards() {
 }
 
 function workRows() {
+  // Smaller slide on phones so the row never sits far past the screen edge.
+  const shift = Math.min(80, window.innerWidth * 0.08);
   gsap.utils.toArray<HTMLElement>('[data-work-row]').forEach((row, i) => {
     gsap.from(row, {
-      x: i % 2 ? 80 : -80, autoAlpha: 0, duration: 1, ease: 'power4.out',
+      x: i % 2 ? shift : -shift, autoAlpha: 0, duration: 1, ease: 'power4.out',
       // Drop the leftover transform: it would make each row its own layer and let a
       // later row paint over the phone hanging off the row above it.
       clearProps: 'transform,opacity,visibility',
