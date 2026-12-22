@@ -6,7 +6,7 @@ import { work } from '../../data/site';
   <div class="wrap">
     <p class="section__label"><span>02</span> / Work</p>
     <KineticTitle id="work-title" text="Real businesses, real sites." mode="snap" class="work__title" />
-    <p class="work__intro">Each one is live and used by customers every day, except the last, which you can watch being built. Tap any of them to visit.</p>
+    <p class="work__intro">Live sites used by real customers every day, plus one being built right now that you can watch come together. Tap any of them to visit.</p>
     <ul class="work__list" role="list">
       {work.map((w, i) => (
         <li class="work__item" id={w.status === 'in-progress' ? 'live-build' : undefined} style={`z-index:${work.length - i}`} data-work-row>
