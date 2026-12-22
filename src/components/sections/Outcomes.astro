@@ -1,0 +1,31 @@
+---
+/**
+ * What a website does for the business, in plain words. Sits right under the hero so a
+ * business owner knows within one screen why this matters to them. Copy: `outcomes` in site.ts.
+ */
+import KineticTitle from '../KineticTitle.astro';
+import { outcomes } from '../../data/site';
+---
+<section id="what-you-get" class="section outcomes" aria-labelledby="outcomes-title">
+  <div class="wrap">
+    <p class="section__label"><span>01</span> / What you get</p>
+    <KineticTitle id="outcomes-title" text="A website that works as hard as you do." mode="snap" class="outcomes__title" accentLast />
+    <ol class="outcomes__grid" role="list" data-reveal>
+      {outcomes.map((o, i) => (
+        <li class="outcome">
+          <span class="outcome__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="outcome__title">{o.title}</h3>
+          <p class="outcome__body">{o.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  :global(.outcomes__title) { font-size: var(--step-3); max-width: 16ch; margin-bottom: 2.5rem; }
+  .outcomes__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .outcome { border-top: 2px solid var(--ink); padding: 1.2rem 0 0; display: grid; gap: .5rem; align-content: start; }
+  .outcome__n { color: var(--accent); font-size: var(--step--1); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .outcome__title { margin: 0; font-size: var(--step-1); line-height: 1.2; }
+  .outcome__body { margin: 0; color: var(--ink-2); }
+</style>

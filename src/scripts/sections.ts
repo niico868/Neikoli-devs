@@ -198,7 +198,7 @@ function services() {
       scrollTrigger: { trigger: card, start: 'top 90%', once: true },
     });
   });
-  gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+  gsap.utils.toArray<HTMLElement>('[data-pkg] [data-count]').forEach((el) => {
     const target = Number(el.dataset.count);
     const o = { n: 0 };
     gsap.to(o, {

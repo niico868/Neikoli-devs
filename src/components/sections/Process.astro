@@ -1,0 +1,33 @@
+---
+/**
+ * How working together goes, in four steps. Answers "what happens if I get in touch?"
+ * before the prices, so the price reads as a clear next step. Copy: `steps` in site.ts.
+ */
+import KineticTitle from '../KineticTitle.astro';
+import { steps } from '../../data/site';
+---
+<section id="how-it-works" class="section process" aria-labelledby="process-title">
+  <div class="wrap">
+    <p class="section__label"><span>05</span> / How it works</p>
+    <KineticTitle id="process-title" text="Four steps. No tech talk." mode="snap" class="process__title" accentLast />
+    <ol class="process__list" role="list" data-reveal>
+      {steps.map((s, i) => (
+        <li class="step">
+          <span class="step__n display" aria-hidden="true">{i + 1}</span>
+          <h3 class="step__title">{s.title}</h3>
+          <p class="step__body">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="process__cta"><a class="btn" href="#contact">Start with step one <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+<style>
+  :global(.process__title) { font-size: var(--step-3); max-width: 14ch; margin-bottom: 2.5rem; }
+  .process__list { list-style: none; padding: 0; margin: 0 0 2.5rem; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); counter-reset: step; }
+  .step { display: grid; gap: .5rem; align-content: start; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .step__n { font-size: var(--step-3); line-height: 1; color: var(--accent); }
+  .step__title { margin: .4rem 0 0; font-size: var(--step-1); line-height: 1.2; }
+  .step__body { margin: 0; color: var(--ink-2); }
+  .process__cta { margin: 0; }
+</style>

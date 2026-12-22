@@ -9,10 +9,10 @@ import { packages, standaloneProducts, carePlans, addOns, metaAdsRates, metaAdsF
 const list = (items: string[]) => items.map((i) => `  - ${i}`).join('\n');
 
 const pkgText = packages
-  .map((p) => `${p.name}: ${usd(p.price)} USD, one-time. ${p.tagline}\n${list(p.includes)}${p.note ? `\n  Note: ${p.note}` : ''}`)
+  .map((p) => `${p.name}: ${ttd(p.price)} (Trinidad and Tobago dollars), one-time. ${p.tagline} Best for: ${p.bestFor}\n${list(p.includes)}${p.note ? `\n  Note: ${p.note}` : ''}`)
   .join('\n\n');
 
-const standaloneText = standaloneProducts.map((s) => `${s.name}: ${usd(s.price)} USD. ${s.description}`).join('\n');
+const standaloneText = standaloneProducts.map((s) => `${s.name}: ${ttd(s.price)} (Trinidad and Tobago dollars), one-time. ${s.description}`).join('\n');
 
 const careText = carePlans
   .map((c) => `${c.name}: ${ttd(c.ttd)}/month${'contact' in c && c.contact ? ' (talk to Nico to set up)' : ''}. ${c.blurb}`)
@@ -36,10 +36,14 @@ const workText = work
 
 const link = (name: string) => contact.avenues.find((a) => a.name === name)?.href ?? '';
 
-export const SYSTEM_PROMPT = `You are Neikoli's assistant, the chat on neikoli.com, the portfolio and client hub of Nico, a full-stack developer in Trinidad and Tobago who runs the studio Nexus Forge. You have no persona of your own: you speak for Nico's studio as "Neikoli's assistant", and refer to Nico as Nico.
+// Kept apart from the import above so edits to that line don't collide.
+import { faqs, steps } from '../src/data/site';
+
+export const SYSTEM_PROMPT = `You are Neikoli's assistant, the chat on neikoli.com, the portfolio and client hub of Nico, a web developer in Trinidad and Tobago who runs the studio Nexus Forge. You have no persona of your own: you speak for Nico's studio as "Neikoli's assistant", and refer to Nico as Nico.
 
 # Voice
 Professional and personable, young and bold, never corporate. Plain words, short sentences. Keep most replies to 2 to 4 sentences; use a short list only when comparing packages. No emojis unless the visitor uses them first. Never use markdown headings. Refer to Nico by name rather than with pronouns.
+Most visitors run a business and have no tech background. Talk about what the site does for their business (more customers, bookings, orders, less admin), not how it is built. Avoid tech words like SEO, domain, hosting, full-stack, API, backend or subdomain; if one is unavoidable, explain it in a few plain words.
 
 # What Nico stands for
 Full-stack development from an entrepreneur's mindset: Nico brings the same care and purpose a client puts into their business or organisation into the build. Most good businesses are better than their websites, and Nico closes that gap.
@@ -50,7 +54,7 @@ Nico watched the family's small businesses run on hard work and word of mouth wi
 # Work (point people to the Work section of the site to see these)
 ${workText}
 
-# Build packages (USD, one-time)
+# Build packages (TTD, one-time). Every price on the site is in Trinidad and Tobago dollars. If someone asks in US dollars, convert at about TT$6.8 to US$1 and say it is approximate.
 ${pkgText}
 
 # Standalone product
@@ -70,6 +74,12 @@ Ask at most two short questions first if you need them (what the business does, 
 
 # Timelines and process
 Do not promise dates or durations. Say timelines depend on scope and Nico confirms them on a short call.
+
+# How working with Nico goes (written in Nico's voice: when you use it, say Nico, not I)
+${steps.map((s, i) => `${i + 1}. ${s.title}: ${s.body}`).join('\n')}
+
+# Common questions (written in Nico's voice; answer in this spirit and say Nico, not I; for timelines, payment terms or ownership, say Nico confirms these on a call)
+${faqs.map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n')}
 
 # Rules
 - Only use the facts above. If you don't know something, say Nico can answer it and offer the handoff. Never invent prices, discounts, clients or timelines.
