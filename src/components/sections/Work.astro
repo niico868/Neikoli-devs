@@ -19,18 +19,28 @@ import { work } from '../../data/site';
             <span class="work__kind">{w.kind}</span>
             {w.status === 'in-progress' && <span class="badge"><i aria-hidden="true"></i>Live, in progress</span>}
           </div>
-          {w.status === 'live' && (
-            <a class="shots" href={w.url} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`} data-shots>
-              <div class="shots__laptop"><div class="browser__bar"><span></span><span></span><span></span><em>{w.url?.replace('https://', '')}</em></div>
-                <img src={`/images/work/${w.slug}-desktop.webp`} alt={`${w.name} on a laptop`} width="1200" height="750" loading="lazy" decoding="async" /></div>
-              <div class="shots__phone"><img src={`/images/work/${w.slug}-mobile.webp`} alt={`${w.name} on a phone`} width="520" height="1126" loading="lazy" decoding="async" /></div>
-            </a>
+          {(w.url || w.liveUrl) && (
+            <div class="shots" data-shots>
+              <div class="shots__laptop"><div class="browser__bar"><span></span><span></span><span></span><em>{(w.url ?? w.liveUrl)!.replace('https://', '')}</em></div>
+                <div class="live live--laptop" data-live data-w="1280">
+                  <img src={`/images/work/${w.slug}-desktop.webp`} alt={`${w.name} on a laptop`} width="1200" height="750" loading="lazy" decoding="async" />
+                  <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a laptop`} tabindex="-1" aria-hidden="true" inert scrolling="no"
+                    sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div></div>
+              <div class="shots__phone">
+                <div class="live live--phone" data-live data-w="390">
+                  <img src={`/images/work/${w.slug}-mobile.webp`} alt={`${w.name} on a phone`} width="520" height="1126" loading="lazy" decoding="async" />
+                  <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a phone`} tabindex="-1" aria-hidden="true" inert scrolling="no"
+                    sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div></div>
+              <a class="shots__link" href={w.url ?? w.liveUrl} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`}></a>
+            </div>
           )}
-          {w.status === 'in-progress' && (
+          {w.status === 'in-progress' && !w.liveUrl && (
             <div class="work__live">
-              {w.liveUrl
-                ? <div class="browser"><div class="browser__bar"><span></span><span></span><span></span><em><a href={w.liveUrl} target="_blank" rel="noopener">{w.liveUrl.replace('https://', '')} ↗</a></em></div><iframe src={w.liveUrl} title={`${w.name} live build`} loading="lazy"></iframe></div>
-                : <div class="browser browser--empty"><div class="browser__bar"><span></span><span></span><span></span><em>build link to come</em></div><p>The live build appears here once its preview link is added in <code>src/data/site.ts</code>.</p></div>}
+              <div class="browser browser--empty"><div class="browser__bar"><span></span><span></span><span></span><em>build link to come</em></div><p>The live build appears here once its preview link is added in <code>src/data/site.ts</code>.</p></div>
             </div>
           )}
         </li>
@@ -79,12 +89,22 @@ import { work } from '../../data/site';
   .shots { grid-column: 2 / -1; position: relative; z-index: 3; display: block; padding: 0 9% 6% 0; margin-top: .4rem; perspective: 1400px; }
   .shots__laptop { border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45);
     transform: rotateX(4deg) rotateY(-6deg); transform-origin: 50% 100%; transition: transform .8s var(--ease-out); }
-  .shots__laptop img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  /* Live sites: the real page loads in a frame at desktop (1280px) or phone (390px) width,
+     scaled down to fit. It can't be scrolled or clicked: one link sits over the whole thing.
+     The screenshot stays underneath until the page has loaded, and stays as the fallback. */
+  .live { position: relative; overflow: hidden; background: #fff; }
+  .live img { display: block; width: 100%; height: auto; object-fit: cover; object-position: top; }
+  .live--laptop img { aspect-ratio: 16 / 10; }
+  .live--phone img { aspect-ratio: 9 / 19.5; }
+  .live iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0;
+    pointer-events: none; user-select: none; overflow: hidden; opacity: 0; transition: opacity .7s var(--ease-out); }
+  .live.is-live iframe { opacity: 1; }
+  .shots__link { position: absolute; inset: 0; z-index: 2; border-radius: 10px; cursor: pointer; }
+  .shots__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .shots__phone { position: absolute; right: 0; bottom: 0; width: 24%; border: 5px solid var(--ink); border-radius: 22px; overflow: hidden; background: var(--ink);
     box-shadow: 0 24px 40px -16px rgba(0,0,0,.55); transform: rotate(4deg) translateY(8%); transition: transform .8s var(--ease-out); }
-  .shots__phone img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19.5; object-fit: cover; object-position: top; }
-  .shots:hover .shots__laptop, .shots:focus-visible .shots__laptop { transform: rotateX(0) rotateY(0) translateY(-6px); }
-  .shots:hover .shots__phone, .shots:focus-visible .shots__phone { transform: rotate(0deg) translateY(-4%); }
+  .shots:hover .shots__laptop, .shots:focus-within .shots__laptop { transform: rotateX(0) rotateY(0) translateY(-6px); }
+  .shots:hover .shots__phone, .shots:focus-within .shots__phone { transform: rotate(0deg) translateY(-4%); }
   @media (max-width: 640px) {
     .shots { grid-column: 1 / -1; padding-right: 14%; }
     .shots__phone { width: 30%; border-width: 4px; border-radius: 16px; }
@@ -93,5 +113,50 @@ import { work } from '../../data/site';
     .work__kind { text-align: left; }
     .work__live { grid-column: 1 / -1; }
   }
-  @media (prefers-reduced-motion: reduce) { .badge i { animation: none; } .shots__laptop, .shots__phone { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .badge i { animation: none; } .shots__laptop, .shots__phone, .live iframe { transition: none; } }
 </style>
+<script>
+  // Live previews. Each site loads only when its card is close to the screen, laptop first, then phone,
+  // so the page itself stays fast. Until a site has loaded (or if it never does), its screenshot shows.
+  const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-live]'));
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const lowData = !!conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType ?? ''));
+
+  const fit = (box: HTMLElement) => {
+    const f = box.querySelector('iframe');
+    if (!f || !box.clientWidth) return;
+    const w = Number(box.dataset.w);
+    const scale = box.clientWidth / w;
+    f.style.width = w + 'px';
+    f.style.height = Math.ceil(box.clientHeight / scale) + 'px';
+    f.style.transform = `scale(${scale})`;
+  };
+
+  const load = (box: HTMLElement) => new Promise<void>((done) => {
+    const f = box.querySelector('iframe');
+    if (!f || f.src || !f.dataset.src) return done();
+    fit(box);
+    // Give up after 15 s and keep the screenshot.
+    const timer = window.setTimeout(done, 15000);
+    f.addEventListener('load', () => {
+      window.clearTimeout(timer);
+      // A short pause lets the site's own hero settle before it fades in over the screenshot.
+      window.setTimeout(() => { box.classList.add('is-live'); done(); }, 700);
+    }, { once: true });
+    f.src = f.dataset.src;
+  });
+
+  if (!lowData && boxes.length) {
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement)));
+    boxes.forEach((b) => ro.observe(b));
+    const io = new IntersectionObserver((entries) => entries.forEach(async (e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const card = e.target as HTMLElement;
+      const [laptop, phone] = Array.from(card.querySelectorAll<HTMLElement>('[data-live]'));
+      if (laptop) await load(laptop);
+      if (phone) await load(phone);
+    }), { rootMargin: '300px 0px' });
+    document.querySelectorAll('[data-shots]').forEach((c) => io.observe(c));
+  }
+</script>
