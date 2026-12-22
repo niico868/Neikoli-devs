@@ -32,7 +32,7 @@ export const SEO = {
   image: '/images/og/default.jpg',
   imageAlt: 'NEIKOLI: websites and business systems for Trinidad and Tobago',
 
-  locale: 'en_TT',
+  locale: 'en_US', // Facebook only accepts its own locale list; en_TT isn't on it.
   themeColor: '#f4f1ea',
 
   /** The person behind the brand. */
@@ -60,6 +60,12 @@ export const SEO = {
    * connect this site to the same person everywhere else.
    */
   sameAs: [] as string[],
+
+  /**
+   * IndexNow key: lets Bing (which powers ChatGPT search and Copilot) and Yandex know the
+   * moment the site changes. The matching file is public/5b651ca3b2c148a3db4702821a12b216.txt. Ping with `npm run indexnow`.
+   */
+  indexNowKey: '5b651ca3b2c148a3db4702821a12b216',
 
   /** What you do, in the words people search with. Used for structured data topics. */
   knowsAbout: [

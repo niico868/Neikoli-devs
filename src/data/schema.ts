@@ -162,7 +162,7 @@ export function buildSchema(page: PageMeta) {
     '@type': 'ProfessionalService',
     '@id': ID.business,
     name: SEO.name,
-    alternateName: ['Neikoli Builds', 'Neikoli web design'],
+    alternateName: 'Neikoli Builds',
     url: abs('/'),
     description: SEO.description,
     slogan: "Full-stack development from an entrepreneur's mindset.",

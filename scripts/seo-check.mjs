@@ -157,6 +157,9 @@ if (existsSync(resolve(DIST, 'llms.txt'))) {
   if (/undefined|NaN/.test(llms + read('llms-full.txt'))) fail('llms files contain "undefined" or "NaN"');
 }
 
+const nowKey = readFileSync(resolve(process.cwd(), 'src/data/seo.ts'), 'utf8').match(/indexNowKey:\s*'([a-f0-9]+)'/)?.[1];
+if (nowKey && (!existsSync(resolve(DIST, `${nowKey}.txt`)) || read(`${nowKey}.txt`).trim() !== nowKey)) fail('IndexNow key file missing or wrong');
+
 // ---------- Weight ----------
 const kb = (n) => Math.round(n / 1024);
 const htmlSize = statSync(resolve(DIST, 'index.html')).size;
