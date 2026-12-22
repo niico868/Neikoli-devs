@@ -1,7 +1,8 @@
 /**
  * neikoli.com Worker.
- * Serves the static Astro build (ASSETS) and one API route:
+ * Serves the static Astro build (ASSETS) and two API routes:
  *   POST /api/chat  ->  Neikoli's assistant, streamed back as plain text.
+ *   POST /api/lead  ->  saves a contact-form enquiry and emails Nico (see leads.ts).
  *
  * Which AI answers:
  *   - If the ANTHROPIC_API_KEY secret is set, Claude Haiku answers (best quality).
@@ -11,8 +12,9 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM_PROMPT } from './knowledge';
+import { handleLead, type LeadEnv } from './leads';
 
-interface Env {
+interface Env extends LeadEnv {
   ASSETS: Fetcher;
   AI: Ai;
   ANTHROPIC_API_KEY?: string;
@@ -27,8 +29,14 @@ const MAX_CHARS = 1200;        // per visitor message
 const MAX_OUTPUT_TOKENS = 700; // replies are meant to be short
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    if (url.pathname === '/api/lead') {
+      if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+      const origin = request.headers.get('Origin');
+      if (!origin || !isAllowedOrigin(origin, request.url)) return json({ ok: false, error: 'not_allowed' }, 403);
+      return handleLead(request, env, ctx);
+    }
     if (url.pathname === '/api/chat') {
       if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
       return handleChat(request, env);
