@@ -14,7 +14,8 @@ body {
   font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: 1.55;
-  background: var(--paper);
+  /* Transparent so the fog canvas (.bg-fog) shows; html keeps the paper colour as the fallback. */
+  background: transparent;
   overflow-x: clip;
 }
 /* Belt and braces against sideways scroll: entrance animations slide rows and
@@ -52,6 +53,13 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* Site background: fog in the Nexus Forge blues under frosted glass. Fades in once drawn. */
+.bg-fog {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+  display: block; opacity: 0; transition: opacity .8s ease;
+}
+.bg-fog.is-on { opacity: 1; }
 
 /* Paper grain, very low opacity. Static SVG noise, no blend mode (cheap on phones). */
 .grain {
