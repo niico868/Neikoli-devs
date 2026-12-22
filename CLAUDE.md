@@ -1,5 +1,9 @@
 # Agent instructions
 
+## Name
+
+The brand and owner's name is written **Neikoli** and pronounced **Nicholai** (Nicko-LIE). Dictation often spells it "Nikolai" or "Nicholai": read those as Neikoli, and always write Neikoli.
+
 ## Usage budget (Claude Pro, 5-hour window)
 
 - Keep any single task well inside one 5-hour usage window. Long autonomous loops stop at **2 hours or 4 rounds**, whichever comes first, then report and wait.
