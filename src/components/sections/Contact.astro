@@ -8,7 +8,7 @@
  *    so extra context costs a tap, not typing.
  *  - Colour tells required from optional: required fields carry a deep-red marker and a solid ink edge;
  *    optional fields sit on a softer card with a dashed edge and an "optional" tag. A legend at the top says so.
- *  - Each box carries an inside label ("WhatsApp", "Company:") with the faint grey placeholder after it,
+ *  - Each box carries an inside label ("WhatsApp", "Business") with the faint grey placeholder after it,
  *    so the placeholder itself is the instruction.
  *  - The send button shows live readiness ("2 of 3 required") instead of failing late.
  *  - Other avenues (WhatsApp, email, call, assistant) sit beside the form as a rail, so nobody is forced
@@ -18,23 +18,26 @@
 import KineticTitle from '../KineticTitle.astro';
 import { contact } from '../../data/site';
 
-const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesign', 'Not sure yet'];
+// Where a brief is delivered. Read from the avenues so there is one place to change them.
+const email = (contact.avenues.find((a) => a.name === 'Email')?.href ?? '').replace('mailto:', '');
+const whatsapp = contact.avenues.find((a) => a.name === 'WhatsApp')?.href ?? '';
+const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard to run things', 'Fix my current site', 'Not sure yet'];
 ---
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="wrap">
-    <p class="section__label"><span>06</span> / Contact</p>
+    <p class="section__label"><span>09</span> / Contact</p>
     <KineticTitle id="contact-title" text="Let's talk." mode="wave" class="contact__title" accentLast />
-    <p class="contact__intro">Tell me what you're building. Three things are needed, the rest is up to you. I reply myself, usually the same day.</p>
+    <p class="contact__intro">Tell me about your business and what you want your website to do. Three things are needed, the rest is up to you. I reply myself, usually the same day, with a recommended package and a fixed price.</p>
 
     <div class="contact__grid">
-      <form class="brief" id="brief" novalidate data-brief>
+      <form class="brief" id="brief" novalidate data-brief data-email={email} data-whatsapp={whatsapp}>
         <div class="brief__legend" aria-hidden="true">
           <span class="key key--req"><i></i>Required</span>
           <span class="key key--opt"><i></i>Optional, add it if it helps</span>
         </div>
 
         <fieldset class="chips" data-brief-part>
-          <legend>What are you after? <span class="tag">optional</span></legend>
+          <legend>What do you need? <span class="tag">optional</span></legend>
           <div class="chips__row">
             {intents.map((t) => (
               <label class="chip">
@@ -56,8 +59,8 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
 
           <div class="field field--opt" data-brief-part>
             <label class="field__box">
-              <span class="field__in">Company:</span>
-              <input name="company" autocomplete="organization" placeholder="XYZ Limited" />
+              <span class="field__in">Business</span>
+              <input name="company" autocomplete="organization" placeholder="Your business name" />
               <span class="tag">optional</span>
             </label>
           </div>
@@ -81,24 +84,30 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
           <div class="field field--req field--full" data-brief-part>
             <label class="field__box field__box--area">
               <span class="field__in">Message</span>
-              <textarea name="message" rows="5" required placeholder="What's the project, and what would a good result look like?" aria-describedby="err-msg"></textarea>
+              <textarea name="message" rows="5" required placeholder="What does your business do, and what should the website help with? More bookings, selling online, looking more professional…" aria-describedby="err-msg"></textarea>
             </label>
-            <p class="field__err" id="err-msg" hidden>A line or two about the project is enough.</p>
+            <p class="field__err" id="err-msg" hidden>A line or two about your business is enough.</p>
           </div>
         </div>
 
         <div class="brief__foot" data-brief-part>
           <button type="submit" class="send" data-send>
             <span class="send__fill" aria-hidden="true"></span>
-            <span class="send__label">Send my brief</span>
+            <span class="send__label">Send to Nico</span>
             <span class="send__count" data-count aria-live="polite">0 of 3 required</span>
           </button>
-          <p class="brief__note">No newsletter, no sharing. It goes straight to me.</p>
+          <p class="brief__note">No newsletter, no sharing, no obligation. It goes straight to me.</p>
         </div>
 
         <div class="brief__done" data-done hidden tabindex="-1">
-          <p class="display brief__done-title">Got it<span data-done-name></span>.</p>
-          <p>Your brief is with me. I'll reply to <strong data-done-email></strong> shortly.</p>
+          <p class="display brief__done-title">One last step<span data-done-name></span>.</p>
+          <p>Your email app has opened with your message written out. Press send there and it comes straight to me. I'll reply to <strong data-done-email></strong>.</p>
+          <p class="brief__done-alt">Nothing opened? Send the same message another way:</p>
+          <div class="brief__done-actions">
+            <a class="btn" data-done-wa href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <a class="btn btn--ghost" data-done-mail href="#">Open email again</a>
+            <button type="button" class="btn btn--ghost" data-done-copy>Copy my message</button>
+          </div>
         </div>
       </form>
 
@@ -138,6 +147,8 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
    * Works without GSAP; motion extras are added in sections.ts.
    */
   const form = document.querySelector<HTMLFormElement>('[data-brief]');
+  const NICO_EMAIL = form?.dataset.email ?? '';
+  const NICO_WHATSAPP = form?.dataset.whatsapp ?? '';
   if (form) {
     const required = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
     const count = form.querySelector<HTMLElement>('[data-count]')!;
@@ -184,13 +195,32 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
         source: 'contact-form',
       };
 
-      // TODO(Phase 2 backend): POST `lead` to the Supabase `leads` table, e.g.
-      //   await supabase.from('leads').insert(lead)
-      // and only show the confirmation once that insert succeeds. Until then this is a no-op.
-      console.info('[contact] lead (not sent yet, Supabase pending):', lead);
+      // Delivery: there is no server inbox yet, so the visitor's own email app sends the brief
+      // to Nico, with WhatsApp and copy as backups. When a backend exists (Supabase `leads` or a
+      // Worker that emails Nico), POST `lead` there first and keep these as the fallback.
+      const text = [
+        `Name: ${lead.first_name}`,
+        lead.company && `Business: ${lead.company}`,
+        `Email: ${lead.email}`,
+        lead.phone && `WhatsApp: ${lead.phone}`,
+        lead.intents.length && `Looking for: ${lead.intents.join(', ')}`,
+        '',
+        lead.message,
+      ].filter((l) => typeof l === 'string').join('\n');
+      const subject = `Website enquiry from ${lead.first_name}${lead.company ? `, ${lead.company}` : ''}`;
+      const mailto = `mailto:${NICO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      const wa = `${NICO_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
       form.querySelector('[data-done-name]')!.textContent = lead.first_name ? `, ${lead.first_name}` : '';
       form.querySelector('[data-done-email]')!.textContent = lead.email;
+      form.querySelector<HTMLAnchorElement>('[data-done-wa]')!.href = wa;
+      form.querySelector<HTMLAnchorElement>('[data-done-mail]')!.href = mailto;
+      const copyBtn = form.querySelector<HTMLButtonElement>('[data-done-copy]')!;
+      copyBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText(`To: ${NICO_EMAIL}\n${text}`); copyBtn.textContent = 'Copied'; }
+        catch { copyBtn.textContent = `Email me at ${NICO_EMAIL}`; }
+      };
+      window.location.href = mailto;
       form.classList.add('is-sent');
       const done = form.querySelector<HTMLElement>('[data-done]')!;
       done.hidden = false;
@@ -199,6 +229,15 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
     });
 
     update();
+
+    // "Start with Basic" etc. in Prices: note the package at the top of the message.
+    const msg = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    document.querySelectorAll<HTMLElement>('[data-pick-package]').forEach((btn) => btn.addEventListener('click', () => {
+      const line = `I'm interested in the ${btn.dataset.pickPackage}.`;
+      if (!msg.value.includes(line)) msg.value = msg.value.trim() ? `${line}\n${msg.value}` : `${line}\n`;
+      msg.closest('.field')?.classList.add('is-filled');
+      update();
+    }));
   }
 </script>
 
@@ -294,7 +333,12 @@ const intents = ['New website', 'Online store', 'Web app or dashboard', 'Redesig
   .brief.is-sent > :not(.brief__done) { display: none; }
   .brief__done { border-top: 3px solid var(--accent); padding-top: 1.5rem; outline: none; }
   .brief__done-title { font-size: var(--step-3); margin: 0 0 .75rem; }
-  .brief__done p:last-child { color: var(--ink-2); font-size: var(--step-1); margin: 0; }
+  .brief__done p { color: var(--ink-2); font-size: var(--step-1); margin: 0 0 1rem; max-width: 52ch; }
+  .brief__done .brief__done-alt { font-size: var(--step-0); margin: 1.5rem 0 .75rem; }
+  .brief__done-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .brief__done-actions .btn { font: inherit; font-size: var(--step--1); font-weight: 600; }
+  .btn--ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .btn--ghost:hover { background: var(--ink); color: var(--paper); }
 
   /* Other avenues rail */
   .avenues { border-top: 3px solid var(--ink); padding-top: 1.2rem; }

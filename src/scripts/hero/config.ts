@@ -5,8 +5,7 @@
  */
 export const HERO_CONFIG = {
   word: 'NEIKOLI',
-  tagline: "Full-stack development from an entrepreneur's mindset. Bringing the same care and purpose you put into your business/organization, into your build.",
-  hint: 'Grab the letters.',
+  hint: 'Tap any letter. Each one does something.',
 
   colors: {
     paper: '#F4F1EA',
@@ -44,9 +43,6 @@ export const HERO_CONFIG = {
   },
 
   cursor: {
-    radius: 220,             // px around the pointer that affects letters
-    push: 18,                // max px a letter leans away
-    tilt: 6,                 // max degrees a letter rotates while leaning
     glowSize: 360,           // desktop glow diameter in px
     glowOpacity: 0.16,
   },
@@ -64,19 +60,93 @@ export const HERO_CONFIG = {
     strength: 1.4,           // gravity at a 45 degree tilt
   },
 
-  // Scroll story: stretch with the wheel, then one more scroll snaps it back into the nav.
-  // A mouse wheel click scrolls about 100px, so stretchPx 300 = the stretch takes ~3 clicks.
+  // The name as a stack. Each letter is cut into horizontal layers, like the layers of a
+  // website. Moving the pointer through the word shears the layers it passes over;
+  // they spring back into register. Scrolling opens the stack into a labelled exploded view.
+  // Every visitor sees these labels, so they are in plain words for business owners
+  // (the K terminal's `stack` command keeps the technical names for the curious).
+  stack: {
+    layers: 4,
+    labels: ['The look', 'What it does', 'Your customer info', 'Kept online & safe'], // one per layer, top to bottom
+    // Pointer shear
+    radius: 240,             // px around the pointer that pushes layers
+    gain: 0.12,              // how much of the pointer's sideways speed goes into a layer
+    maxShiftRatio: 0.32,     // a layer never slides further than this share of the letter height
+    stiffness: 0.055,        // spring pulling each layer back into register
+    damping: 0.74,           // lower settles faster; 0.74 gives one soft overshoot, no bouncing
+    ghostFullAtPx: 16,       // the red core reaches full strength once a layer is this far out
+    ghostMax: 0.9,           // ...and full strength is this opacity
+    // Intro
+    introOffset: 1.6,        // layers start this many layer-heights out of register
+    introStaggerMs: 90,      // bottom layer settles first, then each layer above it
+    // Exploded view (scroll)
+    gapRatio: 0.5,           // gap between layers at full explode, as a share of a layer's height
+    minGapPx: 30,            // ...but never smaller than this, so the labels have room
+    minGapPxPhone: 44,       // on screens under 700px wide, where the layers are thin
+    obliqueRatio: 0.35,      // sideways step per layer, giving the stack a sense of depth
+  },
+
+  // Letter powers: one tap on a letter runs its power (the O runs keepy-uppy).
+  // Code lives in src/scripts/hero/powers.ts; the words live here.
+  powers: {
+    network: {   // N
+      caption: 'Brands built with so far. Tap one.',
+    },
+    envision: {  // E
+      label: 'Type your business name',
+      placeholder: 'Your business',
+      sample: 'YOUR BRAND',
+      note: 'Same care, your name on it.',
+      cta: "Let's build it →",
+    },
+    terminal: {  // K
+      boot: ['Last login: just now on neikoli.com', 'Welcome. Type help to see what this terminal can do.'],
+      help: [
+        'whoami     who builds this',
+        'stack      what each layer is built with',
+        'ls         list the sections of this site',
+        'cd <name>  jump to a section (work, services, clients...)',
+        'hire       ask the Assistant about your project',
+        'book       book a 15-minute call',
+        'clear      clear the screen   ·   exit   close the terminal',
+      ],
+      whoami: [
+        'Nico, founder of Nexus Forge.',
+        'Full-stack developer in Trinidad & Tobago, building websites',
+        'and the systems behind them for real businesses.',
+      ],
+      stack: [
+        '01 Interface       Astro, HTML/CSS, GSAP motion',
+        '02 Logic & APIs    TypeScript, Cloudflare Workers, Claude API',
+        '03 Data            Supabase (Postgres), forms, dashboards',
+        '04 Infrastructure  Cloudflare edge hosting, CI from GitHub',
+      ],
+      bookUrl: 'https://cal.com/neikoli-dev-dwosum/15min',
+    },
+    launch: {    // L
+      steps: [
+        'Pulling the latest code from main',
+        'Installing dependencies',
+        'Building pages',
+        'Optimising images and fonts',
+        'Checking accessibility, SEO and speed',
+        'Deploying to the edge',
+      ],
+      live: 'Live at neikoli.com',
+      cta: 'Launch yours →',
+    },
+  },
+
+  // Scroll story: about 3 wheel clicks open the stack, then one more locks it and sends it to the nav.
+  // A mouse wheel click scrolls about 100px, so explodePx 300 = ~3 clicks.
   scroll: {
-    stretchPx: 300,          // scroll distance of the stretch, in px (~3 wheel clicks)
-    releasePx: 24,           // scroll past the limit before the snap fires (the start of the 4th click)
-    maxOffscreen: 1.5,       // at peak, the N and last I hang this share of their width off screen
-    thinAtPeak: 0.50,        // how much the middle of the word thins at full stretch
-    thinAtEnds: 0.08,        // how much the ends thin, relative to the middle
-    stretchEase: 'power3.out',
-    // Release plays in real time, not with the scroll, so it is equally snappy for slow and fast scrollers.
-    snapEase: 'elastic.out(1.4, 0.32)', // the rubber band: overshoots narrower, wobbles, settles
-    snapSec: 0.75,
-    dockDelaySec: 0.04,      // the word starts flying to the nav this soon after the snap starts
+    explodePx: 300,          // scroll distance of the exploded view, in px
+    releasePx: 24,           // scroll past the limit before the release fires (the start of the 4th click)
+    explodeEase: 'power2.inOut',
+    // Release plays in real time, not with the scroll, so it is equally crisp for slow and fast scrollers.
+    lockSec: 0.42,           // layers slam back together
+    lockEase: 'expo.in',
+    dockDelaySec: 0.34,      // the word starts flying to the nav just as the layers lock
     dockSec: 0.55,
     dockEase: 'power3.inOut',
   },
@@ -99,7 +169,7 @@ export const HERO_CONFIG = {
     maxSwipe: 90,            // cap on that speed, so one flick can launch it off screen but not to infinity
     swipeMinSpeed: 6,
     wallBreakSpeed: 30,      // px/frame: only a sideways hit faster than this escapes through the side walls
-    wallBounce: 0.7,         // speed kept after bouncing off a side wall        // px/frame: faster than this kicks from any side, not just from below
+    wallBounce: 0.7,         // speed kept after bouncing off a side wall
   },
 
   // Double-click / double-tap a letter to flip it and reveal a card.
@@ -108,7 +178,7 @@ export const HERO_CONFIG = {
     { title: 'About Nico', body: 'Founder of Nexus Forge. Builds websites and the systems behind them.', href: '#about', cta: 'Read the story' },
     { title: 'Experience', body: 'Sites, booking dashboards and custom builders for real businesses.', href: '#work', cta: 'See the work' },
     { title: 'Ideas lab', body: 'Experiments, prototypes and things in the oven.', href: '#smugglers-paradise', cta: 'Take a look' },
-    { title: 'Clients', body: "Cathy's Clean Green Classics, Melt Elite Aesthetics, Bruffels × PTP and more.", href: '#work', cta: 'Meet them' },
+    { title: 'Clients', body: "Cathy's Clean Green Classics, Melt Elite Aesthetics, Bruffels × PTP and more.", href: '#clients', cta: 'Meet them' },
     { title: 'Origin story', body: "It started with my mother's site, my father's and my own.", href: '#about', cta: 'How it began' },
     { title: 'Live build: Bruffels × PTP', body: 'In progress right now. Watch it come together.', href: '#live-build', cta: 'View the build' },
     { title: 'Inquire', body: 'Ask the assistant, message me, or book a call.', href: '#contact', cta: 'Start a project' },

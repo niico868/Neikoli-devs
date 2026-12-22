@@ -33,7 +33,7 @@ const panels = [
 <section id="smugglers-paradise" class="sp" aria-labelledby="sp-title" data-sp>
   <div class="sp__pin" data-sp-pin>
     <div class="sp__head">
-      <p class="section__label sp__label"><span>04</span> / Case study</p>
+      <p class="section__label sp__label"><span>04</span> / My own brand</p>
       <KineticTitle id="sp-title" text="Smuggler's Paradise" mode="wave" class="sp__title" />
     </div>
     <div class="sp__marquee" aria-hidden="true" data-sp-marquee>
@@ -64,6 +64,8 @@ const panels = [
   </div>
 </section>
 <style>
+  /* The deep red is too dark to read on this black section; a lighter red of the same hue passes WCAG AA (5.3:1). */
+  .sp__label span { color: #e5575d; }
   .sp {
     position: relative; background: var(--ink); color: var(--paper);
     overflow: hidden;
