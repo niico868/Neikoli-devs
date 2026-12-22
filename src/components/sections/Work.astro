@@ -1,6 +1,7 @@
 ---
 import KineticTitle from '../KineticTitle.astro';
-import { work } from '../../data/site';
+import { work, workPreviews } from '../../data/site';
+const live = workPreviews.mode === 'auto';
 ---
 <section id="work" class="section work" aria-labelledby="work-title">
   <div class="wrap">
@@ -22,19 +23,19 @@ import { work } from '../../data/site';
           </div>
           {(w.url || w.liveUrl) && (
             <div class="shots" data-shots>
-              <div class="shots__laptop"><div class="browser__bar"><span></span><span></span><span></span><em>{(w.url ?? w.liveUrl)!.replace('https://', '')}</em></div>
+              <div class="shots__laptop"><div class="browser__bar"><span></span><span></span><span></span><em>{new URL((w.url ?? w.liveUrl)!).host}</em></div>
                 <div class="live live--laptop" data-live data-w="1280">
                   <img src={`/images/work/${w.slug}-desktop.webp`} alt={`${w.name} on a laptop`} width="1200" height="750" loading="lazy" decoding="async" />
-                  <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a laptop`} tabindex="-1" aria-hidden="true" inert scrolling="no"
+                  {live && <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a laptop`} tabindex="-1" aria-hidden="true" inert scrolling="no"
                     sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>}
                 </div></div>
               <div class="shots__phone">
                 <div class="live live--phone" data-live data-w="390">
                   <img src={`/images/work/${w.slug}-mobile.webp`} alt={`${w.name} on a phone`} width="520" height="1126" loading="lazy" decoding="async" />
-                  <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a phone`} tabindex="-1" aria-hidden="true" inert scrolling="no"
+                  {live && <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a phone`} tabindex="-1" aria-hidden="true" inert scrolling="no"
                     sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>}
                 </div></div>
               <a class="shots__link" href={w.url ?? w.liveUrl} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`}></a>
             </div>
@@ -118,11 +119,13 @@ import { work } from '../../data/site';
   @media (prefers-reduced-motion: reduce) { .badge i { animation: none; } .shots__laptop, .shots__phone, .live iframe { transition: none; } }
 </style>
 <script>
-  // Live previews. Each site loads only when its card is close to the screen, laptop first, then phone,
-  // so the page itself stays fast. Until a site has loaded (or if it never does), its screenshot shows.
-  const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-live]'));
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const lowData = !!conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType ?? ''));
+  // Live previews, only when workPreviews.mode is 'auto' in src/data/site.ts (the iframes aren't
+  // on the page otherwise). They load only on devices that pass the device check, one card at a
+  // time as it nears the screen, laptop first, then phone. If the device starts lagging later,
+  // every preview goes back to its screenshot and the live pages are unloaded.
+  import { deviceTier, onDowngrade } from '../../scripts/device';
+
+  const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-live]')).filter((b) => b.querySelector('iframe'));
 
   const fit = (box: HTMLElement) => {
     const f = box.querySelector('iframe');
@@ -143,12 +146,13 @@ import { work } from '../../data/site';
     f.addEventListener('load', () => {
       window.clearTimeout(timer);
       // A short pause lets the site's own hero settle before it fades in over the screenshot.
-      window.setTimeout(() => { box.classList.add('is-live'); done(); }, 700);
+      window.setTimeout(() => { if (f.src) box.classList.add('is-live'); done(); }, 700);
     }, { once: true });
     f.src = f.dataset.src;
   });
 
-  if (!lowData && boxes.length) {
+  if (boxes.length) deviceTier().then((tier) => {
+    if (tier !== 'high') return;
     const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement)));
     boxes.forEach((b) => ro.observe(b));
     const io = new IntersectionObserver((entries) => entries.forEach(async (e) => {
@@ -160,5 +164,9 @@ import { work } from '../../data/site';
       if (phone) await load(phone);
     }), { rootMargin: '300px 0px' });
     document.querySelectorAll('[data-shots]').forEach((c) => io.observe(c));
-  }
+    onDowngrade(() => {
+      io.disconnect(); ro.disconnect();
+      boxes.forEach((b) => { b.classList.remove('is-live'); b.querySelector('iframe')?.removeAttribute('src'); });
+    });
+  });
 </script>
