@@ -393,8 +393,8 @@ export class Hero {
    * trails behind the word on its flight to the nav and settles as the word lands.
    */
   private holoNow(e: number) {
-    // Weak devices (html[data-perf="low"], set by the device check) skip the extra layers.
-    if (document.documentElement.dataset.perf === 'low') return 0;
+    // The red/black layers stay on every device (Nico wants them everywhere). On weak devices
+    // (html[data-perf="low"]) the shimmer stops and the black shade is dropped in CSS to keep it light.
     const d = Math.min(1, this.rel.d);
     const fly = Math.sin(Math.PI * d) * CFG.stack.holo.flight;
     // While the layers lock shut it stays on (it does not wait for the layers), then fades as the word flies.
@@ -457,7 +457,7 @@ export class Hero {
       if (on) {
         // Red sits just down-right of the ink, the second shade of ink further out: the colour
         // shows on the right of each letter and peeks below it, never left over the labels.
-        const k = holo * it.h * (1 + H.vary * Math.sin(i * 1.9 + it.index * 2.3) + H.shimmer * Math.sin(now / 700 + i * 1.3 + it.index));
+        const k = holo * it.h * (1 + H.vary * Math.sin(i * 1.9 + it.index * 2.3) + (document.documentElement.dataset.perf === 'low' ? 0 : H.shimmer) * Math.sin(now / 700 + i * 1.3 + it.index));
         const x0 = ly.x + s.dx, y0 = s.dy;
         const ht = `${(x0 + k * H.redX).toFixed(1)},${(y0 + k * H.redY).toFixed(1)},${(x0 + k * H.shadeX).toFixed(1)},${(y0 + k * H.shadeY).toFixed(1)}`;
         if (ht !== ly.holoLast) {
