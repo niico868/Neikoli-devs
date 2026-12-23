@@ -87,8 +87,14 @@ const robots = noindex
     </script>
   </head>
   <body>
+    <!-- Moving fog behind the whole site (src/scripts/background.ts). Paper shows if WebGL is off. -->
+    <canvas class="bg-fog" aria-hidden="true"></canvas>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
     <div class="grain" aria-hidden="true"></div>
+    <script>
+      import { initBackground } from '../scripts/background';
+      initBackground();
+    </script>
   </body>
 </html>

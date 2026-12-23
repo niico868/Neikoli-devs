@@ -1,6 +1,7 @@
 ---
 import KineticTitle from '../KineticTitle.astro';
-import { work } from '../../data/site';
+import { work, workPreviews, visitUrl } from '../../data/site';
+const live = workPreviews.mode === 'auto';
 ---
 <section id="work" class="section work" aria-labelledby="work-title">
   <div class="wrap">
@@ -12,7 +13,7 @@ import { work } from '../../data/site';
         <li class="work__item" id={w.status === 'in-progress' ? 'live-build' : undefined} style={`z-index:${work.length - i}`} data-work-row>
           <span class="work__n">{String(i + 1).padStart(2, '0')}</span>
           <div class="work__main">
-            <h3 class="work__name">{w.url ? <a href={w.url} target="_blank" rel="noopener">{w.name} <span aria-hidden="true">↗</span></a> : w.name}</h3>
+            <h3 class="work__name">{w.url ? <a href={visitUrl(w.url)} target="_blank" rel="noopener">{w.name} <span aria-hidden="true">↗</span></a> : w.name}</h3>
             <p class="work__summary">{w.summary}</p>
             <ul class="work__tags" role="list">{w.tags.map((t) => <li>{t}</li>)}</ul>
           </div>
@@ -22,21 +23,23 @@ import { work } from '../../data/site';
           </div>
           {(w.url || w.liveUrl) && (
             <div class="shots" data-shots>
-              <div class="shots__laptop"><div class="browser__bar"><span></span><span></span><span></span><em>{(w.url ?? w.liveUrl)!.replace('https://', '')}</em></div>
+              <div class="shots__laptop"><div class="browser__bar"><span></span><span></span><span></span><em>{new URL((w.url ?? w.liveUrl)!).host}</em></div>
                 <div class="live live--laptop" data-live data-w="1280">
                   <img src={`/images/work/${w.slug}-desktop.webp`} alt={`${w.name} on a laptop`} width="1200" height="750" loading="lazy" decoding="async" />
-                  <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a laptop`} tabindex="-1" aria-hidden="true" inert scrolling="no"
+                  {w.scroll && <img class="live__page" data-src={`/images/work/${w.slug}-desktop-page.webp`} alt="" aria-hidden="true" decoding="async" />}
+                  {live && <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a laptop`} tabindex="-1" aria-hidden="true" inert scrolling="no"
                     sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>}
                 </div></div>
               <div class="shots__phone">
                 <div class="live live--phone" data-live data-w="390">
                   <img src={`/images/work/${w.slug}-mobile.webp`} alt={`${w.name} on a phone`} width="520" height="1126" loading="lazy" decoding="async" />
-                  <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a phone`} tabindex="-1" aria-hidden="true" inert scrolling="no"
+                  {w.scroll && <img class="live__page" data-src={`/images/work/${w.slug}-mobile-page.webp`} alt="" aria-hidden="true" decoding="async" />}
+                  {live && <iframe data-src={w.url ?? w.liveUrl} title={`${w.name}, live preview on a phone`} tabindex="-1" aria-hidden="true" inert scrolling="no"
                     sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>}
                 </div></div>
-              <a class="shots__link" href={w.url ?? w.liveUrl} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`}></a>
+              <a class="shots__link" href={visitUrl((w.url ?? w.liveUrl)!)} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`}></a>
             </div>
           )}
           {w.status === 'in-progress' && !w.liveUrl && (
@@ -101,6 +104,13 @@ import { work } from '../../data/site';
   .live iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0;
     pointer-events: none; user-select: none; overflow: hidden; opacity: 0; transition: opacity .7s var(--ease-out); }
   .live.is-live iframe { opacity: 1; }
+  /* Hover scroll: a tall screenshot of the page fades in over the photo and glides down it,
+     then glides back up when the pointer leaves. Only transform and opacity move, so the
+     browser hands it to the graphics chip and the page doesn't stutter. */
+  .live__page { position: absolute; top: 0; left: 0; width: 100%; height: auto !important; aspect-ratio: auto !important;
+    opacity: 0; transform: translate3d(0, 0, 0); transition: transform 1.8s var(--ease-out), opacity .5s var(--ease-out) 1.2s; }
+  .shots.is-scrolling .live__page.is-ready { opacity: 1; transform: translate3d(0, var(--travel, 0px), 0);
+    transition: opacity .35s var(--ease-out), transform 9s cubic-bezier(.45, .05, .55, .95) .35s; }
   .shots__link { position: absolute; inset: 0; z-index: 2; border-radius: 10px; cursor: pointer; }
   .shots__link:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .shots__phone { position: absolute; right: 0; bottom: 0; width: 24%; border: 5px solid var(--ink); border-radius: 22px; overflow: hidden; background: var(--ink);
@@ -115,14 +125,55 @@ import { work } from '../../data/site';
     .work__kind { text-align: left; }
     .work__live { grid-column: 1 / -1; }
   }
-  @media (prefers-reduced-motion: reduce) { .badge i { animation: none; } .shots__laptop, .shots__phone, .live iframe { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .live__page { display: none; } .badge i { animation: none; } .shots__laptop, .shots__phone, .live iframe { transition: none; } }
 </style>
 <script>
-  // Live previews. Each site loads only when its card is close to the screen, laptop first, then phone,
-  // so the page itself stays fast. Until a site has loaded (or if it never does), its screenshot shows.
-  const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-live]'));
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const lowData = !!conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType ?? ''));
+  // Hover scroll. Each tall page screenshot loads only when its card is near the screen, and
+  // not at all with reduced motion or data saver on. With a mouse it plays on hover; on a
+  // touch screen it plays while the card is mostly in view.
+  {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !!conn?.saveData;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-shots]')).filter((c) => c.querySelector('.live__page'));
+    const travel = (img: HTMLImageElement) => {
+      const box = img.parentElement as HTMLElement;
+      img.style.setProperty('--travel', `${Math.min(0, box.clientHeight - img.clientHeight)}px`);
+    };
+    if (!calm && cards.length) {
+      const pages = cards.flatMap((c) => Array.from(c.querySelectorAll<HTMLImageElement>('.live__page')));
+      const near = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        near.unobserve(e.target);
+        e.target.querySelectorAll<HTMLImageElement>('.live__page').forEach((img) => {
+          img.addEventListener('load', () => { travel(img); img.classList.add('is-ready'); }, { once: true });
+          img.src = img.dataset.src!;
+        });
+      }), { rootMargin: '400px 0px' });
+      cards.forEach((c) => near.observe(c));
+      new ResizeObserver(() => pages.forEach((img) => img.complete && travel(img))).observe(document.documentElement);
+
+      if (matchMedia('(hover: hover)').matches) {
+        cards.forEach((c) => {
+          c.addEventListener('pointerenter', () => c.classList.add('is-scrolling'));
+          c.addEventListener('pointerleave', () => c.classList.remove('is-scrolling'));
+          c.addEventListener('focusin', () => c.classList.add('is-scrolling'));
+          c.addEventListener('focusout', () => c.classList.remove('is-scrolling'));
+        });
+      } else {
+        const seen = new IntersectionObserver((entries) => entries.forEach((e) =>
+          e.target.classList.toggle('is-scrolling', e.intersectionRatio >= 0.6)), { threshold: [0, 0.6] });
+        cards.forEach((c) => seen.observe(c));
+      }
+    }
+  }
+
+  // Live previews, only when workPreviews.mode is 'auto' in src/data/site.ts (the iframes aren't
+  // on the page otherwise). They load only on devices that pass the device check, one card at a
+  // time as it nears the screen, laptop first, then phone. If the device starts lagging later,
+  // every preview goes back to its screenshot and the live pages are unloaded.
+  import { deviceTier, onDowngrade } from '../../scripts/device';
+
+  const boxes = Array.from(document.querySelectorAll<HTMLElement>('[data-live]')).filter((b) => b.querySelector('iframe'));
 
   const fit = (box: HTMLElement) => {
     const f = box.querySelector('iframe');
@@ -143,12 +194,13 @@ import { work } from '../../data/site';
     f.addEventListener('load', () => {
       window.clearTimeout(timer);
       // A short pause lets the site's own hero settle before it fades in over the screenshot.
-      window.setTimeout(() => { box.classList.add('is-live'); done(); }, 700);
+      window.setTimeout(() => { if (f.src) box.classList.add('is-live'); done(); }, 700);
     }, { once: true });
     f.src = f.dataset.src;
   });
 
-  if (!lowData && boxes.length) {
+  if (boxes.length) deviceTier().then((tier) => {
+    if (tier !== 'high') return;
     const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target as HTMLElement)));
     boxes.forEach((b) => ro.observe(b));
     const io = new IntersectionObserver((entries) => entries.forEach(async (e) => {
@@ -160,5 +212,9 @@ import { work } from '../../data/site';
       if (phone) await load(phone);
     }), { rootMargin: '300px 0px' });
     document.querySelectorAll('[data-shots]').forEach((c) => io.observe(c));
-  }
+    onDowngrade(() => {
+      io.disconnect(); ro.disconnect();
+      boxes.forEach((b) => { b.classList.remove('is-live'); b.querySelector('iframe')?.removeAttribute('src'); });
+    });
+  });
 </script>

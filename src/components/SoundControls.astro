@@ -1,0 +1,105 @@
+---
+/**
+ * Entry screen + side sound button. Behaviour and settings: src/scripts/sound.ts (SOUND).
+ * The entry screen starts hidden and only the script shows it, so with no JavaScript
+ * (and for search engines) the page is simply there.
+ */
+const logo = '/images/clients/nexus-forge.webp';
+---
+<div class="gate" data-gate role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+  <div class="gate__box">
+    <p class="sr-only" id="gate-title">Neikoli: tap the logo to enter with sound</p>
+    <button class="gate__logo" type="button" data-gate-sound aria-label="Enter with sound">
+      <img src={logo} alt="" width="200" height="200" />
+    </button>
+    <button class="gate__quiet" type="button" data-gate-quiet>Enter without sound</button>
+  </div>
+</div>
+
+<button class="snd" type="button" data-snd aria-pressed="false" aria-label="Play the soundtrack">
+  <span class="snd__logo" aria-hidden="true"><img src={logo} alt="" width="30" height="30" loading="lazy" /></span>
+  <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span class="snd__lbl">Play sound</span>
+</button>
+<div class="snd__tip" aria-hidden="true">Tap for the soundtrack</div>
+
+<style>
+  /* Entry screen: frosted glass over the site, the logo as the way in. */
+  .gate {
+    position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1.5rem;
+    background: color-mix(in srgb, var(--paper) 55%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+    transition: opacity .5s var(--ease-out), visibility .5s;
+  }
+  .gate[hidden] { display: none; }
+  .gate.is-gone { opacity: 0; visibility: hidden; }
+  .gate:focus { outline: none; }
+  .gate__box { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+  /* Just the logo (a transparent PNG/WebP) on a soft red glow that breathes, no circle behind it. */
+  .gate__logo {
+    position: relative; display: grid; place-items: center; width: 12.5rem; height: 12.5rem;
+    border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%;
+    transition: transform .3s var(--ease-out);
+  }
+  .gate__logo::before {
+    content: ''; position: absolute; inset: 8%; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(200, 30, 52, .62), rgba(232, 48, 74, .3) 55%, transparent);
+    filter: blur(16px); animation: gate-glow 3.2s ease-in-out infinite;
+  }
+  .gate__logo img { width: 100%; height: auto; filter: drop-shadow(0 6px 22px rgba(232, 48, 74, .28)); }
+  .gate__logo:hover { transform: scale(1.04); }
+  .gate__logo:active { transform: scale(.97); }
+  @keyframes gate-glow { 0%, 100% { opacity: .65; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+  .gate__quiet { min-height: 44px; padding: 0 .9rem; border: 0; background: none; cursor: pointer; font-size: .85rem; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
+  .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
+
+  /* Side sound button, middle of the right edge. */
+  .snd {
+    position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 80;
+    display: flex; flex-direction: column; align-items: center; gap: .7rem;
+    width: 3.1rem; padding: .9rem 0; border: 0; border-radius: 12px 0 0 12px;
+    background: var(--ink); color: var(--paper); cursor: pointer; font-size: .8rem; font-weight: 600;
+    transition: width .3s var(--ease-out);
+  }
+  .snd:hover { width: 3.5rem; }
+  .snd__logo { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: box-shadow .3s; }
+  .snd.is-on .snd__logo { box-shadow: 0 0 0 2px #e8304a; }
+  .snd__eq { display: flex; gap: 3px; align-items: flex-end; height: 1.1rem; }
+  .snd__eq i { width: 3px; height: .55rem; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: snd-idle 1.6s ease-in-out infinite; transition: transform .1s; }
+  .snd__eq i:nth-child(2) { animation-delay: .2s; } .snd__eq i:nth-child(3) { animation-delay: .4s; } .snd__eq i:nth-child(4) { animation-delay: .6s; }
+  .snd.is-on .snd__eq i { animation: none; height: .8rem; background: #f2603f; }
+  @keyframes snd-idle { 0%, 100% { transform: scaleY(.6); } 50% { transform: scaleY(1.4); } }
+  .snd__lbl { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .03em; }
+  .snd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+  .snd.is-calling::before { animation: snd-ring 1.8s var(--ease-out) 3; }
+  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 63, .6); } 100% { box-shadow: 0 0 0 16px rgba(242, 96, 63, 0); } }
+  .snd__tip {
+    position: fixed; right: 3.9rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
+    background: var(--ink); color: var(--paper); padding: .55rem .8rem; border-radius: 6px; font-size: .85rem; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s var(--ease-out);
+  }
+  .snd__tip.is-shown { opacity: 1; transform: translate(0, -50%); }
+  :global(html.gate-open) .snd, :global(html.gate-open) .snd__tip { visibility: hidden; }
+  /* Phones: the right edge holds content, so the button becomes a round chip bottom-left
+     (the assistant sits bottom-right). */
+  @media (max-width: 600px) {
+    .snd {
+      top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); left: .9rem; right: auto; transform: none;
+      flex-direction: row; gap: .45rem; width: auto; height: 3rem; padding: 0 .9rem 0 .4rem; border-radius: 999px;
+    }
+    .snd:hover { width: auto; }
+    .snd__logo { width: 2.2rem; height: 2.2rem; }
+    .snd__lbl { writing-mode: horizontal-tb; transform: none; }
+    .snd__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .snd__tip { top: auto; right: auto; left: .9rem; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem); transform: translateY(8px); }
+    .snd__tip.is-shown { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gate__logo::before, .snd__eq i, .snd.is-calling::before { animation: none; }
+  }
+</style>
+
+<script>
+  import { initSound } from '../scripts/sound';
+  initSound();
+</script>

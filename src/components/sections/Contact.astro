@@ -284,6 +284,7 @@ const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard t
       panel.hidden = false;
       panel.focus();
       form!.dispatchEvent(new CustomEvent('brief:sent'));
+      document.dispatchEvent(new CustomEvent('nk:sound', { detail: 'submit' })); // soft chime, only if sound is on
     }
 
     update();

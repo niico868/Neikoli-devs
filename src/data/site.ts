@@ -9,7 +9,24 @@ export interface WorkItem {
   status: 'live' | 'in-progress';
   url?: string;
   liveUrl?: string;
+  /**
+   * Hover scroll: the laptop and phone screens glide down a tall screenshot of the page
+   * (public/images/work/<slug>-desktop-page.webp and <slug>-mobile-page.webp). On phones it
+   * plays while the card is on screen. Cathy's is left out on purpose (Neikoli, Dec 22 2026).
+   */
+  scroll?: boolean;
 }
+
+/**
+ * How the Work section shows each site (Neikoli's call, Dec 22 2026: stills for now).
+ *   'still' – screenshot of each site's home screen only. Fastest; nothing outside loads.
+ *   'auto'  – the real site plays inside the laptop and phone, but only on devices that pass
+ *             the check in src/scripts/device.ts, and it switches back to the screenshot if
+ *             the device starts lagging. Measured on a slowed-down phone, the live sites made
+ *             the Work section freeze for up to a third of a second at a time.
+ * Screenshots live in public/images/work/<slug>-desktop.webp and <slug>-mobile.webp.
+ */
+export const workPreviews: { mode: 'still' | 'auto' } = { mode: 'still' };
 
 export const work: WorkItem[] = [
   {
@@ -18,17 +35,17 @@ export const work: WorkItem[] = [
     tags: ['Online ordering', 'Delivery slots', 'Customer accounts', 'Set up on Google'], status: 'live', url: 'https://cathyscleangreenclassics.com',
   },
   {
-    slug: 'melt-elite', name: 'Melt Elite Aesthetics', kind: 'Clinic website + dashboard app',
+    slug: 'melt-elite', scroll: true, name: 'Melt Elite Aesthetics', kind: 'Clinic website + dashboard app',
     summary: 'A body contouring clinic in El Dorado. Clients plan their treatment and book a consultation online, and the clinic handles every booking and message from its own dashboard.',
     tags: ['Online booking', 'Business dashboard', 'Website'], status: 'live', url: 'https://meltawaysspa.com',
   },
   {
-    slug: 'smugglers-builder', name: "Smuggler's Paradise custom builder", kind: 'My own brand',
+    slug: 'smugglers-builder', scroll: true, name: "Smuggler's Paradise custom builder", kind: 'My own brand',
     summary: 'My own clothing brand. Shoppers design their own heavyweight tee right on the site, and every piece is printed to order, so no stock sits unsold.',
-    tags: ['Design-your-own tool', 'Online store', 'Printed to order'], status: 'live', url: 'https://smugpara.com/design',
+    tags: ['Design-your-own tool', 'Online store', 'Printed to order'], status: 'live', url: 'https://smugpara.com',
   },
   {
-    slug: 'bruffels', name: 'Bruffels Apparel × Passport to Paradise', kind: 'Storefront',
+    slug: 'bruffels', scroll: true, name: 'Bruffels Apparel × Passport to Paradise', kind: 'Storefront',
     summary: 'One-of-one menswear and bulk accessories from two brands, sold from one online store. Being built right now, so you can watch the real site come together.',
     tags: ['Online store', 'Two brands, one shop', 'In progress'], status: 'in-progress',
     liveUrl: 'https://bruffles-apparelxptp.neikoliaugustine.workers.dev'
@@ -185,6 +202,15 @@ export const metaAdsFee = (ads: number) => metaAdsRates.managementBase + metaAds
 
 export const usd = (n: number) => '$' + n.toLocaleString('en-US');
 export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
+
+/**
+ * Link to a site as a visitor from this portfolio should land on it. smugpara.com opens on a
+ * tap-to-enter welcome screen; its own ?intro=off switch (src/components/Intro.tsx in
+ * niico868/shopsmugpara) skips it, so visitors land straight on the page. Other sites pass through.
+ * Search and AI listings keep the plain address.
+ */
+export const visitUrl = (url: string) =>
+  /^https:\/\/smugpara\.com(\/|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'intro=off' : url;
 
 export interface Client {
   name: string;
