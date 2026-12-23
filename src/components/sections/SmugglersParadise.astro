@@ -1,5 +1,6 @@
 ---
 import KineticTitle from '../KineticTitle.astro';
+import { visitUrl } from '../../data/site';
 const panels = [
   {
     key: 'Designs', line: 'Ultra heavyweight tees, printed to order. Every drop is limited.',
@@ -55,7 +56,7 @@ const panels = [
           )}
           {p.links && (
             <ul class="sp__links" role="list">
-              {p.links.map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></li>)}
+              {p.links.map((l) => <li><a href={visitUrl(l.href)} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></li>)}
             </ul>
           )}
         </article>
