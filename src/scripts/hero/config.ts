@@ -84,6 +84,15 @@ export const HERO_CONFIG = {
     minGapPx: 30,            // ...but never smaller than this, so the labels have room
     minGapPxPhone: 44,       // on screens under 700px wide, where the layers are thin
     obliqueRatio: 0.35,      // sideways step per layer, giving the stack a sense of depth
+    // Holographic double exposure while the stack is open: a textured red copy and a second
+    // shade of ink behind each layer, offset right and down (as a share of the letter height).
+    holo: {
+      redX: 0.09, redY: 0.035,
+      shadeX: 0.14, shadeY: -0.02,  // the second shade drifts up-right, the red down-right: two exposures, not a shadow
+      vary: 0.35,            // each layer's offset differs by up to this share, so the layers don't line up like a shadow
+      shimmer: 0.12,         // slow drift of the offsets while the stack is open (0 to switch off)
+      flight: 1.6,           // how strongly it trails behind the word on its flight to the nav
+    },
   },
 
   // Letter powers: one tap on a letter runs its power (the O runs keepy-uppy).

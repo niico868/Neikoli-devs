@@ -87,15 +87,15 @@
   let queued = false;
   const check = () => {
     queued = false;
-    header.style.visibility = 'hidden'; // look through the header itself
+    lastCheck = performance.now();
     for (const el of items) {
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
-      const under = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      // Look through the header itself without restyling it (hiding it forced a style pass every frame).
+      const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((n) => !header.contains(n)) ?? null;
       const bg = bgOf(under);
       el.classList.toggle('on-dark', !!bg && isDark(bg));
     }
-    header.style.visibility = '';
     // With the glass showing, the glass decides: smoky glass gets light text, milky glass dark text.
     if (header.classList.contains('has-glass')) {
       const darkCount = items.filter((el) => el.classList.contains('on-dark')).length;
@@ -104,7 +104,15 @@
       items.forEach((el) => el.classList.toggle('on-dark', smoky));
     }
   };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  // At most about 8 checks a second while scrolling, plus one when scrolling stops.
+  let lastCheck = 0, trail = 0;
+  const queue = () => {
+    clearTimeout(trail);
+    trail = window.setTimeout(() => requestAnimationFrame(check), 140);
+    if (queued || performance.now() - lastCheck < 120) return;
+    queued = true;
+    requestAnimationFrame(check);
+  };
   // Visibility: no holder over the hero; past it, tuck away while scrolling down,
   // come back on scroll up, after a short pause, and near the contact section.
   const hero = document.querySelector<HTMLElement>('#top');
