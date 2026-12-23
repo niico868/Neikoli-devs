@@ -42,7 +42,7 @@ export const work: WorkItem[] = [
   {
     slug: 'smugglers-builder', scroll: true, name: "Smuggler's Paradise custom builder", kind: 'My own brand',
     summary: 'My own clothing brand. Shoppers design their own heavyweight tee right on the site, and every piece is printed to order, so no stock sits unsold.',
-    tags: ['Design-your-own tool', 'Online store', 'Printed to order'], status: 'live', url: 'https://smugpara.com/design',
+    tags: ['Design-your-own tool', 'Online store', 'Printed to order'], status: 'live', url: 'https://smugpara.com',
   },
   {
     slug: 'bruffels', scroll: true, name: 'Bruffels Apparel × Passport to Paradise', kind: 'Storefront',
@@ -202,6 +202,15 @@ export const metaAdsFee = (ads: number) => metaAdsRates.managementBase + metaAds
 
 export const usd = (n: number) => '$' + n.toLocaleString('en-US');
 export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
+
+/**
+ * Link to a site as a visitor from this portfolio should land on it. smugpara.com opens on a
+ * tap-to-enter welcome screen; its own ?intro=off switch (src/components/Intro.tsx in
+ * niico868/shopsmugpara) skips it, so visitors land straight on the page. Other sites pass through.
+ * Search and AI listings keep the plain address.
+ */
+export const visitUrl = (url: string) =>
+  /^https:\/\/smugpara\.com(\/|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'intro=off' : url;
 
 export interface Client {
   name: string;

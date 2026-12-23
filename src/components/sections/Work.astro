@@ -1,6 +1,6 @@
 ---
 import KineticTitle from '../KineticTitle.astro';
-import { work, workPreviews } from '../../data/site';
+import { work, workPreviews, visitUrl } from '../../data/site';
 const live = workPreviews.mode === 'auto';
 ---
 <section id="work" class="section work" aria-labelledby="work-title">
@@ -13,7 +13,7 @@ const live = workPreviews.mode === 'auto';
         <li class="work__item" id={w.status === 'in-progress' ? 'live-build' : undefined} style={`z-index:${work.length - i}`} data-work-row>
           <span class="work__n">{String(i + 1).padStart(2, '0')}</span>
           <div class="work__main">
-            <h3 class="work__name">{w.url ? <a href={w.url} target="_blank" rel="noopener">{w.name} <span aria-hidden="true">↗</span></a> : w.name}</h3>
+            <h3 class="work__name">{w.url ? <a href={visitUrl(w.url)} target="_blank" rel="noopener">{w.name} <span aria-hidden="true">↗</span></a> : w.name}</h3>
             <p class="work__summary">{w.summary}</p>
             <ul class="work__tags" role="list">{w.tags.map((t) => <li>{t}</li>)}</ul>
           </div>
@@ -39,7 +39,7 @@ const live = workPreviews.mode === 'auto';
                     sandbox="allow-scripts allow-same-origin" allow="autoplay 'none'; camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'"
                     referrerpolicy="no-referrer-when-downgrade"></iframe>}
                 </div></div>
-              <a class="shots__link" href={w.url ?? w.liveUrl} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`}></a>
+              <a class="shots__link" href={visitUrl((w.url ?? w.liveUrl)!)} target="_blank" rel="noopener" aria-label={`Open ${w.name} (new tab)`}></a>
             </div>
           )}
           {w.status === 'in-progress' && !w.liveUrl && (
