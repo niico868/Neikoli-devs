@@ -5,14 +5,18 @@
  * (and for search engines) the page is simply there.
  */
 const logo = '/images/clients/nexus-forge.webp';
+// Entry-screen copy of the logo with the NEXUS FORGE lettering in the brain's navy (#011A34).
+const gateLogo = '/images/brand/nexus-forge-gate.webp';
 ---
 <div class="gate" data-gate role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
   <div class="gate__box">
     <p class="sr-only" id="gate-title">Neikoli: tap the logo to enter with sound</p>
     <button class="gate__logo" type="button" data-gate-sound aria-label="Enter with sound">
-      <img src={logo} alt="" width="200" height="200" />
+      <img src={gateLogo} alt="" width="200" height="200" />
     </button>
-    <button class="gate__quiet" type="button" data-gate-quiet>Enter without sound</button>
+    <!-- Visually hidden: the screen shows only the logo. Keyboard and screen-reader users still reach it;
+         scrolling, swiping or Esc also enter without sound. -->
+    <button class="gate__quiet sr-only" type="button" data-gate-quiet>Enter without sound</button>
   </div>
 </div>
 
@@ -27,30 +31,32 @@ const logo = '/images/clients/nexus-forge.webp';
   /* Entry screen: frosted glass over the site, the logo as the way in. */
   .gate {
     position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1.5rem;
-    background: color-mix(in srgb, var(--paper) 55%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1);
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(1.1); backdrop-filter: blur(28px) saturate(1.1);
     transition: opacity .5s var(--ease-out), visibility .5s;
   }
   .gate[hidden] { display: none; }
   .gate.is-gone { opacity: 0; visibility: hidden; }
   .gate:focus { outline: none; }
   .gate__box { display: grid; justify-items: center; gap: 1rem; text-align: center; }
-  /* Just the logo (a transparent PNG/WebP) on a soft red glow that breathes, no circle behind it. */
+  /* Just the logo (a transparent PNG/WebP) on a soft white glow that breathes, no circle behind it. */
   .gate__logo {
     position: relative; display: grid; place-items: center; width: 12.5rem; height: 12.5rem;
     border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%;
     transition: transform .3s var(--ease-out);
   }
   .gate__logo::before {
-    content: ''; position: absolute; inset: 8%; border-radius: 50%; z-index: -1; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(200, 30, 52, .62), rgba(232, 48, 74, .3) 55%, transparent);
+    content: ''; position: absolute; inset: -18%; border-radius: 50%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, #fff 0%, rgba(255, 255, 255, .85) 45%, transparent);
     filter: blur(16px); animation: gate-glow 3.2s ease-in-out infinite;
   }
-  .gate__logo img { width: 100%; height: auto; filter: drop-shadow(0 6px 22px rgba(232, 48, 74, .28)); }
+  .gate__logo img { width: 100%; height: auto; filter: drop-shadow(0 4px 18px rgba(255, 255, 255, .7)); }
   .gate__logo:hover { transform: scale(1.04); }
   .gate__logo:active { transform: scale(.97); }
   @keyframes gate-glow { 0%, 100% { opacity: .65; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
   .gate__quiet { min-height: 44px; padding: 0 .9rem; border: 0; background: none; cursor: pointer; font-size: .85rem; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
+  /* The quiet button is hidden until a keyboard user tabs to it. */
+  .gate__quiet.sr-only:focus-visible { position: static !important; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; overflow: visible; white-space: nowrap; }
   .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
 
   /* Side sound button, middle of the right edge. */
