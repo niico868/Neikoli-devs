@@ -21,9 +21,13 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
 </div>
 
 <button class="snd" type="button" data-snd aria-pressed="false" aria-label="Play the soundtrack">
-  <span class="snd__logo" aria-hidden="true"><img src={logo} alt="" width="30" height="30" loading="lazy" /></span>
-  <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  <span class="snd__lbl">Play sound</span>
+  <span class="snd__logo" aria-hidden="true"><img src={logo} alt="" width="40" height="40" loading="lazy" /></span>
+  <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="snd__icon" aria-hidden="true">
+    <svg class="snd__play" viewBox="0 0 24 24" width="18" height="18"><path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11.4-7.2a.8.8 0 0 0 0-1.4L8.2 4.1A.8.8 0 0 0 7 4.8Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>
+    <svg class="snd__pause" viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg>
+  </span>
+  <span class="snd__lbl">Play</span>
 </button>
 <div class="snd__tip" aria-hidden="true">Tap for the soundtrack</div>
 
@@ -59,28 +63,53 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   .gate__quiet.sr-only:focus-visible { position: static !important; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; overflow: visible; white-space: nowrap; }
   .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
 
-  /* Side sound button, middle of the right edge. */
+  /* Side sound button, middle of the right edge: a frosted glass pill (Neikoli's mock-up, Dec 23 2026)
+     with the logo in a glass well, glowing blue level bars, and a Play / Pause label. */
   .snd {
-    position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 80;
-    display: flex; flex-direction: column; align-items: center; gap: .7rem;
-    width: 3.1rem; padding: .9rem 0; border: 0; border-radius: 12px 0 0 12px;
-    background: var(--ink); color: var(--paper); cursor: pointer; font-size: .8rem; font-weight: 600;
-    transition: width .3s var(--ease-out);
+    --snd-blue: #1aa3f0; --snd-glow: rgba(56, 182, 255, .55);
+    position: fixed; right: .55rem; top: 50%; transform: translateY(-50%); z-index: 80;
+    display: flex; flex-direction: column; align-items: center; gap: .85rem;
+    width: 3.6rem; padding: .35rem .35rem 1.1rem; border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, .9);
+    background:
+      linear-gradient(115deg, transparent 55%, rgba(255, 255, 255, .35) 56%, transparent 70%),
+      linear-gradient(180deg, rgba(240, 246, 251, .94) 0%, rgba(178, 200, 220, .92) 42%, rgba(132, 162, 190, .94) 100%);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 0 0 1px rgba(120, 200, 255, .55), 0 0 14px rgba(90, 190, 255, .35), 0 10px 26px rgba(15, 40, 70, .22), inset 0 1px 0 #fff, inset 0 -8px 18px rgba(255, 255, 255, .35);
+    color: #fff; cursor: pointer; font-size: .82rem; font-weight: 600;
+    transition: transform .3s var(--ease-out), box-shadow .3s;
   }
-  .snd:hover { width: 3.5rem; }
-  .snd__logo { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: box-shadow .3s; }
-  .snd.is-on .snd__logo { box-shadow: 0 0 0 2px #e8304a; }
-  .snd__eq { display: flex; gap: 3px; align-items: flex-end; height: 1.1rem; }
-  .snd__eq i { width: 3px; height: .55rem; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: snd-idle 1.6s ease-in-out infinite; transition: transform .1s; }
-  .snd__eq i:nth-child(2) { animation-delay: .2s; } .snd__eq i:nth-child(3) { animation-delay: .4s; } .snd__eq i:nth-child(4) { animation-delay: .6s; }
-  .snd.is-on .snd__eq i { animation: none; height: .8rem; background: #f2603f; }
-  @keyframes snd-idle { 0%, 100% { transform: scaleY(.6); } 50% { transform: scaleY(1.4); } }
-  .snd__lbl { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .03em; }
+  .snd:hover { transform: translateY(-50%) scale(1.04); box-shadow: 0 0 0 1px rgba(120, 200, 255, .8), 0 0 22px rgba(90, 190, 255, .5), 0 12px 30px rgba(15, 40, 70, .26), inset 0 1px 0 #fff, inset 0 -8px 18px rgba(255, 255, 255, .35); }
+  .snd__logo {
+    width: 2.9rem; height: 2.9rem; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 35%, #fff 0%, #f2f6fa 60%, #dfe8f0 100%);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .95), 0 3px 8px rgba(20, 50, 80, .25), inset 0 -2px 4px rgba(150, 180, 205, .4);
+    transition: box-shadow .3s;
+  }
+  .snd__logo img { width: 78%; height: auto; }
+  .snd.is-on .snd__logo { box-shadow: 0 0 0 1.5px #fff, 0 0 0 3.5px var(--snd-blue), 0 0 14px var(--snd-glow), inset 0 -2px 4px rgba(150, 180, 205, .4); }
+  .snd__eq { display: flex; gap: 3px; align-items: center; height: 1.4rem; }
+  .snd__eq i {
+    width: 4px; height: .75rem; border-radius: 4px;
+    background: linear-gradient(180deg, #7fd6ff, var(--snd-blue) 70%, #0b7fd0);
+    box-shadow: 0 0 6px var(--snd-glow);
+    transform-origin: center; animation: snd-idle 1.6s ease-in-out infinite; transition: transform .1s;
+  }
+  .snd__eq i:nth-child(2) { height: 1rem; animation-delay: .2s; } .snd__eq i:nth-child(3) { height: 1.3rem; animation-delay: .4s; }
+  .snd__eq i:nth-child(4) { height: 1rem; animation-delay: .6s; } .snd__eq i:nth-child(5) { animation-delay: .8s; }
+  .snd.is-on .snd__eq i { animation: snd-live .9s ease-in-out infinite; }
+  @keyframes snd-idle { 0%, 100% { transform: scaleY(.75); opacity: .75; } 50% { transform: scaleY(1); opacity: 1; } }
+  @keyframes snd-live { 0%, 100% { transform: scaleY(.55); } 50% { transform: scaleY(1.15); } }
+  .snd__icon { display: grid; place-items: center; filter: drop-shadow(0 1px 2px rgba(20, 50, 80, .35)); }
+  .snd__icon svg { display: block; }
+  .snd__icon .snd__pause, .snd.is-on .snd__icon .snd__play { display: none; }
+  .snd.is-on .snd__icon .snd__pause { display: block; }
+  .snd__lbl { writing-mode: vertical-rl; white-space: nowrap; letter-spacing: .08em; font-size: .95rem; font-weight: 500; text-shadow: 0 1px 3px rgba(10, 35, 60, .55); }
   .snd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
   .snd.is-calling::before { animation: snd-ring 1.8s var(--ease-out) 3; }
-  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 63, .6); } 100% { box-shadow: 0 0 0 16px rgba(242, 96, 63, 0); } }
+  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(56, 182, 255, .6); } 100% { box-shadow: 0 0 0 16px rgba(56, 182, 255, 0); } }
   .snd__tip {
-    position: fixed; right: 3.9rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
+    position: fixed; right: 4.8rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
     background: var(--ink); color: var(--paper); padding: .55rem .8rem; border-radius: 6px; font-size: .85rem; white-space: nowrap;
     opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s var(--ease-out);
   }
@@ -91,12 +120,13 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   @media (max-width: 600px) {
     .snd {
       top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); left: .9rem; right: auto; transform: none;
-      flex-direction: row; gap: .45rem; width: auto; height: 3rem; padding: 0 .9rem 0 .4rem; border-radius: 999px;
+      flex-direction: row; gap: .55rem; width: auto; height: 3.1rem; padding: 0 1rem 0 .3rem; border-radius: 999px;
     }
-    .snd:hover { width: auto; }
-    .snd__logo { width: 2.2rem; height: 2.2rem; }
-    .snd__lbl { writing-mode: horizontal-tb; transform: none; }
-    .snd__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .snd:hover { transform: scale(1.03); }
+    .snd__logo { width: 2.5rem; height: 2.5rem; }
+    .snd__eq { height: 1.1rem; }
+    .snd__eq i:nth-child(n+4) { display: none; }
+    .snd__lbl { writing-mode: horizontal-tb; transform: none; font-size: .9rem; }
     .snd__tip { top: auto; right: auto; left: .9rem; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem); transform: translateY(8px); }
     .snd__tip.is-shown { transform: none; }
   }

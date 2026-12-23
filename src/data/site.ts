@@ -60,7 +60,7 @@ export const packages: Package[] = [
     name: 'Basic', price: 3500, tagline: 'A sharp, custom site that does the essentials well.',
     bestFor: 'Getting your business online, looking professional and easy to find.',
     includes: [
-      'Up to 3 pages, designed for your business and easy to use on a phone',
+      'Up to 4 main pages (like Home, About, Services and Contact) and 3 supporting pages (like FAQ, Privacy and Terms), designed for your business and easy to use on a phone',
       'Your web address (domain) connected and the site launched',
       'A contact form, an email sign-up and your location on Google Maps',
       'A showcase of your products, or a form for booking requests',
@@ -74,7 +74,7 @@ export const packages: Package[] = [
     bestFor: 'Businesses that take bookings, orders or enquiries every day.',
     includes: [
       'Everything in Basic',
-      'Up to 8 pages, plus up to 12 product or service pages',
+      'Up to 8 main pages, plus 8 to 12 product or service pages, each with its own photos, details and a link you can share',
       'Up to 3 tools made for your business, like a shipping cost calculator or a design-your-own product tool with AI images',
       'Movement and animation that make the site feel alive',
       'The full site and its code are yours to keep, included in the price',
@@ -88,7 +88,7 @@ export const packages: Package[] = [
     bestFor: 'Selling online and running more of the business from your site.',
     includes: [
       'Everything in Intermediate',
-      'Up to 24 pages, plus extra sites under your name, like shop.yourbusiness.com',
+      'Up to 24 pages, plus extra sites under your own domain name, like shop.yourbusiness.com or book.yourbusiness.com, each one fully branded as yours',
       'Take card payments online, with a full checkout',
       'Logins for you and your staff, each with the right access, and customer data kept safe',
       'A full business dashboard that sends you follow-ups, reminders and alerts, so nothing slips',
@@ -108,26 +108,26 @@ export const standaloneProducts: StandaloneProduct[] = [
 ];
 
 export const carePlans = [
-  { name: 'Essential', ttd: 200, blurb: 'Your site kept online, backed up and secure, and watched around the clock in case anything goes down.' },
-  { name: 'Basic', ttd: 450, blurb: 'Everything in Essential, plus monthly upkeep so Google keeps showing you, and 1 hour of changes.' },
-  { name: 'Growth', ttd: 900, blurb: 'Everything in Basic, plus 3 hours of changes, a monthly report on who visited, and replies to your reviews handled.' },
-  { name: 'Premium', ttd: 2500, contact: true, blurb: 'Everything in Growth, plus 5 hours of changes, first in line for help, email campaigns, ongoing tweaks that turn more visitors into customers, and a monthly planning call.' },
+  { name: 'Essential', ttd: 200, blurb: 'Your site kept online, backed up and secure, watched around the clock, and brought back fast if anything ever goes down.' },
+  { name: 'Basic', ttd: 450, blurb: 'Everything in Essential, plus 1 hour of website changes every month and monthly upkeep so Google keeps showing you. When Google, browsers or phones change the rules, I update your site to match, so it never quietly falls behind.' },
+  { name: 'Growth', ttd: 900, blurb: 'Everything in Basic, plus 3 hours of changes, a monthly report on who visited and what they did, and every review answered for you. As new tools and techniques land in the industry, like faster loading or showing up in AI answers, I bring them to your site before your competitors catch on.' },
+  { name: 'Premium', ttd: 2500, contact: true, blurb: 'Everything in Growth, plus 5 hours of changes, first in line for help, email campaigns, and a monthly strategy meeting with me. We measure what worked, set the targets for next month and plan the moves that grow the business, not just the website.' },
 ];
 
 export interface AddOn { name: string; ttd: string; what: string; scope: string }
 
 export const addOns: AddOn[] = [
   {
-    name: 'Get found on Google',
+    name: 'Get found on Google and AI chatbots (SEO + AI SEO)',
     ttd: 'from TT$1,000/month',
-    what: 'I make sure your business shows up when people search for what you sell, fix what\'s holding your site back, and send you a short report each month on how many more people found you.',
-    scope: 'Keyword tracking, on-page optimization, technical audits, website structure, metadata, performance monitoring, monthly reporting.',
+    what: 'I make sure your business shows up when people search Google for what you sell, and when they ask ChatGPT, Gemini or other AI assistants who to go to. I fix what\'s holding your site back and send you a short report each month on how many more people found you.',
+    scope: 'Keyword tracking, on-page optimization, technical audits, website structure, metadata, structured data and answer-ready FAQs for AI search, llms.txt, performance monitoring, monthly reporting.',
   },
   {
-    name: 'Facebook and Instagram ads',
-    ttd: 'from TT$800/month',
-    what: 'I set up and run your ads so they reach the right local customers, and keep adjusting them so your money isn\'t wasted. What you pay Facebook for the ads is separate.',
-    scope: 'Basic: TT$800/month. Multiple campaigns: TT$1,200–1,800/month. Advanced: custom quote. Ad spend billed separately.',
+    name: 'Social media ads',
+    ttd: 'from TT$500/month',
+    what: 'I build and run your Facebook and Instagram ads end to end. I install the Meta Pixel and conversion tracking on your site, so every message and sale traces back to the ad that brought it, build audiences from your real customers and people like them, and test headlines, images and placements every week so your budget moves to what works. What you pay Meta for the ads is separate.',
+    scope: '2 ads TT$500, 4 ads TT$900, 6 ads TT$1,300, 9 ads TT$1,500, 12 ads TT$1,800 a month. More than 12 ads: custom quote. Ad spend billed separately.',
   },
   {
     name: 'Content made for you',
@@ -138,26 +138,20 @@ export const addOns: AddOn[] = [
   {
     name: 'Emails that bring customers back',
     ttd: 'from TT$450/month',
-    what: 'Promo emails and automatic follow-ups, like a welcome note or a "we miss you" message, plus a check on what\'s getting opened and bought.',
+    what: 'Promo emails and automatic follow-ups, like a welcome note, a "we miss you" message or a "Happy Birthday" message with a treat, plus a check on what\'s getting opened and bought.',
     scope: 'Campaign creation & design, segmentation, automated sequences, performance monitoring, conversion optimization. Initial automation setup quoted separately.',
   },
   {
     name: 'A 24/7 assistant on your website',
-    ttd: 'TT$1,000 one-time setup',
-    what: 'A chat helper that answers customer questions on your site day and night, set up and ready to go.',
+    ttd: 'TT$200/month after a TT$1,000 one-time setup',
+    what: 'A chat helper that answers customer questions on your site day and night. The TT$1,000 setup gets it trained on your business and live; the TT$200 a month is assistant care, where I keep its answers up to date as your prices and services change and check that it\'s helping.',
     scope: 'Configuration, website integration, basic conversation flows, business info/FAQs, testing & deployment. Complex integrations quoted separately.',
-  },
-  {
-    name: 'Assistant care',
-    ttd: 'from TT$300/month',
-    what: 'I keep its answers up to date as your prices and services change, and check that it\'s helping.',
-    scope: 'Ongoing chatbot updates, conversation flow improvements, performance monitoring.',
   },
   {
     name: 'Review care',
     ttd: 'from TT$350/month',
-    what: 'I watch your Google and Facebook reviews, reply to each one in your voice, and send a monthly summary of what customers are saying.',
-    scope: 'Monitoring & responding to reviews, basic reputation monitoring, monthly summary.',
+    what: 'I watch your Google and Facebook reviews, reply to each one in your voice, and send a monthly summary of what customers are saying. I also grow your review count to a set monthly target, with QR codes, follow-up messages and well-timed asks that reach every customer right after a great experience, so your Google and Facebook profiles keep filling with fresh, high-star reviews.',
+    scope: 'Monitoring & responding to reviews, review requests to every customer (QR codes, follow-up messages) toward a monthly target, basic reputation monitoring, monthly summary. Follows Google and Meta review rules: no paid, filtered or fake reviews.',
   },
   {
     name: 'Numbers check-in call',
@@ -168,17 +162,17 @@ export const addOns: AddOn[] = [
 ];
 
 /**
- * Meta ads pricing, in TT$, for first local clients (set by Neikoli, Dec 22 2026).
- * Management = base + each running ad. 2 ads = TT$800, 6 = TT$1,200, 12 = TT$1,800,
- * which is what the Meta ads row in addOns says. More than 12 ads is a custom quote.
+ * Social media (Meta) ads pricing, in TT$ a month (set by Neikoli, Dec 23 2026):
+ * 2 ads TT$500, 4 TT$900, 6 TT$1,300, 9 TT$1,500, 12 TT$1,800. More than 12 ads is a custom
+ * quote. Counts between the steps are priced on a straight line between them, rounded to 50.
  * Creative starts at a 7-image package (7 x TT$175 = TT$1,225 flat); extra images and
  * videos are per piece. Posting tests are built into every package, not sold extra.
  * The calculator, the price ladder and the assistant all read from here.
  */
 export const metaAdsRates = {
   usdToTtd: 6.8,
-  managementBase: 600,
-  perActiveAd: 100,
+  /** Monthly fee at each step of the ladder: ads running -> TT$. */
+  prices: { 2: 500, 4: 900, 6: 1300, 9: 1500, 12: 1800 } as Record<number, number>,
   minAds: 2,
   maxAds: 12,
   ladder: [2, 4, 6, 9, 12],
@@ -198,7 +192,14 @@ export const metaAdsRates = {
   ],
 };
 
-export const metaAdsFee = (ads: number) => metaAdsRates.managementBase + metaAdsRates.perActiveAd * ads;
+export const metaAdsFee = (ads: number) => {
+  const { prices, ladder } = metaAdsRates;
+  if (prices[ads] != null) return prices[ads];
+  const hi = ladder.find((n) => n > ads) ?? ladder[ladder.length - 1];
+  const lo = [...ladder].reverse().find((n) => n < ads) ?? ladder[0];
+  if (hi === lo) return prices[hi];
+  return Math.round((prices[lo] + ((prices[hi] - prices[lo]) * (ads - lo)) / (hi - lo)) / 50) * 50;
+};
 
 export const usd = (n: number) => '$' + n.toLocaleString('en-US');
 export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');

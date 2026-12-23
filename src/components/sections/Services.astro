@@ -7,7 +7,7 @@ const M = metaAdsRates;
   <div class="wrap">
     <p class="section__label"><span>06</span> / Prices</p>
     <KineticTitle id="services-title" text="Prices, out in the open." mode="snap" class="services__title" accentLast />
-    <p class="services__intro">Three website packages for businesses in Trinidad and Tobago, one fixed price each, in TT dollars. Every one includes setting you up on Google. Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
+    <p class="services__intro">Three website packages for businesses in Trinidad and Tobago. One fixed price each, in TT dollars, agreed before any work starts, so there are no surprise bills later. Every package gets your business set up on Google, so customers can find you from day one. Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
 
     <div class="pkgs">
       {packages.map((p, i) => (
@@ -27,7 +27,7 @@ const M = metaAdsRates;
 
     <div class="block">
       <h3 class="block__title">After launch: monthly care</h3>
-      <p class="block__intro">A website needs looking after, like any part of the business. Pick a plan and I keep yours online, safe and up to date, so you never have to think about it. Each plan includes a set number of hours for changes; anything new is quoted first.</p>
+      <p class="block__intro">A website isn't finished on launch day. Google changes how it ranks sites, phones and browsers update, and new tools land every few months. I keep up with all of it, test what's worth using, and bring it to your site, so it keeps getting faster, safer and easier to find while you run the business. Every plan above Essential includes a set number of hours of changes each month, like new photos, updated prices or a fresh page. Anything bigger is quoted first, so you always know the cost before work starts.</p>
       <ul class="care" role="list">
         {carePlans.map((c) => (
           <li data-care>
@@ -57,8 +57,8 @@ const M = metaAdsRates;
     </div>
 
     <div class="block">
-      <h3 class="block__title">Facebook and Instagram ads, priced for local business</h3>
-      <p class="block__intro">You pay me a monthly fee to run your ads, and you pay Meta (the company behind Facebook and Instagram) for the ads to be shown. Two separate bills, so you always see exactly where your money goes. My fee starts at {ttd(M.managementBase)} a month, which covers planning the month, setting up the campaigns and a monthly report, plus {ttd(M.perActiveAd)} for each ad kept running.</p>
+      <h3 class="block__title">Social media ads, priced for local business</h3>
+      <p class="block__intro">You pay me a monthly fee to run your ads, and you pay Meta (the company behind Facebook and Instagram) for the ads to be shown. Two separate bills, so you always see exactly where your money goes. My fee starts at {ttd(metaAdsFee(M.minAds))} a month for {M.minAds} ads and climbs with the number of ads kept running. Every level covers planning the month, setting up the campaigns, Meta Pixel and conversion tracking on your site, and a monthly report.</p>
 
       <ol class="ladder" role="list" aria-label="How the monthly fee climbs">
         {M.ladder.map((n) => <li><b>{n} ads</b><span>{ttd(metaAdsFee(n))}</span></li>)}
@@ -234,7 +234,10 @@ const M = metaAdsRates;
       const plan = R.plans.find((p: { id: string }) => p.id === f.get('plan')) ?? R.plans[0];
       form.querySelector<HTMLElement>('[data-creative]')!.hidden = !creative;
       out('ads').value = String(ads); out('img').value = String(img); out('vid').value = String(vid);
-      const manage = R.managementBase + R.perActiveAd * ads;
+      const L: number[] = R.ladder, P: Record<string, number> = R.prices;
+      const hi = L.find((n) => n >= ads) ?? L[L.length - 1];
+      const lo = [...L].reverse().find((n) => n <= ads) ?? L[0];
+      const manage = hi === lo ? P[hi] : Math.round((P[lo] + ((P[hi] - P[lo]) * (ads - lo)) / (hi - lo)) / 50) * 50;
       const extraImg = Math.max(0, img - C.packageImages);
       const make = creative ? C.packagePrice + extraImg * C.image + vid * C.video : 0;
       form.querySelector('[data-total]')!.textContent = money(manage + make) + ' / month';

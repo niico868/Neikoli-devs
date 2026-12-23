@@ -192,7 +192,7 @@ async function setOn(on: boolean) {
   b.classList.toggle('is-on', A.on);
   b.setAttribute('aria-pressed', String(A.on));
   b.setAttribute('aria-label', A.on ? 'Pause the soundtrack' : 'Play the soundtrack');
-  b.querySelector('.snd__lbl')!.textContent = A.on ? 'Pause sound' : 'Play sound';
+  b.querySelector('.snd__lbl')!.textContent = A.on ? 'Pause' : 'Play';
 }
 
 export function initSound() {
