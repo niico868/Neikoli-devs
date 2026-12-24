@@ -23,5 +23,10 @@
   ],
   // Workers AI: answers the chat when no ANTHROPIC_API_KEY secret is set.
   "ai": { "binding": "AI" },
+  // Newsletter sign-ups (/api/subscribe) go into this MailerLite group. A group number, not a secret.
+  // The MailerLite API token is the MAILERLITE_API_KEY secret, set in the Cloudflare dashboard only.
+  "vars": {
+    "MAILERLITE_GROUP_ID": "207762475608704022"
+  },
   "observability": { "enabled": true }
 }
