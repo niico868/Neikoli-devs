@@ -217,6 +217,19 @@ export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
 export const visitUrl = (url: string) =>
   /^https:\/\/smugpara\.com(\/|$)/.test(url) ? url + (url.includes('?') ? '&' : '?') + 'intro=off' : url;
 
+/**
+ * Main menu, in order. Home-page sections use "/#id" so the links work from every page.
+ * The four new pages (Builds, Industries, Insights, Newsletter) are added here as each goes live.
+ * Desktop shows them in a row; phones show them stacked in the Menu panel.
+ */
+export const navLinks: { label: string; href: string }[] = [
+  { label: 'Work', href: '/#work' },
+  { label: 'Prices', href: '/#services' },
+  { label: 'Builds', href: '/builds' },
+  { label: 'Industries', href: '/industries' },
+  { label: 'Newsletter', href: '/newsletter' },
+];
+
 export interface Client {
   name: string;
   logo: string;

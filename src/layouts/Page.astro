@@ -1,0 +1,77 @@
+---
+/**
+ * Shell for every inner page (Builds, Industries, Insights, Newsletter and their sub-pages):
+ * the header with the full menu, a breadcrumb trail, the page itself, a closing call to
+ * action and a small footer. SEO inputs pass straight to Base, which writes the title,
+ * description, canonical, share cards and structured data from them.
+ */
+import Base from './Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import CtaStrip from '../components/CtaStrip.astro';
+import Assistant from '../components/Assistant.astro';
+import { navLinks, contact } from '../data/site';
+import type { PageMeta } from '../data/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  imageAlt?: string;
+  /** Trail from home, e.g. [{ name: 'Builds', path: '/builds' }]. The last one is this page. */
+  breadcrumbs: { name: string; path: string }[];
+  /** Which menu item to mark as current, by its href. */
+  current?: string;
+  pageType?: string;
+  extra?: PageMeta['extra'];
+  mainEntity?: string;
+  ctaLine?: string;
+}
+const { title, description, image, imageAlt, breadcrumbs, current, pageType, extra, mainEntity, ctaLine = 'Want a site that works this hard for your business?' } = Astro.props;
+const wa = contact.avenues.find((a) => a.name === 'WhatsApp')?.href;
+const email = contact.avenues.find((a) => a.name === 'Email');
+const year = new Date().getFullYear();
+---
+<Base title={title} description={description} image={image} imageAlt={imageAlt} schema={{ pageType, breadcrumbs, extra, mainEntity }}>
+  <SiteHeader home={false} current={current} />
+  <main id="main" class="inner">
+    <nav class="crumbs wrap" aria-label="Breadcrumb">
+      <ol role="list">
+        <li><a href="/">Home</a></li>
+        {breadcrumbs.map((c, i) => (
+          <li>{i === breadcrumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>
+        ))}
+      </ol>
+    </nav>
+    <slot />
+  </main>
+  <CtaStrip line={ctaLine} href="/#contact" dark />
+  <footer class="inner-foot">
+    <div class="wrap inner-foot__row">
+      <a href="/" class="display inner-foot__logo">NEIKOLI</a>
+      <ul role="list" class="inner-foot__links">
+        {navLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+      <p class="inner-foot__contact">
+        {wa && <a href={wa} target="_blank" rel="noopener">WhatsApp</a>}
+        {email?.href && <a href={email.href}>{email.line}</a>}
+      </p>
+    </div>
+    <p class="wrap inner-foot__fine">© {year} Neikoli · Nexus Forge · Trinidad and Tobago</p>
+  </footer>
+  <Assistant />
+</Base>
+<style>
+  .inner { padding: clamp(5.5rem, 4rem + 4vw, 8rem) var(--gutter) clamp(3rem, 2rem + 4vw, 6rem); }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem .55rem; padding: 0; margin: 0 0 1.6rem; font-size: var(--step--1); color: var(--ink-2); }
+  .crumbs li + li::before { content: '/'; margin-right: .55rem; color: var(--line); }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { color: var(--accent); }
+  .inner-foot { padding: 2.5rem var(--gutter) 2rem; border-top: 1px solid var(--line); font-size: var(--step--1); }
+  .inner-foot__row { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; align-items: center; justify-content: space-between; }
+  .inner-foot__logo { text-decoration: none; font-size: 1.05rem; }
+  .inner-foot__links { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 0; margin: 0; }
+  .inner-foot__links a, .inner-foot__contact a { text-decoration: none; }
+  .inner-foot__contact { display: flex; gap: 1.2rem; margin: 0; }
+  .inner-foot__fine { color: var(--ink-2); margin-top: 1.6rem; margin-bottom: 0; }
+</style>

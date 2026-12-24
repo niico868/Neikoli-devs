@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { SEO, abs } from '../data/seo';
-import { buildSchema } from '../data/schema';
+import { buildSchema, type PageMeta } from '../data/schema';
 
 interface Props {
   /** Page title. The home page uses SEO.title. */
@@ -13,6 +13,8 @@ interface Props {
   imageAlt?: string;
   /** Keep a page out of Google (404, thank-you pages...). */
   noindex?: boolean;
+  /** Structured data extras for inner pages: page type, breadcrumb trail, extra nodes. */
+  schema?: Pick<PageMeta, 'pageType' | 'breadcrumbs' | 'extra' | 'mainEntity'>;
 }
 const {
   title = SEO.title,
@@ -20,6 +22,7 @@ const {
   image = SEO.image,
   imageAlt = SEO.imageAlt,
   noindex = false,
+  schema: schemaExtras = {},
 } = Astro.props;
 
 // One set of inputs drives the title, description, canonical, social cards and structured data,
@@ -27,7 +30,7 @@ const {
 const path = Astro.url.pathname.replace(/\/index\.html$|\.html$/, '') || '/';
 const canonical = abs(path);
 const imageUrl = abs(image);
-const schema = noindex ? null : buildSchema({ path, title, description, image, imageAlt });
+const schema = noindex ? null : buildSchema({ path, title, description, image, imageAlt, ...schemaExtras });
 const robots = noindex
   ? 'noindex, follow'
   : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';

@@ -151,7 +151,20 @@ const portfolio = {
   }),
 };
 
-export interface PageMeta { path: string; title: string; description: string; image: string; imageAlt: string }
+export interface PageMeta {
+  path: string; title: string; description: string; image: string; imageAlt: string;
+  /** schema.org type of the page itself: WebPage (default), CollectionPage for lists, AboutPage... */
+  pageType?: string;
+  /** Trail from the home page to this one, e.g. [{ name: 'Builds', path: '/builds' }]. Home is added for you. */
+  breadcrumbs?: { name: string; path: string }[];
+  /** Extra nodes for this page (an ItemList of builds, a CreativeWork...). Use full URLs in @id. */
+  extra?: Record<string, unknown>[];
+  /** @id of the page's main subject, if it has one. */
+  mainEntity?: string;
+}
+
+/** Shared ids, so page-level nodes can point at the person and the business. */
+export const SCHEMA_ID = { person: abs('/#nico'), business: abs('/#business'), website: abs('/#website') };
 
 /** The full graph for a page. The home page gets the catalogue and portfolio too. */
 export function buildSchema(page: PageMeta) {
@@ -233,7 +246,7 @@ export function buildSchema(page: PageMeta) {
       subOrganization: { '@id': ID.business },
     },
     {
-      '@type': 'WebPage',
+      '@type': page.pageType ?? 'WebPage',
       '@id': isHome ? ID.webpage : `${pageUrl}#webpage`,
       url: pageUrl,
       name: page.title,
@@ -249,9 +262,20 @@ export function buildSchema(page: PageMeta) {
         caption: page.imageAlt,
       },
       ...(isHome && { mainEntity: { '@id': ID.business } }),
+      ...(page.mainEntity && { mainEntity: { '@id': page.mainEntity } }),
+      ...(page.breadcrumbs?.length && { breadcrumb: { '@id': `${pageUrl}#breadcrumb` } }),
     },
   ];
   if (isHome) graph.push(portfolio);
+  if (page.breadcrumbs?.length) {
+    const trail = [{ name: 'Home', path: '/' }, ...page.breadcrumbs];
+    graph.push({
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+    });
+  }
+  if (page.extra) graph.push(...page.extra);
 
   const faqs = isHome ? readFaqs() : [];
   if (faqs.length) {
