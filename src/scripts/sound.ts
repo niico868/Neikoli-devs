@@ -3,7 +3,7 @@
  *
  * Nothing makes a sound until the visitor asks for it, by tapping the logo on the entry
  * screen or the sound button on the right edge. After that:
- *  - the soundtrack plays (Nico's file at SOUND.trackUrl, or a stand-in loop synthesised here),
+ *  - the soundtrack plays (Nico's playlist in SOUND.tracks, or a stand-in loop synthesised here),
  *  - buttons click, ticks and choices tick, toggles chirp, and a sent brief plays a soft chime.
  * Pausing the soundtrack silences everything.
  *
@@ -13,8 +13,15 @@
  */
 
 export const SOUND = {
-  /** Nico's track, e.g. '/audio/neikoli-theme.mp3' (put the file in public/audio/). Empty = stand-in loop. */
-  trackUrl: '',
+  /**
+   * Nico's soundtrack, played in order and looped as a playlist (files in public/audio/).
+   * Neutral names only: no artist or song names in files or labels (Nico, Dec 24 2026).
+   * Empty list = the stand-in loop synthesised below.
+   */
+  tracks: [
+    { title: 'Nexus Forge Track 1', url: '/audio/nexus-forge-track-1.mp3' },
+    { title: 'Nexus Forge Track 2', url: '/audio/nexus-forge-track-2.mp3' },
+  ] as { title: string; url: string }[],
   /** Soundtrack loudness, 0 to 1. */
   musicVolume: 0.5,
   /** One knob for every click, tick and chime, 0 to 1. Keep it low. */
@@ -35,6 +42,8 @@ const A = {
 let master: GainNode, duck: GainNode, comp: DynamicsCompressorNode, sfxOut: GainNode, arpF: BiquadFilterNode;
 let noise: AudioBuffer;
 let track: HTMLAudioElement | null = null;
+let trackIdx = 0;
+let analyser: AnalyserNode | null = null;
 
 const BPM = 128, S16 = 60 / BPM / 4;
 const mtof = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
@@ -55,15 +64,27 @@ function build() {
   sfxOut = c.createGain(); sfxOut.gain.value = SOUND.uiVolume; sfxOut.connect(c.destination);
   noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  if (SOUND.trackUrl) {
-    track = new Audio(SOUND.trackUrl); track.loop = true; track.preload = 'none';
+  if (SOUND.tracks.length) {
+    track = new Audio(SOUND.tracks[0].url); track.preload = 'none';
+    // One audio element for the whole playlist: when a track ends, the next one starts (and back to 1).
+    track.loop = SOUND.tracks.length === 1;
+    track.addEventListener('ended', () => {
+      trackIdx = (trackIdx + 1) % SOUND.tracks.length;
+      track!.src = SOUND.tracks[trackIdx].url;
+      if (A.on) track!.play().catch(() => {});
+      label();
+    });
     const src = c.createMediaElementSource(track);
-    const an = c.createAnalyser(); an.fftSize = 512; src.connect(an); src.connect(comp);
+    const an = (analyser = c.createAnalyser()); an.fftSize = 512; an.smoothingTimeConstant = 0.7;
+    src.connect(an); src.connect(comp);
     watchBeats(an);
+  } else {
+    // The stand-in loop feeds the same analyser so the button's bars still dance.
+    analyser = c.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.7; comp.connect(analyser);
   }
 }
 
-/* ---------- Stand-in loop (until Nico's track arrives) ---------- */
+/* ---------- Stand-in loop (only when SOUND.tracks is empty) ---------- */
 function env(g: GainNode, t: number, a: number, peak: number, rel: number) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + rel);
 }
@@ -139,10 +160,23 @@ function watchBeats(an: AnalyserNode) {
   };
   requestAnimationFrame(loop);
 }
-const bars = () => Array.from(document.querySelectorAll<HTMLElement>('.snd__eq i'));
-function beat() {
-  document.dispatchEvent(new Event('nk:beat'));
-  bars().forEach((b, i) => { b.style.transform = `scaleY(${1.6 - i * 0.15})`; setTimeout(() => (b.style.transform = ''), 120); });
+function beat() { document.dispatchEvent(new Event('nk:beat')); }
+
+/* The button's five bars follow the music: each bar reads one slice of the spectrum, low to high
+   (the middle bar gets the strongest band, like an equaliser). Paused, CSS takes over with a slow idle sway. */
+let eqLoop = 0;
+function eqTick() {
+  const els = Array.from(document.querySelectorAll<HTMLElement>('.snd__eq i'));
+  if (!A.on || !analyser || !els.length) { els.forEach((b) => b.style.removeProperty('--lvl')); eqLoop = 0; return; }
+  const bins = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(bins);
+  const bands = [[2, 5], [5, 12], [1, 3], [12, 30], [30, 70]]; // left to right; middle = bass
+  els.forEach((b, i) => {
+    const [lo, hi] = bands[i % bands.length];
+    let e = 0; for (let k = lo; k < hi; k++) e += bins[k]; e /= (hi - lo) * 255;
+    b.style.setProperty('--lvl', (0.18 + 0.82 * Math.min(1, e * 1.25)).toFixed(3));
+  });
+  eqLoop = requestAnimationFrame(eqTick);
 }
 
 /* ---------- Interface sounds (quiet, short, in A minor like the loop) ---------- */
@@ -182,17 +216,23 @@ async function setOn(on: boolean) {
       if (track) await track.play();
       else { A.next = c.currentTime + 0.08; A.kicks = []; A.timer = window.setInterval(schedule, 25); schedule(); }
       beatLoop = requestAnimationFrame(beatTick);
+      if (!eqLoop) eqLoop = requestAnimationFrame(eqTick);
     } else {
       A.on = false; clearInterval(A.timer); cancelAnimationFrame(beatLoop);
       master.gain.linearRampToValueAtTime(0, now + 0.6);
       if (track) setTimeout(() => { if (!A.on) track!.pause(); }, 650);
     }
   } catch { A.on = false; }
+  label();
+}
+function label() {
   const b = btn(); if (!b) return;
+  const name = SOUND.tracks[trackIdx]?.title;
   b.classList.toggle('is-on', A.on);
   b.setAttribute('aria-pressed', String(A.on));
-  b.setAttribute('aria-label', A.on ? 'Pause the soundtrack' : 'Play the soundtrack');
-  b.querySelector('.snd__lbl')!.textContent = A.on ? 'Pause sound' : 'Play sound';
+  b.setAttribute('aria-label', (A.on ? 'Pause the soundtrack' : 'Play the soundtrack') + (name ? ` (${name})` : ''));
+  b.title = A.on && name ? `Now playing: ${name}` : '';
+  b.querySelector('.snd__lbl')!.textContent = A.on ? 'Playing' : 'Click to Play';
 }
 
 export function initSound() {

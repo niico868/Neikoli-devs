@@ -4,7 +4,6 @@
  * The entry screen starts hidden and only the script shows it, so with no JavaScript
  * (and for search engines) the page is simply there.
  */
-const logo = '/images/clients/nexus-forge.webp';
 // Entry-screen copy of the logo with the NEXUS FORGE lettering in the brain's navy (#011A34).
 const gateLogo = '/images/brand/nexus-forge-gate.webp';
 ---
@@ -12,6 +11,10 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   <div class="gate__box">
     <p class="sr-only" id="gate-title">Neikoli: tap the logo to enter with sound</p>
     <button class="gate__logo" type="button" data-gate-sound aria-label="Enter with sound">
+      <!-- Thin glowing ring behind the logo, sending out pulses that say "tap me" (Nico, Dec 24 2026). -->
+      <span class="gate__ring" aria-hidden="true"></span>
+      <span class="gate__pulse" aria-hidden="true"></span>
+      <span class="gate__pulse gate__pulse--2" aria-hidden="true"></span>
       <img src={gateLogo} alt="" width="200" height="200" />
     </button>
     <!-- Visually hidden: the screen shows only the logo. Keyboard and screen-reader users still reach it;
@@ -20,10 +23,16 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   </div>
 </div>
 
+<!-- Music button: a tall frosted-glass pill (Nico's reference, Dec 24 2026). Built in HTML/CSS so it
+     stays sharp at any size and the five bars can follow the music (src/scripts/sound.ts, eqTick). -->
 <button class="snd" type="button" data-snd aria-pressed="false" aria-label="Play the soundtrack">
-  <span class="snd__logo" aria-hidden="true"><img src={logo} alt="" width="30" height="30" loading="lazy" /></span>
-  <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-  <span class="snd__lbl">Play sound</span>
+  <span class="snd__disc" aria-hidden="true"><img src={gateLogo} alt="" width="64" height="64" loading="lazy" /></span>
+  <span class="snd__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="snd__cue" aria-hidden="true">
+    <svg class="snd__play" viewBox="0 0 24 24" width="18" height="18"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.3-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    <svg class="snd__pause" viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg>
+  </span>
+  <span class="snd__lbl">Click to Play</span>
 </button>
 <div class="snd__tip" aria-hidden="true">Tap for the soundtrack</div>
 
@@ -51,7 +60,30 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
     filter: blur(16px); animation: gate-glow 3.2s ease-in-out infinite;
   }
   .gate__logo img { width: 100%; height: auto; filter: drop-shadow(0 4px 18px rgba(255, 255, 255, .7)); }
-  .gate__logo:hover { transform: scale(1.04); }
+  /* A hairline ring with a soft blue-white glow, a bright arc travelling round it, and pulses radiating out. */
+  .gate__ring, .gate__pulse { position: absolute; inset: -4%; border-radius: 50%; pointer-events: none; z-index: -1; }
+  .gate__ring {
+    border: 1px solid rgba(255, 255, 255, .95);
+    box-shadow: 0 0 6px rgba(140, 205, 255, .9), 0 0 18px rgba(120, 190, 255, .55), inset 0 0 10px rgba(140, 205, 255, .5);
+    transition: inset .45s var(--ease-out), box-shadow .45s var(--ease-out);
+  }
+  .gate__ring::after {
+    content: ''; position: absolute; inset: -2px; border-radius: 50%; padding: 2px;
+    background: conic-gradient(from 0deg, transparent 0 70%, rgba(120, 200, 255, .2) 78%, #fff 92%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    filter: drop-shadow(0 0 4px rgba(140, 205, 255, .9)); animation: gate-orbit 4s linear infinite;
+  }
+  .gate__pulse { border: 1px solid rgba(150, 210, 255, .8); box-shadow: 0 0 12px rgba(120, 190, 255, .5); opacity: 0; animation: gate-pulse 2.8s var(--ease-out) infinite; }
+  .gate__pulse--2 { animation-delay: 1.4s; }
+  @keyframes gate-orbit { to { transform: rotate(360deg); } }
+  @keyframes gate-pulse { 0% { transform: scale(1); opacity: .85; } 100% { transform: scale(1.55); opacity: 0; } }
+  /* Hover: the logo lifts, the ring tightens and brightens, the pulses quicken. */
+  .gate__logo:hover { transform: scale(1.05) translateY(-2px); }
+  .gate__logo:hover .gate__ring { inset: -8%; box-shadow: 0 0 8px #fff, 0 0 26px rgba(120, 190, 255, .85), inset 0 0 14px rgba(140, 205, 255, .7); }
+  .gate__logo:hover .gate__ring::after { animation-duration: 1.6s; }
+  .gate__logo:hover .gate__pulse { animation-duration: 1.4s; }
+  .gate__logo:hover .gate__pulse--2 { animation-delay: .7s; }
   .gate__logo:active { transform: scale(.97); }
   @keyframes gate-glow { 0%, 100% { opacity: .65; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
   .gate__quiet { min-height: 44px; padding: 0 .9rem; border: 0; background: none; cursor: pointer; font-size: .85rem; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; }
@@ -59,28 +91,66 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   .gate__quiet.sr-only:focus-visible { position: static !important; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; overflow: visible; white-space: nowrap; }
   .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
 
-  /* Side sound button, middle of the right edge. */
+  /* Music button: a tall frosted-glass pill on the right edge, after Nico's reference image. */
   .snd {
-    position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 80;
-    display: flex; flex-direction: column; align-items: center; gap: .7rem;
-    width: 3.1rem; padding: .9rem 0; border: 0; border-radius: 12px 0 0 12px;
-    background: var(--ink); color: var(--paper); cursor: pointer; font-size: .8rem; font-weight: 600;
-    transition: width .3s var(--ease-out);
+    --glass: rgba(236, 243, 250, .55); --edge: rgba(255, 255, 255, .85); --blue: #1aa3ff; --blue-2: #0a6fe0;
+    position: fixed; right: clamp(.5rem, 1.2vw, 1rem); top: 50%; transform: translateY(-50%); z-index: 80;
+    display: flex; flex-direction: column; align-items: center; gap: .85rem;
+    width: 4.3rem; padding: .5rem .5rem 1.1rem; border-radius: 999px; cursor: pointer;
+    color: #fff; font: 600 .8rem/1 var(--font-body);
+    background:
+      linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .25) 100%),
+      linear-gradient(180deg, rgba(222, 232, 242, .7), rgba(160, 186, 212, .62));
+    -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    border: 1px solid var(--edge);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -10px 24px rgba(120, 170, 220, .25),
+      0 0 0 1px rgba(120, 200, 255, .35), 0 0 18px rgba(90, 190, 255, .35), 0 14px 34px rgba(1, 26, 52, .22);
+    transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
   }
-  .snd:hover { width: 3.5rem; }
-  .snd__logo { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: box-shadow .3s; }
-  .snd.is-on .snd__logo { box-shadow: 0 0 0 2px #e8304a; }
-  .snd__eq { display: flex; gap: 3px; align-items: flex-end; height: 1.1rem; }
-  .snd__eq i { width: 3px; height: .55rem; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: snd-idle 1.6s ease-in-out infinite; transition: transform .1s; }
-  .snd__eq i:nth-child(2) { animation-delay: .2s; } .snd__eq i:nth-child(3) { animation-delay: .4s; } .snd__eq i:nth-child(4) { animation-delay: .6s; }
-  .snd.is-on .snd__eq i { animation: none; height: .8rem; background: #f2603f; }
-  @keyframes snd-idle { 0%, 100% { transform: scaleY(.6); } 50% { transform: scaleY(1.4); } }
-  .snd__lbl { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .03em; }
+  .snd:hover { transform: translateY(-50%) scale(1.04); box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -10px 24px rgba(120, 170, 220, .25),
+      0 0 0 1px rgba(120, 200, 255, .6), 0 0 30px rgba(90, 190, 255, .55), 0 18px 40px rgba(1, 26, 52, .26); }
+  .snd:active { transform: translateY(-50%) scale(.98); }
+  .snd:focus-visible { outline: 2px solid var(--blue-2); outline-offset: 4px; }
+  /* The logo sits in a raised glass disc. */
+  .snd__disc {
+    width: 3.3rem; height: 3.3rem; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: radial-gradient(circle at 35% 30%, #fff 0%, #f1f5f9 55%, #dfe7ef 100%);
+    box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(1, 26, 52, .12), 0 0 0 4px rgba(255, 255, 255, .35), 0 4px 10px rgba(1, 26, 52, .18);
+    transition: box-shadow .4s;
+  }
+  .snd__disc img { width: 82%; height: 82%; object-fit: contain; }
+  .snd.is-on .snd__disc { box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(1, 26, 52, .12), 0 0 0 4px rgba(26, 163, 255, .35), 0 0 16px rgba(26, 163, 255, .55); }
+  /* Five glowing blue bars. Playing: heights follow the music (--lvl from sound.ts). Paused: a slow sway. */
+  .snd__eq { display: flex; gap: .2rem; align-items: center; height: 2rem; }
+  .snd__eq i {
+    --lvl: .5; width: .3rem; height: 100%; border-radius: 999px; transform: scaleY(var(--lvl)); transform-origin: 50% 50%;
+    background: linear-gradient(180deg, #7fd3ff, var(--blue) 45%, var(--blue-2));
+    box-shadow: 0 0 6px rgba(26, 163, 255, .85), 0 0 14px rgba(26, 163, 255, .45);
+    animation: snd-idle 2.4s ease-in-out infinite; transition: transform .08s linear;
+  }
+  .snd__eq i:nth-child(1) { --lvl: .38; animation-delay: -.2s; } .snd__eq i:nth-child(2) { --lvl: .62; animation-delay: -.6s; }
+  .snd__eq i:nth-child(3) { --lvl: .9; animation-delay: -1s; } .snd__eq i:nth-child(4) { --lvl: .62; animation-delay: -1.4s; }
+  .snd__eq i:nth-child(5) { --lvl: .42; animation-delay: -1.8s; }
+  .snd.is-on .snd__eq i { animation: none; }
+  @keyframes snd-idle { 0%, 100% { transform: scaleY(calc(var(--lvl) * .75)); } 50% { transform: scaleY(var(--lvl)); } }
+  .snd__cue { display: grid; place-items: center; filter: drop-shadow(0 1px 2px rgba(1, 26, 52, .35)); }
+  .snd__pause, .snd.is-on .snd__play { display: none; }
+  .snd.is-on .snd__pause { display: block; }
+  .snd__lbl { writing-mode: vertical-rl; white-space: nowrap; font-size: .95rem; font-weight: 500; letter-spacing: .04em; text-shadow: 0 1px 3px rgba(1, 26, 52, .4); }
+  /* Soft sheen that sweeps the glass now and then, so the button reads as something to press. */
+  .snd::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(160deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%) 0 -200% / 100% 300% no-repeat;
+    animation: snd-sheen 6s ease-in-out infinite;
+  }
+  @keyframes snd-sheen { 0%, 70% { background-position: 0 -200%; } 100% { background-position: 0 200%; } }
   .snd::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
   .snd.is-calling::before { animation: snd-ring 1.8s var(--ease-out) 3; }
-  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 63, .6); } 100% { box-shadow: 0 0 0 16px rgba(242, 96, 63, 0); } }
+  @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(26, 163, 255, .6); } 100% { box-shadow: 0 0 0 16px rgba(26, 163, 255, 0); } }
   .snd__tip {
-    position: fixed; right: 3.9rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
+    position: fixed; right: 5.6rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
     background: var(--ink); color: var(--paper); padding: .55rem .8rem; border-radius: 6px; font-size: .85rem; white-space: nowrap;
     opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s var(--ease-out);
   }
@@ -91,17 +161,17 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   @media (max-width: 600px) {
     .snd {
       top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); left: .9rem; right: auto; transform: none;
-      flex-direction: row; gap: .45rem; width: auto; height: 3rem; padding: 0 .9rem 0 .4rem; border-radius: 999px;
+      flex-direction: row; gap: .55rem; width: auto; height: 3.2rem; padding: .3rem .9rem .3rem .3rem;
     }
-    .snd:hover { width: auto; }
-    .snd__logo { width: 2.2rem; height: 2.2rem; }
-    .snd__lbl { writing-mode: horizontal-tb; transform: none; }
+    .snd:hover { transform: none; } .snd:active { transform: scale(.97); }
+    .snd__disc { width: 2.6rem; height: 2.6rem; }
+    .snd__eq { height: 1.5rem; gap: .16rem; } .snd__eq i { width: .24rem; }
     .snd__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .snd__tip { top: auto; right: auto; left: .9rem; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.6rem); transform: translateY(8px); }
+    .snd__tip { top: auto; right: auto; left: .9rem; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.8rem); transform: translateY(8px); }
     .snd__tip.is-shown { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gate__logo::before, .snd__eq i, .snd.is-calling::before { animation: none; }
+    .gate__logo::before, .gate__ring::after, .gate__pulse, .snd__eq i, .snd::after, .snd.is-calling::before { animation: none; }
   }
 </style>
 
