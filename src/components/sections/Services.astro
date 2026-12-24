@@ -7,7 +7,7 @@ const M = metaAdsRates;
   <div class="wrap">
     <p class="section__label"><span>06</span> / Prices</p>
     <KineticTitle id="services-title" text="Prices, out in the open." mode="snap" class="services__title" accentLast />
-    <p class="services__intro">Three website packages for businesses in Trinidad and Tobago, one fixed price each, in TT dollars. Every one includes setting you up on Google. Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
+    <p class="services__intro">Three base website packages for businesses in Trinidad and Tobago, priced in TT dollars. They're a starting point: every package can be customized, and the price changes with what your business needs. Every one includes setting you up on Google. Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
 
     <div class="pkgs">
       {packages.map((p, i) => (
@@ -47,10 +47,10 @@ const M = metaAdsRates;
           <button type="button" aria-pressed="false" data-cur-btn="usd">USD</button>
         </div>
       </div>
-      <p class="block__intro">Want more customers once you're live? Add any of these to any plan, month to month. A service bought on its own costs more than it does inside a plan. US dollar prices are approximate, at about TT$6.8 to US$1.</p>
+      <p class="block__intro">Want more customers once you're live? Add any of these to any plan. Better still, <a href="#contact">tell me what you need</a> from the start and I'll build a custom plan around your business, so every service works together and you get the most from it. Your satisfaction is our number one priority. US dollar prices are approximate, at about TT$6.8 to US$1.</p>
       <div class="table-scroll">
         <table class="addons">
-          <thead><tr><th scope="col">Service</th><th scope="col">Price / month</th><th scope="col">What it is</th></tr></thead>
+          <thead><tr><th scope="col">Service</th><th scope="col">Price</th><th scope="col">What it is</th></tr></thead>
           <tbody>{addOns.map((a) => <tr><th scope="row">{a.name}</th><td><span class="c-ttd">{a.ttd}</span><span class="c-usd">{a.ttd.replace(/TT\$([\d,]+)/g, (_m: string, n: string) => 'about US$' + Math.round(Number(n.replace(/,/g, '')) / 6.8 / 5) * 5)}</span></td><td>{a.what}</td></tr>)}</tbody>
         </table>
       </div>
@@ -58,7 +58,7 @@ const M = metaAdsRates;
 
     <div class="block">
       <h3 class="block__title">Facebook and Instagram ads, priced for local business</h3>
-      <p class="block__intro">You pay me a monthly fee to run your ads, and you pay Meta (the company behind Facebook and Instagram) for the ads to be shown. Two separate bills, so you always see exactly where your money goes. My fee starts at {ttd(M.managementBase)} a month, which covers planning the month, setting up the campaigns and a monthly report, plus {ttd(M.perActiveAd)} for each ad kept running.</p>
+      <p class="block__intro">You pay a monthly fee to run your ads, and you pay Meta directly (the company behind Facebook and Instagram) for the ads to be shown. Two separate bills, so you always see exactly where your money goes. My fee starts at {ttd(metaAdsFee(M.minAds))} a month, which covers planning the month, setting up the campaigns, a monthly report and your first {M.minAds} ads, plus {ttd(M.perActiveAd)} for each extra ad kept running. {M.minAds} ads is the minimum: one to test, then follow-ups built on what worked.</p>
 
       <ol class="ladder" role="list" aria-label="How the monthly fee climbs">
         {M.ladder.map((n) => <li><b>{n} ads</b><span>{ttd(metaAdsFee(n))}</span></li>)}
@@ -78,7 +78,7 @@ const M = metaAdsRates;
         <article class="ad">
           <h4>Testing is built in</h4>
           <p class="ad__price">Included <small>in every package</small></p>
-          <p>Nobody knows for sure what your customers will respond to until it's tried. So the first month runs a planned test instead of a guess: heavy posting against light posting, one style of content against another, and your posts spread across Facebook and Instagram, and across more than one of your pages or accounts. Never one platform alone, and never the same post copied everywhere.</p>
+          <p>Nobody knows for sure what your customers will respond to until it's tested. So the first month runs on a planned test instead of operating on guesswork: heavy posting against light posting, one style of content against another, and your posts spread across Facebook, Instagram and other relevant social platforms that we suggest. Never one platform alone, and never the same post copied everywhere.</p>
           <p class="ad__hours">Your monthly report shows which mix brought the most messages and sales, and the next month puts more behind it.</p>
         </article>
       </div>
@@ -133,11 +133,13 @@ const M = metaAdsRates;
   .pkg__for { margin: .8rem 0 0; font-size: var(--step--1); line-height: 1.45; }
   .pkg__for b { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: .15rem; }
   .pkg--top .pkg__for b { color: #ff7a7e; }
-  .pkg__cta { margin-top: .4rem; display: inline-flex; justify-content: center; gap: .5em; padding: .8em 1.2em; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--ink); color: var(--paper); transition: background .25s var(--ease-out); }
+  .pkg__cta { margin-top: auto; display: inline-flex; justify-content: center; gap: .5em; padding: .8em 1.2em; border-radius: 999px; font-weight: 600; text-decoration: none; background: var(--ink); color: var(--paper); transition: background .25s var(--ease-out); }
   .pkg__cta:hover { background: var(--accent); color: var(--accent-ink); }
   .pkg--top .pkg__cta { background: var(--paper); color: var(--ink); }
   .pkg--top .pkg__cta:hover { background: var(--accent); color: var(--accent-ink); }
-  .services__intro a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+  .services__intro a, .block__intro a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+  /* Start buttons line up along the bottom of every package box (Nico, Dec 24 2026): the list grows, the button stays down. */
+  .pkg__note + .pkg__cta { margin-top: 0; }
   .pkg--top .pkg__tagline { color: rgba(244, 241, 234, .75); }
   .pkg__list { margin: 0; padding: 0; list-style: none; display: grid; gap: .55rem; font-size: var(--step--1); }
   .pkg__list li { padding-left: 1.2rem; position: relative; }

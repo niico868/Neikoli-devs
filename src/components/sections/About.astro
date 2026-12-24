@@ -5,12 +5,14 @@ import KineticTitle from '../KineticTitle.astro';
   <div class="wrap about__grid">
     <div class="about__head">
       <p class="section__label"><span>07</span> / About</p>
-      <KineticTitle id="about-title" text="I learned to build it myself." mode="stretch" class="about__title" />
+      <KineticTitle id="about-title" text="Built by an entrepreneur, for entrepreneurs." mode="stretch" class="about__title" />
     </div>
     <div class="about__body" data-reveal>
+      <h3 class="about__sub">I build like it's my own business</h3>
       <p class="about__lead">Most good businesses are better than their websites. I close that gap.</p>
-      <p>It started at home. I watched my family's businesses run on hard work and word of mouth, with nothing online that matched the quality of what they did. So I taught myself to build it. My mother's site came first, then my own clothing brand, Smuggler's Paradise, with a design studio where customers build their own tees.</p>
-      <p>Now I build for clinics, kitchens and clothing brands across Trinidad and Tobago: sites that take orders and bookings, online stores, dashboards and tools made for one business. Each one is made to be found, trusted and used, so it brings in work instead of just sitting there.</p>
+      <p>I started with my own websites, playing with things and breaking them, building sites and marketing funnels for my earliest ventures. I got serious when I launched my mother's website.</p>
+      <p>Now I build for clinics, kitchens and clothing brands across Trinidad and Tobago: sites that take orders and bookings, online stores, dashboards, and tools made specifically for your business. Each one is made to be found, trusted and used, so it brings in work instead of just sitting there, and the tools cut your workload so the business runs more efficiently.</p>
+      <p>I only take on projects where I can add real value. A good result is more than a beautiful website: it's more sales, more engagement and easier processes for you. So we first check that we're a good fit, because when I take on a project I'm fully committed, with your best interests at heart the whole way.</p>
       <p>I run my own businesses too, so I think about your site the way you think about your business: what it costs, what it brings in, and whether customers find it easy. You deal with me directly, from the first message to launch day.</p>
       <p class="about__cta"><a href="#contact">Tell me about your business <span aria-hidden="true">→</span></a></p>
       <dl class="about__facts">
@@ -23,8 +25,11 @@ import KineticTitle from '../KineticTitle.astro';
 </section>
 <style>
   .about__grid { display: grid; gap: clamp(2rem, 5vw, 5rem); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 900px) { .about__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; } }
-  :global(.about__title) { font-size: var(--step-3); max-width: 12ch; }
+  @media (min-width: 900px) { .about__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+  /* "Entrepreneurs" is a long word in the wide display face: size it to the column so it never runs into the text. */
+  :global(.about__title) { font-size: min(var(--step-3), 6.6vw); max-width: 14ch; }
+  @media (min-width: 900px) { :global(.about__title) { font-size: min(var(--step-3), 3.4vw); } }
+  .about__sub { margin: 0; font-size: var(--step-1); line-height: 1.25; }
   .about__body { display: grid; gap: 1.1rem; max-width: 58ch; }
   .about__body p { margin: 0; }
   .about__lead { font-size: var(--step-1); line-height: 1.4; }

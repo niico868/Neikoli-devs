@@ -22,7 +22,7 @@ export function buildLlms(full: boolean) {
   out.push('');
   out.push(
     `> ${SEO.name} is the web design and development practice of ${SEO.person.name}, founder of the studio ${SEO.studio.name}, based in ${SEO.place.countryName}. ` +
-      'Custom websites, online stores, booking systems, business dashboards and AI chat assistants for small and growing businesses, with fixed prices published in Trinidad and Tobago dollars (TTD).',
+      'Custom websites, online stores, booking systems, business dashboards and AI chat assistants for small and growing businesses, with base package prices published in Trinidad and Tobago dollars (TTD).',
   );
   out.push('');
   out.push('Key facts:');

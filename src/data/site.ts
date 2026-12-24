@@ -12,7 +12,7 @@ export interface WorkItem {
   /**
    * Hover scroll: the laptop and phone screens glide down a tall screenshot of the page
    * (public/images/work/<slug>-desktop-page.webp and <slug>-mobile-page.webp). On phones it
-   * plays while the card is on screen. Cathy's is left out on purpose (Neikoli, Dec 22 2026).
+   * plays while the card is on screen. Cathy's joined on Dec 24 2026 at Neikoli's ask (its home page has no video hero).
    */
   scroll?: boolean;
 }
@@ -30,19 +30,19 @@ export const workPreviews: { mode: 'still' | 'auto' } = { mode: 'still' };
 
 export const work: WorkItem[] = [
   {
-    slug: 'cathys', name: "Cathy's Clean Green Classics", kind: 'Website',
-    summary: 'Customers order made-to-order salads, homestyle meals and diabetic-friendly cold-pressed juices online, pick a delivery slot, and reorder in a couple of taps from their own account.',
-    tags: ['Online ordering', 'Delivery slots', 'Customer accounts', 'Set up on Google'], status: 'live', url: 'https://cathyscleangreenclassics.com',
+    slug: 'cathys', scroll: true, name: "Cathy's Clean Green Classics", kind: 'Website',
+    summary: 'Customers order made-to-order salads, homestyle meals and diabetic-friendly juices online, ahead of delivery days. They pick a delivery slot, set up recurring deliveries, or reorder in a couple of taps from their own account.',
+    tags: ['Online ordering', 'Delivery slots', 'Recurring deliveries', 'Customer accounts', 'Set up on Google'], status: 'live', url: 'https://cathyscleangreenclassics.com',
   },
   {
     slug: 'melt-elite', scroll: true, name: 'Melt Elite Aesthetics', kind: 'Clinic website + dashboard app',
-    summary: 'A body contouring clinic in El Dorado. Clients plan their treatment and book a consultation online, and the clinic handles every booking and message from its own dashboard.',
-    tags: ['Online booking', 'Business dashboard', 'Website'], status: 'live', url: 'https://meltawaysspa.com',
+    summary: 'A body contouring clinic in El Dorado. Before they ever meet the practitioner, clients learn about each service and get treatment suggestions, then book a consultation online. The clinic handles every booking and message from its own dashboard.',
+    tags: ['Treatment guide', 'Online booking', 'Business dashboard', 'Website'], status: 'live', url: 'https://meltawaysspa.com',
   },
   {
     slug: 'smugglers-builder', scroll: true, name: "Smuggler's Paradise custom builder", kind: 'My own brand',
-    summary: 'My own clothing brand. Shoppers design their own heavyweight tee right on the site, and every piece is printed to order, so no stock sits unsold.',
-    tags: ['Design-your-own tool', 'Online store', 'Printed to order'], status: 'live', url: 'https://smugpara.com',
+    summary: "My own clothing brand, and its headquarters. From here I release new pieces and run drops on command. Shoppers browse current and past pieces or design their own custom-printed tee. Outside of drops, every piece is printed to order, so no stock sits unsold.",
+    tags: ['Brand headquarters', 'Design-your-own tool', 'Online store', 'Drops on command'], status: 'live', url: 'https://smugpara.com',
   },
   {
     slug: 'bruffels', scroll: true, name: 'Bruffels Apparel × Passport to Paradise', kind: 'Storefront',
@@ -64,7 +64,9 @@ export const packages: Package[] = [
       'Your web address (domain) connected and the site launched',
       'A contact form, an email sign-up and your location on Google Maps',
       'A showcase of your products, or a form for booking requests',
-      'Set up to show on Google: your Google Business profile, page titles and descriptions, and a privacy policy',
+      'Top-tier SEO setup so Google can find and rank you: your Google Business profile, page titles and descriptions, and a privacy policy',
+      'A short intro video for launch day: "this is who we are and what we offer"',
+      'Launch promotion that tells your customers and followers the site is live and brings them to it',
       '2 rounds of changes before launch',
     ],
     note: 'Kept simple: no custom tools.',
@@ -75,10 +77,12 @@ export const packages: Package[] = [
     includes: [
       'Everything in Basic',
       'Up to 8 pages, plus up to 12 product or service pages',
+      'AI SEO: set up so AI chatbots like ChatGPT can find your business and mention it when people ask',
       'Up to 3 tools made for your business, like a shipping cost calculator or a design-your-own product tool with AI images',
-      'Movement and animation that make the site feel alive',
+      'Brand visuals and animation that make the site feel alive',
+      'Your brand videos built into the site',
       'The full site and its code are yours to keep, included in the price',
-      'A simple dashboard: see your bookings, messages and appointment days in one place',
+      'A simple dashboard: see your bookings, messages and appointment days in one place, and change your products, prices and headlines yourself',
       'Confirmation emails sent to customers automatically',
     ],
     note: "Doesn't take card payments online. That's in Premium, or as an add-on.",
@@ -92,6 +96,7 @@ export const packages: Package[] = [
       'Take card payments online, with a full checkout',
       'Logins for you and your staff, each with the right access, and customer data kept safe',
       'A full business dashboard that sends you follow-ups, reminders and alerts, so nothing slips',
+      'Ideal for large database projects and corporate entities looking to scale',
     ],
   },
 ];
@@ -109,8 +114,8 @@ export const standaloneProducts: StandaloneProduct[] = [
 
 export const carePlans = [
   { name: 'Essential', ttd: 200, blurb: 'Your site kept online, backed up and secure, and watched around the clock in case anything goes down.' },
-  { name: 'Basic', ttd: 450, blurb: 'Everything in Essential, plus monthly upkeep so Google keeps showing you, and 1 hour of changes.' },
-  { name: 'Growth', ttd: 900, blurb: 'Everything in Basic, plus 3 hours of changes, a monthly report on who visited, and replies to your reviews handled.' },
+  { name: 'Basic', ttd: 450, blurb: 'Everything in Essential, plus monthly SEO upkeep so Google keeps showing you, a basic check on how your site is doing, and 1 hour of changes.' },
+  { name: 'Growth', ttd: 900, blurb: 'Everything in Basic, plus marketing that brings more people to your website, 3 hours of changes, a monthly report on who visited, and replies to your reviews handled.' },
   { name: 'Premium', ttd: 2500, contact: true, blurb: 'Everything in Growth, plus 5 hours of changes, first in line for help, email campaigns, ongoing tweaks that turn more visitors into customers, and a monthly planning call.' },
 ];
 
@@ -119,51 +124,51 @@ export interface AddOn { name: string; ttd: string; what: string; scope: string 
 export const addOns: AddOn[] = [
   {
     name: 'Get found on Google',
-    ttd: 'from TT$1,000/month',
-    what: 'I make sure your business shows up when people search for what you sell, fix what\'s holding your site back, and send you a short report each month on how many more people found you.',
-    scope: 'Keyword tracking, on-page optimization, technical audits, website structure, metadata, performance monitoring, monthly reporting.',
+    ttd: 'TT$1,000 one-time',
+    what: "I make sure your business shows up when people search for what you offer, fix what's holding you back, and optimize everything from your posts to the smallest details. You get a handoff when it's done, then a short report at 1 month and at 3 months on how many more people found you.",
+    scope: 'Keyword research, on-page optimization, technical audit, website structure, metadata, handoff, reports at 1 and 3 months.',
   },
   {
     name: 'Facebook and Instagram ads',
     ttd: 'from TT$800/month',
-    what: 'I set up and run your ads so they reach the right local customers, and keep adjusting them so your money isn\'t wasted. What you pay Facebook for the ads is separate.',
-    scope: 'Basic: TT$800/month. Multiple campaigns: TT$1,200–1,800/month. Advanced: custom quote. Ad spend billed separately.',
+    what: 'I set up and run your ads so they reach the right customers, and keep optimizing which ads run and who sees them, so you get the most from your ad spend. It starts at 2 ads: one to test, then follow-up ads built on what worked, for wider reach. What you pay Facebook for the ads is separate.',
+    scope: 'Basic: TT$800/month (2 ads minimum). Multiple campaigns: TT$1,200–1,800/month. Advanced: custom quote. Ad spend billed separately.',
   },
   {
     name: 'Content made for you',
     ttd: 'from TT$900/month',
-    what: 'Posts, short videos, reels and articles for your pages, so you stay visible without filming or writing it yourself.',
-    scope: '4–6 posts: TT$900–1,200/month. 8–12 posts: TT$1,200–1,800/month. Video/reels: TT$2,000+/month.',
+    what: 'Posts, short videos, reels and articles for your pages, including a video each month, so you stay visible without filming or writing it yourself.',
+    scope: '4–6 posts and 1 video: TT$900–1,200/month. 8–12 posts: TT$1,200–1,800/month. Video/reels: TT$2,000+/month.',
   },
   {
     name: 'Emails that bring customers back',
     ttd: 'from TT$450/month',
-    what: 'Promo emails and automatic follow-ups, like a welcome note or a "we miss you" message, plus a check on what\'s getting opened and bought.',
-    scope: 'Campaign creation & design, segmentation, automated sequences, performance monitoring, conversion optimization. Initial automation setup quoted separately.',
+    what: 'Promotional emails and automated follow-ups, like a welcome note or a happy birthday message, plus purchase confirmations and "service done" emails sent to your customers the same day. I also check what\'s getting opened and bought.',
+    scope: 'Campaign creation & design, segmentation, automated sequences, transactional emails, performance monitoring, conversion optimization. Initial automation setup quoted separately.',
   },
   {
     name: 'A 24/7 assistant on your website',
     ttd: 'TT$1,000 one-time setup',
-    what: 'A chat helper that answers customer questions on your site day and night, set up and ready to go.',
-    scope: 'Configuration, website integration, basic conversation flows, business info/FAQs, testing & deployment. Complex integrations quoted separately.',
+    what: 'Never miss a customer again. A chat helper deeply trained on how your business runs, speaking in your voice. It answers even the unusual questions day and night, and passes to you whatever needs your attention. Set up and ready to go.',
+    scope: 'Configuration, website integration, conversation flows, business info/FAQs, testing & deployment. Complex integrations quoted separately.',
   },
   {
     name: 'Assistant care',
     ttd: 'from TT$300/month',
-    what: 'I keep its answers up to date as your prices and services change, and check that it\'s helping.',
-    scope: 'Ongoing chatbot updates, conversation flow improvements, performance monitoring.',
+    what: 'We keep your chat helper up to date by updating its answers whenever your prices and services change, and check every month that it\'s helping your customers and working at its best.',
+    scope: 'Ongoing chatbot updates, conversation flow improvements, monthly performance checks.',
   },
   {
     name: 'Review care',
     ttd: 'from TT$350/month',
-    what: 'I watch your Google and Facebook reviews, reply to each one in your voice, and send a monthly summary of what customers are saying.',
-    scope: 'Monitoring & responding to reviews, basic reputation monitoring, monthly summary.',
+    what: 'We manage your Google and Facebook reviews, reply to each one in your voice, and send a monthly summary of what customers are saying.',
+    scope: 'Managing & responding to reviews, basic reputation monitoring, monthly summary.',
   },
   {
-    name: 'Numbers check-in call',
+    name: 'Website and ads review call',
     ttd: 'TT$250/hour',
-    what: 'We look at how your website and ads are really doing, I tell you what to change, and you get a written summary after.',
-    scope: 'Analytics review, performance issue diagnosis, recommendations, 1-hour call, follow-up summary.',
+    what: 'We look at how your website and ads are really doing. After the call, you get a custom brief with clear guidance on what to do next.',
+    scope: 'Analytics review, performance issue diagnosis, 1-hour call, custom written brief with next steps.',
   },
 ];
 
@@ -235,7 +240,7 @@ export const clients: Client[] = [
   },
   {
     name: "Smuggler's Paradise", logo: '/images/clients/smugglers-paradise.webp', url: 'https://smugpara.com',
-    descriptor: 'Storefront and design studio for heavyweight tees: shop the drops or design your own, printed to order.',
+    descriptor: "My own clothing brand's headquarters: new drops released on command, past pieces, and a studio to design your own tee, printed to order.",
   },
   {
     name: 'Bruffels × PTP', logo: '/images/clients/bruffles-ptp.webp', url: 'https://bruffles-apparelxptp.neikoliaugustine.workers.dev',
@@ -261,7 +266,7 @@ export const contact = {
 /** Hero: the first thing a visitor reads under the name. */
 export const heroCopy = {
   headline: "Websites built with a business owner's mindset.",
-  sub: 'For businesses in Trinidad and Tobago: get found on Google, take bookings and orders online, and look as good as the work you do. Fixed prices from TT$3,500.',
+  sub: 'For businesses in Trinidad and Tobago: get found on Google, take bookings and orders online, and look as good as the work you do. Packages from TT$3,500.',
   primary: { label: 'Get a price', href: '#contact' },
   secondary: { label: 'See my work', href: '#work' },
 };
@@ -270,7 +275,7 @@ export const heroCopy = {
 export const outcomes = [
   {
     title: 'Get found',
-    body: 'When someone searches for what you sell, you show up. Every build sets you up on Google properly: your business profile, your location on the map, and pages Google can read.',
+    body: 'When someone searches for what you sell, you show up. Every package comes with top-tier SEO: your Google Business profile, your spot on the map and pages Google can read. The bigger packages add AI SEO, so AI chatbots like ChatGPT know your business and mention it when people ask.',
   },
   {
     title: 'Take bookings and orders while you sleep',
@@ -278,7 +283,7 @@ export const outcomes = [
   },
   {
     title: 'Run it from one place',
-    body: 'Bookings, messages and appointment days in one dashboard, with confirmation emails sent to customers for you. Less chasing, fewer missed messages.',
+    body: 'Bookings, messages and appointment days in one dashboard, with confirmation emails sent to customers for you. Change your products, prices, headlines and more from the same place, no tech skills needed. Less chasing, fewer missed messages.',
   },
   {
     title: 'Look as good as your work',
@@ -298,11 +303,11 @@ export const steps = [
   },
   {
     title: 'I design and build it',
-    body: 'You see your site before anyone else does, and get two rounds of changes until it feels right.',
+    body: 'You watch the site we planned and agreed on come together page by page, with regular updates along the way. Then you get 2 rounds of changes until it feels right for you and your brand.',
   },
   {
     title: 'Launch, then keep growing',
-    body: 'I connect your web address, launch the site and set you up on Google. After that, a care plan from TT$200 a month keeps it online, safe and up to date.',
+    body: 'I connect your web address, launch your site and set up your storefront on Google. Then we announce it: launch posts we make for you tell your customers and followers the site is live and bring them straight to it. After that, a care plan (from TT$200/month) keeps it online, safe and up to date.',
   },
 ];
 
@@ -318,7 +323,7 @@ export const steps = [
 export const faqs: { q: string; a: string }[] = [
   {
     q: 'How much does a website cost in Trinidad and Tobago?',
-    a: "My builds are a fixed price in TT dollars: TT$3,500 for Basic, TT$6,500 for Intermediate and TT$9,500 for Premium. The package price is what you pay for the build. If you want something extra later, like a new feature, it's quoted and agreed before any work starts.",
+    a: "My three base packages are priced in TT dollars: TT$3,500 for Basic, TT$6,500 for Intermediate and TT$9,500 for Premium. Each can be customized, so the final price depends on what your business needs, and it's agreed before work starts. If you want something extra later, like a new feature, it's quoted and agreed before any work starts.",
   },
   {
     q: 'How long does it take to build a website?',
@@ -338,11 +343,11 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Can I update my website myself?',
-    a: "Yes, if you want to. Tell me which parts you'll change often, like prices, photos, menus, opening hours or whole pages, and I'll build you a simple dashboard to edit them yourself, no tech skills needed. Ask for it before the build so it's in your price.",
+    a: "Yes. Intermediate and Premium include a simple dashboard where you change your products, prices, headlines and more yourself, no tech skills needed. On Basic it can be added for an extra fee. Tell me which parts you'll change often, like prices, photos, menus or opening hours, and ask before the build so it's in your price.",
   },
   {
     q: 'Can you help my business show up on Google?',
-    a: 'Yes. Every package includes setting you up on Google: your Google Business profile, your location on the map, page titles and descriptions, and a list of your pages that Google reads. To keep climbing the results month after month, there is a monthly add-on where I keep working on it and report what changed.',
+    a: 'Yes. Every package includes setting you up on Google: your Google Business profile, your location on the map, page titles and descriptions, and a list of your pages that Google reads. Intermediate and Premium also add AI SEO, so AI chatbots can find and mention you. To go further, the one-time Get found on Google add-on (TT$1,000) fixes what\'s holding you back and optimizes everything, with reports at 1 and 3 months.',
   },
   {
     q: 'Do I need to know anything about websites or tech?',
