@@ -150,6 +150,16 @@ import './stack.css';
   :global(.hero__layer-n) { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
   :global(.hero__layer-t) { font-weight: 600; color: var(--ink); }
   :global(.hero__layer-rule) { flex: 1; height: 1px; background: currentColor; opacity: .35; }
+  /* Each label links to its page. Clickable only once it has faded in (.is-live, set in hero.ts). */
+  :global(.hero__layer-link) {
+    display: inline-flex; align-items: center; gap: .9em; padding: .55em .2em; margin: -.55em -.2em;
+    color: inherit; text-decoration: none; pointer-events: none;
+  }
+  :global(.hero__layer-label.is-live .hero__layer-link) { pointer-events: auto; }
+  :global(.hero__layer-go) { opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; color: var(--accent); }
+  :global(.hero__layer-link:hover .hero__layer-t) { color: var(--accent); }
+  :global(.hero__layer-link:hover .hero__layer-go) { opacity: 1; transform: none; }
+  @media (hover: none) { :global(.hero__layer-go) { opacity: 1; transform: none; } }
 
   :global(.hero .letter--typed) { pointer-events: none; }
   :global(.hero .letter--typed .glyph) { color: var(--accent); }

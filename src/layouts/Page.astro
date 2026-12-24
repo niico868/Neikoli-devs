@@ -25,13 +25,15 @@ interface Props {
   extra?: PageMeta['extra'];
   mainEntity?: string;
   ctaLine?: string;
+  /** Keep the page out of search (placeholder pages). Leave it out of the sitemap too. */
+  noindex?: boolean;
 }
-const { title, description, image, imageAlt, breadcrumbs, current, pageType, extra, mainEntity, ctaLine = 'Want a site that works this hard for your business?' } = Astro.props;
+const { title, description, image, imageAlt, breadcrumbs, current, pageType, extra, mainEntity, ctaLine = 'Want a site that works this hard for your business?', noindex = false } = Astro.props;
 const wa = contact.avenues.find((a) => a.name === 'WhatsApp')?.href;
 const email = contact.avenues.find((a) => a.name === 'Email');
 const year = new Date().getFullYear();
 ---
-<Base title={title} description={description} image={image} imageAlt={imageAlt} schema={{ pageType, breadcrumbs, extra, mainEntity }}>
+<Base title={title} description={description} image={image} imageAlt={imageAlt} noindex={noindex} schema={{ pageType, breadcrumbs, extra, mainEntity }}>
   <SiteHeader home={false} current={current} />
   <main id="main" class="inner">
     <nav class="crumbs wrap" aria-label="Breadcrumb">

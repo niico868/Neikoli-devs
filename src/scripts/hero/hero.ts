@@ -201,10 +201,12 @@ export class Hero {
     this.labelsEl = document.createElement('div');
     this.labelsEl.className = 'hero__layers';
     this.labelsEl.setAttribute('aria-hidden', 'true');
-    this.labels = CFG.stack.labels.slice(0, CFG.stack.layers).map((text, i) => {
+    this.labels = CFG.stack.labels.slice(0, CFG.stack.layers).map(({ text, href }, i) => {
       const row = document.createElement('span');
       row.className = 'hero__layer-label';
-      row.innerHTML = `<span class="hero__layer-n">${String(i + 1).padStart(2, '0')}</span><span class="hero__layer-t"></span><span class="hero__layer-rule"></span>`;
+      row.innerHTML = `<a class="hero__layer-link" tabindex="-1"><span class="hero__layer-n">${String(i + 1).padStart(2, '0')}</span><span class="hero__layer-t"></span><span class="hero__layer-go" aria-hidden="true">→</span></a><span class="hero__layer-rule"></span>`;
+      const link = row.querySelector<HTMLAnchorElement>('.hero__layer-link')!;
+      link.href = href;
       row.querySelector('.hero__layer-t')!.textContent = text;
       this.labelsEl.appendChild(row);
       return row;
@@ -499,6 +501,7 @@ export class Hero {
       row.style.transform = `translate3d(${(L.left + s.dx).toFixed(1)}px,${y.toFixed(1)}px,0) translateY(-50%)`;
       row.style.width = L.width + 'px';
       row.style.opacity = String(op);
+      row.classList.toggle('is-live', op > 0.6); // only a clearly visible label can be clicked
     });
   }
 
