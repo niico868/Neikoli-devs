@@ -227,6 +227,7 @@ export const navLinks: { label: string; href: string }[] = [
   { label: 'Prices', href: '/#services' },
   { label: 'Builds', href: '/builds' },
   { label: 'Industries', href: '/industries' },
+  { label: 'Newsletter', href: '/newsletter' },
 ];
 
 export interface Client {

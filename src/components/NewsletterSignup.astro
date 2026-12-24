@@ -1,0 +1,83 @@
+---
+/**
+ * Newsletter sign-up box. Posts to /api/subscribe (worker/newsletter.ts, MailerLite).
+ * On success it remembers the sign-up in this browser (localStorage 'nk-newsletter'),
+ * which is what unlocks the full prompts on /builds.
+ * If the newsletter isn't connected yet, it says so and shows the email address instead.
+ */
+import { contact } from '../data/site';
+interface Props { source?: string; dark?: boolean }
+const { source = 'newsletter-page', dark = false } = Astro.props;
+const email = contact.avenues.find((a) => a.name === 'Email')?.line ?? '';
+---
+<form class:list={['nl', { 'nl--dark': dark }]} data-newsletter data-source={source} data-email={email} novalidate>
+  <div class="nl__row">
+    <label class="nl__field">
+      <span>First name <em>(optional)</em></span>
+      <input type="text" name="name" autocomplete="given-name" maxlength="80" />
+    </label>
+    <label class="nl__field nl__field--email">
+      <span>Email</span>
+      <input type="email" name="email" autocomplete="email" required inputmode="email" />
+    </label>
+    <label class="nl__hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    <button class="btn nl__btn" type="submit">Join the newsletter</button>
+  </div>
+  <p class="nl__note" data-nl-status role="status" aria-live="polite">Free, weekly. No spam, and you can leave in one click.</p>
+</form>
+<style>
+  .nl { display: grid; gap: .8rem; max-width: 44rem; }
+  .nl__row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) auto; gap: .7rem; align-items: end; }
+  .nl__field { display: grid; gap: .35rem; font-size: var(--step--1); font-weight: 600; }
+  .nl__field em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+  .nl__field input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; font-weight: 400; padding: .8em 1em; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); min-height: 48px; }
+  .nl__field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .nl__btn { min-height: 48px; justify-content: center; }
+  .nl__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .nl__note { margin: 0; font-size: var(--step--1); color: var(--ink-2); }
+  .nl__note.is-ok { color: #1f6b3a; font-weight: 600; }
+  .nl__note.is-err { color: var(--accent); font-weight: 600; }
+  .nl--dark .nl__field em, .nl--dark .nl__note { color: #bdb8ae; }
+  .nl--dark .nl__note.is-ok { color: #7fd6a0; }
+  .nl--dark .nl__note.is-err { color: #ff7a7e; }
+  .nl--dark .btn { background: #f4f1ea; color: #111; }
+  .nl--dark .btn:hover { background: var(--accent); color: var(--accent-ink); }
+  @media (max-width: 640px) { .nl__row { grid-template-columns: 1fr; } }
+</style>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-newsletter]')) {
+    const status = form.querySelector<HTMLElement>('[data-nl-status]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const say = (text: string, kind: 'ok' | 'err' | '' = '') => {
+      status.textContent = text;
+      status.classList.toggle('is-ok', kind === 'ok');
+      status.classList.toggle('is-err', kind === 'err');
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const email = String(data.get('email') ?? '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { say('Please check your email address.', 'err'); form.email.focus(); return; }
+      btn.disabled = true; say('Signing you up…');
+      try {
+        const res = await fetch('/api/subscribe', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name: data.get('name'), website: data.get('website'), source: form.dataset.source }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (out.ok) {
+          try { localStorage.setItem('nk-newsletter', '1'); } catch {}
+          document.dispatchEvent(new CustomEvent('newsletter:joined'));
+          form.reset();
+          say(out.existing ? "You're already on the list. Thanks for being here." : "You're in. Check your inbox to confirm, and the first issue comes to you.", 'ok');
+        } else if (out.error === 'bad_email') say('Please check your email address.', 'err');
+        else if (out.error === 'rejected') say(`That address unsubscribed before. Email ${form.dataset.email} and I'll add you back.`, 'err');
+        else say(`Sign-ups open very soon. Until then, email ${form.dataset.email} and I'll add you.`, 'err');
+      } catch {
+        say(`Something went wrong. Try again, or email ${form.dataset.email}.`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

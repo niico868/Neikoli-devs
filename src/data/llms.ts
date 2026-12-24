@@ -10,6 +10,7 @@ import { readFaqs } from './schema';
 import { packages, carePlans, addOns, work, contact, ttd } from './site';
 import { builds, groups, buildsPage, buildPath } from './builds';
 import { industries, industriesPage, industryPath } from './industries';
+import { newsletterPage } from './newsletter';
 
 /** Ends a sentence that may or may not already have a full stop. */
 const dot = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
@@ -83,6 +84,7 @@ export function buildLlms(full: boolean) {
   out.push('');
 
   out.push(`- [Industries](${SEO.url}${industriesPage.path}): what a website does for each industry Nico focuses on.`);
+  out.push(`- [Newsletter](${SEO.url}${newsletterPage.path}): a free weekly email for business owners on AI tools, website and marketing tips, tutorials and new builds.`);
   out.push('');
 
   out.push('## Industries');
