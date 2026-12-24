@@ -1,0 +1,109 @@
+---
+/**
+ * /join: the newsletter landing page, made only to collect sign-ups (for social bios, ads and
+ * links in messages). Built from the landing-page brief Nico approved as a starting point (Dec 24 2026).
+ * No menu on purpose: one page, one action. Kept out of search so it doesn't compete with
+ * /newsletter, which is the page meant to rank.
+ */
+import Base from '../layouts/Base.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+import { covers } from '../data/newsletter';
+
+const inside = [covers[0], covers[1], covers[3], covers[4]];
+const issueParts = [
+  { k: 'One tool', v: 'An AI tool or shortcut worth trying this week, and what it is bad at.' },
+  { k: 'One build', v: 'Something simple you can make yourself, step by step.' },
+  { k: 'One tip', v: 'A small website or marketing change you can make the same week.' },
+  { k: 'One update', v: 'What I am building, and the tutorial links for the week.' },
+];
+const cta = 'Send me the next issue';
+const note = 'Every week. Unsubscribe anytime.';
+---
+<Base
+  title="Get the Free Weekly Tech Newsletter for Business | Neikoli"
+  description="One free email a week: AI tools, simple builds you can make yourself, and website and marketing tips for business owners, explained without jargon."
+  noindex
+>
+  <div class="jn-page">
+  <header class="jn-top wrap">
+    <a href="/" class="display jn-top__logo" aria-label="Neikoli, home">NEIKOLI</a>
+  </header>
+  <main id="main" class="jn">
+    <section class="wrap jn-hero" aria-labelledby="jn-title">
+      <p class="jn-kicker">The Neikoli newsletter</p>
+      <h1 id="jn-title" class="display jn-hero__title">The tech shortcuts big companies use, explained for your business.</h1>
+      <p class="jn-hero__sub">One email a week from a Trinidad developer and business owner. AI tools, simple builds you can make yourself, and honest caveats. Free, no jargon.</p>
+      <NewsletterSignup source="join-hero" compact cta={cta} note={note} />
+    </section>
+
+    <section class="wrap jn-sec" aria-labelledby="jn-inside">
+      <h2 id="jn-inside">What's inside</h2>
+      <ul class="jn-cards" role="list">
+        {inside.map((c, i) => (
+          <li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{c.title}</h3><p>{c.body}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="wrap jn-sec" aria-labelledby="jn-issue">
+      <h2 id="jn-issue">What an issue looks like</h2>
+      <p class="jn-sec__intro">Short enough to read with your morning coffee. Every issue follows the same four parts.</p>
+      <ol class="jn-issue" role="list">
+        {issueParts.map((p) => <li><strong>{p.k}</strong><span>{p.v}</span></li>)}
+      </ol>
+    </section>
+
+    <section class="wrap jn-sec jn-who" aria-labelledby="jn-who">
+      <h2 id="jn-who">Who writes it</h2>
+      <p>I build websites, online stores and business dashboards for businesses across Trinidad and Tobago, and I run my own. I share what I learn as I learn it, including what didn't work. <a href="/builds">See what I've built</a>.</p>
+      <p class="jn-sign">Neikoli Augustine</p>
+    </section>
+
+    <section class="wrap jn-sec" aria-labelledby="jn-bonus">
+      <h2 id="jn-bonus">A bonus for subscribers</h2>
+      <p class="jn-sec__intro">The prompts and tools I share on the Builds page show in full for subscribers, as each one is added.</p>
+      <figure class="jn-prompt" aria-label="Blurred preview of a prompt, readable after you sign up">
+        <p class="jn-prompt__open">You are a web designer for a small business in Trinidad and Tobago. Before writing anything, ask me five questions about my customers…</p>
+        <p class="jn-prompt__blur" aria-hidden="true">Then plan the home page section by section, starting with the one action a visitor should take, and write each headline in plain words a busy owner would use with a customer face to face.</p>
+      </figure>
+    </section>
+
+    <section class="wrap jn-final" aria-labelledby="jn-final">
+      <h2 id="jn-final">Join the business owners getting smarter about tech, one email at a time.</h2>
+      <NewsletterSignup source="join-bottom" compact dark cta={cta} note={note} />
+    </section>
+  </main>
+  <footer class="wrap jn-foot">
+    <p>© {new Date().getFullYear()} Neikoli · Trinidad and Tobago · <a href="/newsletter">About the newsletter</a> · <a href="/">neikoli.com</a></p>
+  </footer>
+  </div>
+</Base>
+<style>
+  .jn-page { padding-inline: var(--gutter); }
+  .jn-top { padding-block: 1.4rem; }
+  .jn-top__logo { font-size: 1.1rem; letter-spacing: .04em; text-decoration: none; color: var(--ink); }
+  .jn-hero { padding-block: clamp(2.5rem, 1rem + 7vw, 6.5rem) clamp(3rem, 2rem + 4vw, 5rem); }
+  .jn-kicker { margin: 0 0 1rem; font-size: var(--step--1); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .jn-hero__title { font-size: var(--step-4, var(--step-3)); line-height: .98; margin: 0 0 1.2rem; max-width: 15ch; }
+  .jn-hero__sub { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; margin: 0 0 2rem; color: var(--ink-2); }
+  .jn-sec { margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .jn-sec h2 { font-size: var(--step-2); line-height: 1.1; margin: 0 0 1rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  .jn-sec__intro { max-width: 60ch; margin: 0 0 1.6rem; color: var(--ink-2); }
+  .jn-cards { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .jn-cards li { padding: 1.3rem 1.4rem; border: 1px solid var(--line); border-radius: 12px; }
+  .jn-cards span { color: var(--accent); font-weight: 700; font-size: var(--step--1); }
+  .jn-cards h3 { font-size: var(--step-1); line-height: 1.2; margin: .4rem 0 .5rem; }
+  .jn-cards p { margin: 0; color: var(--ink-2); }
+  .jn-issue { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; max-width: 46rem; counter-reset: p; }
+  .jn-issue li { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  .jn-issue span { color: var(--ink-2); }
+  .jn-who p { max-width: 60ch; margin: 0 0 .8rem; font-size: var(--step-0); line-height: 1.55; }
+  .jn-sign { font-weight: 700; }
+  .jn-prompt { margin: 0; max-width: 46rem; padding: 1.4rem 1.6rem; border-radius: 12px; background: var(--paper-2); border: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92rem; line-height: 1.6; }
+  .jn-prompt p { margin: 0; }
+  .jn-prompt__blur { filter: blur(5px); user-select: none; margin-top: .6rem !important; }
+  .jn-final { padding: clamp(1.6rem, 1rem + 2.5vw, 3rem); background: #0d0d0d; color: #f4f1ea; border-radius: 16px; margin-bottom: 2rem; }
+  .jn-final h2 { font-size: var(--step-1); line-height: 1.12; margin: 0 0 1.4rem; max-width: 24ch; }
+  .jn-foot { padding-bottom: 2rem; color: var(--ink-2); font-size: var(--step--1); }
+  @media (max-width: 560px) { .jn-issue li { grid-template-columns: 1fr; gap: .2rem; } }
+</style>

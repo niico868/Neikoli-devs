@@ -63,11 +63,17 @@ export const HERO_CONFIG = {
   // The name as a stack. Each letter is cut into horizontal layers, like the layers of a
   // website. Moving the pointer through the word shears the layers it passes over;
   // they spring back into register. Scrolling opens the stack into a labelled exploded view.
-  // Every visitor sees these labels, so they are in plain words for business owners
-  // (the K terminal's `stack` command keeps the technical names for the curious).
+  // Each label is a link to one of the site's guide pages (Nico, Dec 24 2026), so the exploded
+  // view doubles as a menu. The same pages are in the header menu, so these stay out of the tab order.
+  // (The K terminal's `stack` command keeps the technical layer names for the curious.)
   stack: {
     layers: 4,
-    labels: ['The look', 'What it does', 'Your customer info', 'Kept online & safe'], // one per layer, top to bottom
+    labels: [ // one per layer, top to bottom
+      { text: 'Newsletter', href: '/newsletter' },
+      { text: 'Insights', href: '/insights' },
+      { text: 'Builds', href: '/builds' },
+      { text: 'Industries', href: '/industries' },
+    ],
     // Pointer shear
     radius: 240,             // px around the pointer that pushes layers
     gain: 0.12,              // how much of the pointer's sideways speed goes into a layer

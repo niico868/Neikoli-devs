@@ -6,24 +6,38 @@
  * If the newsletter isn't connected yet, it says so and shows the email address instead.
  */
 import { contact } from '../data/site';
-interface Props { source?: string; dark?: boolean }
-const { source = 'newsletter-page', dark = false } = Astro.props;
+interface Props {
+  source?: string;
+  dark?: boolean;
+  /** Button text. */
+  cta?: string;
+  /** Email only, no name field: for heroes and landing pages where one field converts best. */
+  compact?: boolean;
+  /** Line under the form before anyone signs up. */
+  note?: string;
+}
+const {
+  source = 'newsletter-page', dark = false, cta = 'Join the newsletter', compact = false,
+  note = 'Free, weekly. No spam, and you can leave in one click.',
+} = Astro.props;
 const email = contact.avenues.find((a) => a.name === 'Email')?.line ?? '';
 ---
-<form class:list={['nl', { 'nl--dark': dark }]} data-newsletter data-source={source} data-email={email} novalidate>
+<form class:list={['nl', { 'nl--dark': dark, 'nl--compact': compact }]} data-newsletter data-source={source} data-email={email} novalidate>
   <div class="nl__row">
-    <label class="nl__field">
-      <span>First name <em>(optional)</em></span>
-      <input type="text" name="name" autocomplete="given-name" maxlength="80" />
-    </label>
+    {!compact && (
+      <label class="nl__field">
+        <span>First name <em>(optional)</em></span>
+        <input type="text" name="name" autocomplete="given-name" maxlength="80" />
+      </label>
+    )}
     <label class="nl__field nl__field--email">
       <span>Email</span>
       <input type="email" name="email" autocomplete="email" required inputmode="email" />
     </label>
     <label class="nl__hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
-    <button class="btn nl__btn" type="submit">Join the newsletter</button>
+    <button class="btn nl__btn" type="submit">{cta}</button>
   </div>
-  <p class="nl__note" data-nl-status role="status" aria-live="polite">Free, weekly. No spam, and you can leave in one click.</p>
+  <p class="nl__note" data-nl-status role="status" aria-live="polite">{note}</p>
 </form>
 <style>
   .nl { display: grid; gap: .8rem; max-width: 44rem; }
@@ -42,7 +56,8 @@ const email = contact.avenues.find((a) => a.name === 'Email')?.line ?? '';
   .nl--dark .nl__note.is-err { color: #ff7a7e; }
   .nl--dark .btn { background: #f4f1ea; color: #111; }
   .nl--dark .btn:hover { background: var(--accent); color: var(--accent-ink); }
-  @media (max-width: 640px) { .nl__row { grid-template-columns: 1fr; } }
+  .nl--compact .nl__row { grid-template-columns: minmax(0, 1fr) auto; }
+  @media (max-width: 640px) { .nl__row, .nl--compact .nl__row { grid-template-columns: 1fr; } }
 </style>
 <script>
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-newsletter]')) {

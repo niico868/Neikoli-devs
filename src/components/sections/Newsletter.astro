@@ -1,0 +1,42 @@
+---
+/**
+ * Home-page newsletter section (Nico, Dec 24 2026): its own pitch and one-field sign-up,
+ * linking on to /newsletter for the full details. Copy follows the newsletter landing-page brief.
+ */
+import NewsletterSignup from '../NewsletterSignup.astro';
+import { covers } from '../../data/newsletter';
+const picks = covers.slice(0, 4);
+---
+<section id="newsletter" class="section nls" aria-labelledby="nls-title">
+  <div class="wrap nls__grid">
+    <div class="nls__pitch">
+      <p class="section__label"><span>08</span> / Newsletter</p>
+      <h2 id="nls-title" class="display nls__title">The tech shortcuts big companies use, explained for your business.</h2>
+      <p class="nls__sub">One email a week from a Trinidad developer and business owner. AI tools, simple builds you can make yourself, and honest caveats. Free, no jargon.</p>
+      <NewsletterSignup source="home-section" compact dark cta="Send me the next issue" note="Every week. Unsubscribe anytime." />
+      <p class="nls__more"><a href="/newsletter">What's in each issue →</a></p>
+    </div>
+    <ul class="nls__list" role="list">
+      {picks.map((c, i) => (
+        <li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><strong>{c.title}</strong><p>{c.body}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .nls { background: #0d0d0d; color: #f4f1ea; }
+  .nls :global(.section__label) { color: #bdb8ae; }
+  .nls__grid { display: grid; gap: clamp(2rem, 1rem + 4vw, 4.5rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+  .nls__title { font-size: var(--step-2); line-height: 1.08; margin: 0 0 1.1rem; max-width: 22ch; }
+  .nls__sub { font-size: var(--step-0); line-height: 1.5; color: #d6d1c7; max-width: 48ch; margin: 0 0 1.8rem; }
+  .nls__more { margin: 1.2rem 0 0; font-size: var(--step--1); font-weight: 600; }
+  .nls__more a { color: #f4f1ea; text-underline-offset: 4px; text-decoration-color: var(--accent); }
+  .nls__more a:hover { color: #ff7a7e; }
+  .nls__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .nls__list li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .2rem .6rem; padding: 1.1rem 0; border-top: 1px solid #2c2c2c; }
+  .nls__list li:last-child { border-bottom: 1px solid #2c2c2c; }
+  .nls__list span { grid-row: span 2; color: #ff5a5f; font-weight: 700; font-size: var(--step--1); font-variant-numeric: tabular-nums; padding-top: .15rem; }
+  .nls__list strong { font-size: var(--step-0); }
+  .nls__list p { margin: 0; color: #bdb8ae; font-size: var(--step--1); line-height: 1.5; }
+  @media (max-width: 860px) { .nls__grid { grid-template-columns: 1fr; } }
+</style>

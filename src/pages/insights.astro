@@ -1,0 +1,32 @@
+---
+/**
+ * /insights: placeholder until Nico approves the first articles (drafts are reviewed outside the
+ * repo; nothing is published without Nico's OK). Kept out of search and the sitemap until then.
+ * The hero's 02 label links here. When the first posts go live: drop `noindex`, add the page to
+ * PAGES in sitemap.xml.ts and to llms.ts, and add Insights to navLinks in site.ts.
+ */
+import Page from '../layouts/Page.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+---
+<Page
+  title="Insights: Websites and Marketing for Business Owners | Neikoli"
+  description="Articles on websites, marketing and running a business in Trinidad and Tobago, written from real builds. The first articles are on the way."
+  breadcrumbs={[{ name: 'Insights', path: '/insights' }]}
+  current="/insights"
+  noindex
+>
+  <header class="wrap ins">
+    <h1 class="display ins__title">Insights</h1>
+    <p class="ins__lede">Plain-language articles on websites, marketing and running a business, written from what I learn building for real clients.</p>
+    <p class="ins__soon">The first articles are being written now. Join the newsletter and you'll get each one the week it comes out.</p>
+    <NewsletterSignup source="insights-placeholder" compact cta="Send me the first articles" note="Weekly. Free. Unsubscribe anytime." />
+    <p class="ins__more">In the meantime: <a href="/builds">see how each build was made</a> or <a href="/industries">find your industry</a>.</p>
+  </header>
+</Page>
+<style>
+  .ins { margin-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .ins__title { font-size: var(--step-3); margin: 0 0 1rem; }
+  .ins__lede { font-size: var(--step-1); line-height: 1.4; max-width: 44ch; margin: 0 0 .8rem; }
+  .ins__soon { color: var(--ink-2); max-width: 56ch; margin: 0 0 1.8rem; }
+  .ins__more { margin: 1.6rem 0 0; color: var(--ink-2); }
+</style>
