@@ -24,7 +24,7 @@ const addOnText = addOns.map((a) => `${a.name}: ${a.ttd}. ${a.what} (Background,
 
 const M = metaAdsRates;
 const metaAdsText = [
-  `Management: ${ttd(M.managementBase)}/month base (planning the month, setting up campaigns, a monthly report) plus ${ttd(M.perActiveAd)} for each ad kept running. Minimum ${M.minAds} ads, so it starts at ${ttd(metaAdsFee(M.minAds))}/month.`,
+  `Management: priced by the number of ads kept running, and every level covers planning the month, setting up campaigns, Meta Pixel and conversion tracking, weekly testing and a monthly report. Minimum ${M.minAds} ads, so it starts at ${ttd(metaAdsFee(M.minAds))}/month.`,
   `How it climbs: ${M.ladder.map((n) => `${n} ads ${ttd(metaAdsFee(n))}`).join(', ')}. More than ${M.maxAds} ads is a custom quote.`,
   `Creative (optional): the ${M.creative.packageImages}-image package is ${ttd(M.creative.packagePrice)} flat (${M.creative.packageImages} images minimum). Extra images ${ttd(M.creative.image)} each, video ads ${ttd(M.creative.video)} each.`,
   `Posting plans for the package: ${M.plans.map((p) => `${p.name}: ${p.line}`).join(' ')}`,

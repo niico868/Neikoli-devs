@@ -60,7 +60,7 @@ export const packages: Package[] = [
     name: 'Basic', price: 3500, tagline: 'A sharp, custom site that does the essentials well.',
     bestFor: 'Getting your business online, looking professional and easy to find.',
     includes: [
-      'Up to 3 pages, designed for your business and easy to use on a phone',
+      'Up to 4 main pages (like Home, About, Services and Contact) and 3 supporting pages (like FAQ, Privacy and Terms), designed for your business and easy to use on a phone',
       'Your web address (domain) connected and the site launched',
       'A contact form, an email sign-up and your location on Google Maps',
       'A showcase of your products, or a form for booking requests',
@@ -92,7 +92,7 @@ export const packages: Package[] = [
     bestFor: 'Selling online and running more of the business from your site.',
     includes: [
       'Everything in Intermediate',
-      'Up to 24 pages, plus extra sites under your name, like shop.yourbusiness.com',
+      'Up to 24 pages, plus extra sites under your own domain name, like shop.yourbusiness.com or book.yourbusiness.com, each one fully branded as yours',
       'Take card payments online, with a full checkout',
       'Logins for you and your staff, each with the right access, and customer data kept safe',
       'A full business dashboard that sends you follow-ups, reminders and alerts, so nothing slips',
@@ -130,9 +130,9 @@ export const addOns: AddOn[] = [
   },
   {
     name: 'Facebook and Instagram ads',
-    ttd: 'from TT$800/month',
+    ttd: 'from TT$500/month',
     what: 'I set up and run your ads so they reach the right customers, and keep optimizing which ads run and who sees them, so you get the most from your ad spend. It starts at 2 ads: one to test, then follow-up ads built on what worked, for wider reach. What you pay Facebook for the ads is separate.',
-    scope: 'Basic: TT$800/month (2 ads minimum). Multiple campaigns: TT$1,200–1,800/month. Advanced: custom quote. Ad spend billed separately.',
+    scope: '2 ads TT$500, 4 ads TT$900, 6 ads TT$1,300, 9 ads TT$1,500, 12 ads TT$1,800 a month (2 ads minimum). More than 12 ads: custom quote. Ad spend billed separately.',
   },
   {
     name: 'Content made for you',
@@ -173,17 +173,17 @@ export const addOns: AddOn[] = [
 ];
 
 /**
- * Meta ads pricing, in TT$, for first local clients (set by Neikoli, Dec 22 2026).
- * Management = base + each running ad. 2 ads = TT$800, 6 = TT$1,200, 12 = TT$1,800,
- * which is what the Meta ads row in addOns says. More than 12 ads is a custom quote.
+ * Social media (Meta) ads pricing, in TT$ a month (set by Neikoli, Dec 23 2026):
+ * 2 ads TT$500, 4 TT$900, 6 TT$1,300, 9 TT$1,500, 12 TT$1,800. More than 12 ads is a custom
+ * quote. Counts between the steps are priced on a straight line between them, rounded to 50.
  * Creative starts at a 7-image package (7 x TT$175 = TT$1,225 flat); extra images and
  * videos are per piece. Posting tests are built into every package, not sold extra.
  * The calculator, the price ladder and the assistant all read from here.
  */
 export const metaAdsRates = {
   usdToTtd: 6.8,
-  managementBase: 600,
-  perActiveAd: 100,
+  /** Monthly fee at each step of the ladder: ads running -> TT$. */
+  prices: { 2: 500, 4: 900, 6: 1300, 9: 1500, 12: 1800 } as Record<number, number>,
   minAds: 2,
   maxAds: 12,
   ladder: [2, 4, 6, 9, 12],
@@ -203,7 +203,14 @@ export const metaAdsRates = {
   ],
 };
 
-export const metaAdsFee = (ads: number) => metaAdsRates.managementBase + metaAdsRates.perActiveAd * ads;
+export const metaAdsFee = (ads: number) => {
+  const { prices, ladder } = metaAdsRates;
+  if (prices[ads] != null) return prices[ads];
+  const hi = ladder.find((n) => n > ads) ?? ladder[ladder.length - 1];
+  const lo = [...ladder].reverse().find((n) => n < ads) ?? ladder[0];
+  if (hi === lo) return prices[hi];
+  return Math.round((prices[lo] + ((prices[hi] - prices[lo]) * (ads - lo)) / (hi - lo)) / 50) * 50;
+};
 
 export const usd = (n: number) => '$' + n.toLocaleString('en-US');
 export const ttd = (n: number) => 'TT$' + n.toLocaleString('en-US');
