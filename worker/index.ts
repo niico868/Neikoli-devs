@@ -3,6 +3,7 @@
  * Serves the static Astro build (ASSETS) and two API routes:
  *   POST /api/chat  ->  Neikoli's assistant, streamed back as plain text.
  *   POST /api/lead  ->  saves a contact-form enquiry and emails Nico (see leads.ts).
+ *   POST /api/subscribe -> adds a newsletter sign-up to MailerLite (see newsletter.ts).
  *
  * Which AI answers:
  *   - If the ANTHROPIC_API_KEY secret is set, Claude Haiku answers (best quality).
@@ -13,8 +14,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM_PROMPT } from './knowledge';
 import { handleLead, type LeadEnv } from './leads';
+import { handleSubscribe, type NewsletterEnv } from './newsletter';
 
-interface Env extends LeadEnv {
+interface Env extends LeadEnv, NewsletterEnv {
   ASSETS: Fetcher;
   AI: Ai;
   ANTHROPIC_API_KEY?: string;
@@ -36,6 +38,12 @@ export default {
       const origin = request.headers.get('Origin');
       if (!origin || !isAllowedOrigin(origin, request.url)) return json({ ok: false, error: 'not_allowed' }, 403);
       return handleLead(request, env, ctx);
+    }
+    if (url.pathname === '/api/subscribe') {
+      if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);
+      const origin = request.headers.get('Origin');
+      if (!origin || !isAllowedOrigin(origin, request.url)) return json({ ok: false, error: 'not_allowed' }, 403);
+      return handleSubscribe(request, env);
     }
     if (url.pathname === '/api/chat') {
       if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);

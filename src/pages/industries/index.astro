@@ -1,0 +1,61 @@
+---
+/** /industries: one card per industry page. Content: src/data/industries.ts. */
+import Page from '../../layouts/Page.astro';
+import { industries, industriesPage, industryPath } from '../../data/industries';
+import { abs } from '../../data/seo';
+
+const list = {
+  '@type': 'ItemList',
+  '@id': abs(`${industriesPage.path}#list`),
+  name: 'Websites by industry',
+  numberOfItems: industries.length,
+  itemListElement: industries.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(industryPath(x)), name: x.name })),
+};
+---
+<Page
+  title={industriesPage.title}
+  description={industriesPage.description}
+  breadcrumbs={[{ name: 'Industries', path: industriesPage.path }]}
+  current={industriesPage.path}
+  pageType="CollectionPage"
+  mainEntity={list['@id']}
+  extra={[list]}
+>
+  <header class="wrap ind-head">
+    <h1 class="display ind-head__title">{industriesPage.h1}</h1>
+    <p class="ind-head__lede">{industriesPage.lede}</p>
+  </header>
+  <ul class="wrap ind-list" role="list">
+    {industries.map((x, i) => (
+      <li>
+        <a class="ind-row" href={industryPath(x)}>
+          <span class="ind-row__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="ind-row__main">
+            <h2 class="ind-row__name">{x.name}</h2>
+            <span class="ind-row__who">{x.audience}</span>
+            <span class="ind-row__fix">{x.problems[0].fix}</span>
+          </span>
+          <span class="ind-row__go" aria-hidden="true">→</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="wrap ind-more">Clinics, restaurants and other industries: I build for them too. <a href="/builds">See the work</a> or <a href="/#contact">tell me about your business</a>.</p>
+</Page>
+<style>
+  .ind-head { margin-bottom: clamp(2rem, 1.5rem + 3vw, 4rem); }
+  .ind-head__title { font-size: var(--step-3); margin: 0 0 1rem; }
+  .ind-head__lede { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; margin: 0; }
+  .ind-list { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
+  .ind-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1rem 1.5rem; align-items: start; padding: clamp(1.4rem, 1rem + 1.5vw, 2.2rem) 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .ind-row__n { color: var(--accent); font-weight: 700; padding-top: .4rem; }
+  .ind-row__main { display: grid; gap: .4rem; }
+  .ind-row__name { font-size: var(--step-2); margin: 0; line-height: 1.05; }
+  .ind-row__who { color: var(--ink-2); font-size: var(--step--1); }
+  .ind-row__fix { max-width: 60ch; }
+  .ind-row__go { font-size: var(--step-2); transition: transform .4s var(--ease-out); }
+  .ind-row:hover .ind-row__name, .ind-row:hover .ind-row__go { color: var(--accent); }
+  .ind-row:hover .ind-row__go { transform: translateX(6px); }
+  .ind-more { margin-top: 2rem; color: var(--ink-2); }
+  @media (max-width: 560px) { .ind-row { grid-template-columns: 2rem minmax(0, 1fr); } .ind-row__go { display: none; } }
+</style>

@@ -1,0 +1,89 @@
+---
+/** /newsletter: what the weekly email is, a sign-up box, and past issues. Content: src/data/newsletter.ts. */
+import Page from '../layouts/Page.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
+import { newsletterPage as P, covers, issues } from '../data/newsletter';
+import { abs } from '../data/seo';
+import { SCHEMA_ID } from '../data/schema';
+
+const series = {
+  '@type': 'CreativeWorkSeries',
+  '@id': abs(`${P.path}#newsletter`),
+  name: 'The Neikoli newsletter',
+  description: P.description,
+  url: abs(P.path),
+  author: { '@id': SCHEMA_ID.person },
+  publisher: { '@id': SCHEMA_ID.business },
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+  about: covers.map((c) => c.title),
+};
+---
+<Page
+  title={P.title}
+  description={P.description}
+  breadcrumbs={[{ name: 'Newsletter', path: P.path }]}
+  current={P.path}
+  mainEntity={series['@id']}
+  extra={[series]}
+  ctaLine="Rather talk about your own website?"
+>
+  <header class="wrap nlp-head">
+    <h1 class="display nlp-head__title">{P.h1}</h1>
+    <p class="nlp-head__lede">{P.lede}</p>
+    <p class="nlp-head__cadence">{P.cadence}</p>
+    <NewsletterSignup source="newsletter-hero" />
+  </header>
+
+  <section class="wrap nlp-sec" aria-labelledby="nl-covers">
+    <h2 id="nl-covers">What's in it</h2>
+    <p class="nlp-sec__intro">The things most business owners never get told: how to use AI tools and build simple things for yourself, where it goes wrong, and what I'm working on.</p>
+    <ul class="nlp-grid" role="list">
+      {covers.map((c, i) => (
+        <li><span class="nlp-grid__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{c.title}</h3><p>{c.body}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap nlp-sec" aria-labelledby="nl-why">
+    <h2 id="nl-why">Who writes it</h2>
+    <p class="nlp-sec__intro">I'm Nico, the developer behind Neikoli. I build websites, online stores and business dashboards for businesses in Trinidad and Tobago, and I run my own brands. Everything in the newsletter is something I've used or tested myself. <a href="/builds">See what I've built</a>.</p>
+  </section>
+
+  <section class="wrap nlp-sec" aria-labelledby="nl-issues">
+    <h2 id="nl-issues">Past issues</h2>
+    {issues.length ? (
+      <ol class="nlp-issues" role="list">
+        {issues.map((x) => (
+          <li><span class="nlp-issues__meta">No. {x.number} · {x.date}</span>{x.url ? <a href={x.url}>{x.title}</a> : <strong>{x.title}</strong>}<p>{x.summary}</p></li>
+        ))}
+      </ol>
+    ) : (
+      <p class="nlp-empty">The first issue goes out soon. Join now and it lands in your inbox; every issue will also be kept here to read.</p>
+    )}
+  </section>
+
+  <section class="wrap nlp-join" aria-labelledby="nl-join">
+    <h2 id="nl-join">Get the next one</h2>
+    <NewsletterSignup source="newsletter-bottom" dark />
+  </section>
+</Page>
+<style>
+  .nlp-head { margin-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .nlp-head__title { font-size: var(--step-3); margin: 0 0 1rem; max-width: 14ch; }
+  .nlp-head__lede { font-size: var(--step-1); line-height: 1.4; max-width: 44ch; margin: 0 0 .6rem; }
+  .nlp-head__cadence { color: var(--ink-2); margin: 0 0 1.8rem; font-weight: 600; }
+  .nlp-sec { margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .nlp-sec h2, .nlp-join h2 { font-size: var(--step-2); line-height: 1.1; margin: 0 0 1rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  .nlp-sec__intro { max-width: 60ch; margin: 0 0 2rem; color: var(--ink-2); }
+  .nlp-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.2rem; }
+  .nlp-grid li { padding: 1.3rem 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--paper) 80%, transparent); }
+  .nlp-grid__n { color: var(--accent); font-weight: 700; font-size: var(--step--1); }
+  .nlp-grid h3 { font-size: var(--step-1); margin: .4rem 0 .5rem; line-height: 1.2; }
+  .nlp-grid p { margin: 0; color: var(--ink-2); }
+  .nlp-issues { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
+  .nlp-issues__meta { display: block; font-size: var(--step--1); color: var(--ink-2); }
+  .nlp-empty { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 62ch; }
+  .nlp-join { padding: clamp(1.5rem, 1rem + 2vw, 2.6rem); background: #0d0d0d; color: #f4f1ea; border-radius: 16px; margin-bottom: 1rem; }
+  .nlp-join h2 { border-top: 0; padding-top: 0; }
+</style>

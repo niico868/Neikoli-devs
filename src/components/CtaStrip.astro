@@ -4,15 +4,16 @@
  * scroll to the bottom to act. Primary goes to the contact form; the second link is WhatsApp.
  */
 import { contact } from '../data/site';
-interface Props { line: string; cta?: string; dark?: boolean }
-const { line, cta = 'Get a price', dark = false } = Astro.props;
+interface Props { line: string; cta?: string; dark?: boolean; href?: string }
+/** href: '#contact' on the home page, '/#contact' on inner pages. */
+const { line, cta = 'Get a price', dark = false, href = '#contact' } = Astro.props;
 const wa = contact.avenues.find((a) => a.name === 'WhatsApp')?.href;
 ---
 <aside class:list={['cta-strip', { 'cta-strip--dark': dark }]} aria-label="Next step">
   <div class="wrap cta-strip__inner">
     <p class="cta-strip__line">{line}</p>
     <div class="cta-strip__actions">
-      <a class="btn" href="#contact">{cta} <span aria-hidden="true">→</span></a>
+      <a class="btn" href={href}>{cta} <span aria-hidden="true">→</span></a>
       {wa && <a class="cta-strip__wa" href={wa} target="_blank" rel="noopener">or WhatsApp me</a>}
     </div>
   </div>

@@ -92,3 +92,6 @@ html.lenis, html.lenis body { height: auto; }
   transition: background .25s var(--ease-out);
 }
 .btn:hover { background: var(--accent); color: var(--accent-ink); }
+
+/* Grid of build cards (src/components/BuildCard.astro): /builds and the industry pages. */
+.b-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(1.4rem, 1rem + 1.5vw, 2.4rem); }
