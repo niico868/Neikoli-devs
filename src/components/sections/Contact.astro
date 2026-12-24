@@ -21,7 +21,7 @@ import { contact } from '../../data/site';
 // Where a brief is delivered. Read from the avenues so there is one place to change them.
 const email = (contact.avenues.find((a) => a.name === 'Email')?.href ?? '').replace('mailto:', '');
 const whatsapp = contact.avenues.find((a) => a.name === 'WhatsApp')?.href ?? '';
-const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard to run things', 'Fix my current site', 'Not sure yet'];
+const intents = ['A new website', 'Sell online', 'Take bookings', 'A dashboard to run things', 'Marketing and landing page', 'Fix my current site', 'Not sure yet'];
 ---
 <section id="contact" class="section contact" aria-labelledby="contact-title">
   <div class="wrap">
