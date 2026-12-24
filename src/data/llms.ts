@@ -9,6 +9,7 @@ import { SEO } from './seo';
 import { readFaqs } from './schema';
 import { packages, carePlans, addOns, work, contact, ttd } from './site';
 import { builds, groups, buildsPage, buildPath } from './builds';
+import { industries, industriesPage, industryPath } from './industries';
 
 /** Ends a sentence that may or may not already have a full stop. */
 const dot = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
@@ -79,6 +80,14 @@ export function buildLlms(full: boolean) {
   out.push(`- [Services and pricing](${SEO.url}/#services): every package, care plan and add-on with its price.`);
   out.push(`- [Contact](${SEO.url}/#contact): send a project brief, WhatsApp, email or book a call.`);
   out.push(`- [Builds](${SEO.url}${buildsPage.path}): every site Nico has built or designed, each with its own case study.`);
+  out.push('');
+
+  out.push(`- [Industries](${SEO.url}${industriesPage.path}): what a website does for each industry Nico focuses on.`);
+  out.push('');
+
+  out.push('## Industries');
+  out.push('');
+  for (const x of industries) out.push(`- [${x.name}](${SEO.url}${industryPath(x)}): ${dot(x.description)}`);
   out.push('');
 
   out.push('## Case studies');

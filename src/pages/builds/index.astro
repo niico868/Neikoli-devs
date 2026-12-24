@@ -5,11 +5,10 @@
  * Content lives in src/data/builds.ts.
  */
 import Page from '../../layouts/Page.astro';
+import BuildCard from '../../components/BuildCard.astro';
 import { builds, groups, buildsPage, buildPath } from '../../data/builds';
 import { abs } from '../../data/seo';
 import { SCHEMA_ID } from '../../data/schema';
-
-const statusLabel = { live: 'Live', 'in-progress': 'Being built', concept: 'Concept' } as const;
 
 const list = {
   '@type': 'ItemList',
@@ -52,20 +51,7 @@ const list = {
         </div>
         <ul class="b-grid" role="list">
           {items.map((b) => (
-            <li class="b-card">
-              <a class="b-card__link" href={buildPath(b)}>
-                <span class="b-card__shot">
-                  <img src={`/images/work/${b.image}-desktop.webp`} alt={`${b.name} website, home screen`} width="1200" height="750" loading="lazy" decoding="async" />
-                </span>
-                <span class="b-card__meta">
-                  <span class:list={['b-card__status', `is-${b.status}`]}>{statusLabel[b.status]}</span>
-                  <span class="b-card__industry">{b.industry}</span>
-                </span>
-                <h3 class="b-card__name">{b.name}</h3>
-                <p class="b-card__short">{b.short}</p>
-                <span class="b-card__more">See the case study <span aria-hidden="true">→</span></span>
-              </a>
-            </li>
+            <BuildCard b={b} />
           ))}
         </ul>
       </section>
@@ -95,21 +81,5 @@ const list = {
   .b-group__intro { margin: 0; color: var(--ink-2); max-width: 52ch; }
   @media (max-width: 760px) { .b-group__head { grid-template-columns: 1fr; } }
 
-  .b-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(1.4rem, 1rem + 1.5vw, 2.4rem); }
-  .b-card__link { display: flex; flex-direction: column; gap: .55rem; text-decoration: none; height: 100%; }
-  .b-card__shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-2); box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .45); margin-bottom: .45rem; }
-  .b-card__shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .7s var(--ease-out); }
-  .b-card__link:hover .b-card__shot img, .b-card__link:focus-visible .b-card__shot img { transform: scale(1.035); }
-  .b-card__meta { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; font-size: var(--step--1); color: var(--ink-2); }
-  .b-card__status { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; padding: .2em .6em; border-radius: 999px; border: 1px solid currentColor; }
-  .b-card__status.is-live { color: #1f6b3a; }
-  .b-card__status.is-in-progress { color: #9a5b00; }
-  .b-card__status.is-concept { color: var(--ink-2); }
-  .b-card__name { font-size: var(--step-1); margin: 0; line-height: 1.2; }
-  .b-card__link:hover .b-card__name { color: var(--accent); }
-  .b-card__short { margin: 0; color: var(--ink-2); }
-  .b-card__more { margin-top: auto; padding-top: .3rem; font-size: var(--step--1); font-weight: 600; color: var(--accent); }
-
   .b-soon { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 60ch; }
-  @media (prefers-reduced-motion: reduce) { .b-card__shot img { transition: none; } }
 </style>

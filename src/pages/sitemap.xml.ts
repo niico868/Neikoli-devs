@@ -5,11 +5,14 @@
 import type { APIRoute } from 'astro';
 import { abs } from '../data/seo';
 import { builds, buildsPage, buildPath } from '../data/builds';
+import { industries, industriesPage, industryPath } from '../data/industries';
 
 export const PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: buildsPage.path, priority: '0.8', changefreq: 'weekly' },
   ...builds.map((b) => ({ path: buildPath(b), priority: '0.6', changefreq: 'monthly' })),
+  { path: industriesPage.path, priority: '0.8', changefreq: 'monthly' },
+  ...industries.map((x) => ({ path: industryPath(x), priority: '0.8', changefreq: 'monthly' })),
 ];
 
 export const GET: APIRoute = () => {

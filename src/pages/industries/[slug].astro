@@ -1,0 +1,141 @@
+---
+/**
+ * /industries/<slug>: what a website does for one industry. Problems and fixes, added value,
+ * services, matching builds, the package to start with, and questions owners ask.
+ * Content: src/data/industries.ts. FAQ structured data is built from the questions shown.
+ */
+import Page from '../../layouts/Page.astro';
+import BuildCard from '../../components/BuildCard.astro';
+import { industries, industriesPage, industryPath, type Industry } from '../../data/industries';
+import { builds } from '../../data/builds';
+import { packages, ttd } from '../../data/site';
+import { abs } from '../../data/seo';
+import { SCHEMA_ID } from '../../data/schema';
+
+export function getStaticPaths() {
+  return industries.map((x) => ({ params: { slug: x.slug }, props: { x } }));
+}
+const { x } = Astro.props as { x: Industry };
+const work = x.work.map((s) => builds.find((b) => b.slug === s)).filter((b) => !!b);
+const pkg = packages.find((p) => p.name === x.pkg.name)!;
+const others = industries.filter((o) => o.slug !== x.slug);
+const url = abs(industryPath(x));
+
+const service = {
+  '@type': 'Service',
+  '@id': `${url}#service`,
+  name: `Website design for ${x.name.toLowerCase()} businesses`,
+  serviceType: 'Web design and development',
+  description: x.description,
+  provider: { '@id': SCHEMA_ID.business },
+  areaServed: { '@type': 'Country', name: 'Trinidad and Tobago' },
+  audience: { '@type': 'BusinessAudience', name: x.audience },
+  offers: { '@type': 'Offer', name: `${pkg.name} website package`, price: pkg.price, priceCurrency: 'TTD', url: abs('/#services') },
+};
+const faq = {
+  '@type': 'FAQPage',
+  '@id': `${url}#faq`,
+  mainEntity: x.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Page
+  title={x.title}
+  description={x.description}
+  breadcrumbs={[{ name: 'Industries', path: industriesPage.path }, { name: x.name, path: industryPath(x) }]}
+  current={industriesPage.path}
+  mainEntity={service['@id']}
+  extra={[service, faq]}
+  ctaLine={`Run a ${x.short} business? Let's talk about your site.`}
+>
+  <article class="wrap ind">
+    <header class="ind__head">
+      <p class="ind__who">For {x.audience.charAt(0).toLowerCase() + x.audience.slice(1)}</p>
+      <h1 class="ind__title">{x.h1}</h1>
+      <p class="ind__lede">{x.lede}</p>
+      <a class="btn" href="/#contact">Get a price <span aria-hidden="true">→</span></a>
+    </header>
+
+    <section class="ind__sec" aria-labelledby="ind-problems">
+      <h2 id="ind-problems">Where {x.short} businesses lose customers, and how a website fixes it</h2>
+      <ol class="ind__problems" role="list">
+        {x.problems.map((p) => (
+          <li>
+            <p class="ind__problem">{p.problem}</p>
+            <p class="ind__fix"><span>The fix</span>{p.fix}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <div class="ind__two">
+      <section class="ind__sec" aria-labelledby="ind-value">
+        <h2 id="ind-value">How a website adds value</h2>
+        <ul class="ind__list" role="list">{x.value.map((v) => <li>{v}</li>)}</ul>
+      </section>
+      <section class="ind__sec" aria-labelledby="ind-services">
+        <h2 id="ind-services">Services that fit</h2>
+        <ul class="ind__list" role="list">{x.services.map((v) => <li>{v}</li>)}</ul>
+        <p class="ind__small"><a href="/#services">See every price</a></p>
+      </section>
+    </div>
+
+    <section class="ind__sec" aria-labelledby="ind-work">
+      <h2 id="ind-work">Work in this industry</h2>
+      {work.length ? <ul class="b-grid" role="list">{work.map((b) => <BuildCard b={b} />)}</ul> : <p class="ind__note">{x.workNote}</p>}
+    </section>
+
+    <section class="ind__pkg" aria-labelledby="ind-pkg">
+      <p class="ind__pkg-kicker">Where to start</p>
+      <h2 id="ind-pkg">{pkg.name} package, {ttd(pkg.price)}</h2>
+      <p>{x.pkg.why}</p>
+      <p class="ind__small">One fixed price, agreed before work starts. Pay half to start and half at launch, or stage by stage.</p>
+      <a class="btn" href="/#services">Compare packages <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="ind__sec" aria-labelledby="ind-faq">
+      <h2 id="ind-faq">Questions {x.short} business owners ask</h2>
+      <dl class="ind__faq">
+        {x.faqs.map((f) => (<div><dt>{f.q}</dt><dd>{f.a}</dd></div>))}
+      </dl>
+    </section>
+
+    <nav class="ind__others" aria-label="Other industries">
+      <span>Other industries:</span>
+      {others.map((o) => <a href={industryPath(o)}>{o.name}</a>)}
+      <a href={industriesPage.path}>All industries</a>
+    </nav>
+  </article>
+</Page>
+<style>
+  .ind__head { max-width: 58rem; margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .ind__who { font-size: var(--step--1); color: var(--ink-2); margin: 0 0 1rem; }
+  .ind__title { font-size: var(--step-3); line-height: 1; letter-spacing: -.02em; margin: 0 0 1.2rem; }
+  .ind__lede { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; margin: 0 0 1.6rem; }
+  .ind__sec { margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .ind__sec h2, .ind__pkg h2 { font-size: var(--step-2); line-height: 1.1; margin: 0 0 1.4rem; padding-top: 1rem; border-top: 2px solid var(--ink); max-width: 30ch; }
+  .ind__problems { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; counter-reset: p; }
+  .ind__problems li { padding: 1.3rem 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--paper) 80%, transparent); counter-increment: p; }
+  .ind__problem { margin: 0 0 .9rem; font-weight: 600; }
+  .ind__problem::before { content: counter(p, decimal-leading-zero); display: block; color: var(--accent); font-size: var(--step--1); margin-bottom: .4rem; }
+  .ind__fix { margin: 0; color: var(--ink-2); }
+  .ind__fix span { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1f6b3a; margin-bottom: .2rem; }
+  .ind__two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(2rem, 1rem + 4vw, 5rem); }
+  .ind__list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+  .ind__list li { position: relative; padding-left: 1.3rem; }
+  .ind__list li::before { content: ''; position: absolute; left: 0; top: .62em; width: .5rem; height: .5rem; background: var(--accent); }
+  .ind__small { font-size: var(--step--1); color: var(--ink-2); margin: 1rem 0 0; }
+  .ind__note { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 62ch; }
+  .ind__pkg { margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); padding: clamp(1.5rem, 1rem + 2vw, 2.6rem); background: #0d0d0d; color: #f4f1ea; border-radius: 16px; }
+  .ind__pkg h2 { border-top: 0; padding-top: 0; margin-bottom: .9rem; }
+  .ind__pkg p { max-width: 60ch; margin: 0 0 1rem; }
+  .ind__pkg .ind__small { color: #bdb8ae; }
+  .ind__pkg-kicker { font-size: var(--step--1); color: #ff7a7e; font-weight: 600; }
+  .ind__pkg .btn { background: #f4f1ea; color: #111; }
+  .ind__pkg .btn:hover { background: var(--accent); color: var(--accent-ink); }
+  .ind__faq { margin: 0; display: grid; gap: 1.4rem; max-width: 70ch; }
+  .ind__faq dt { font-weight: 700; margin-bottom: .35rem; }
+  .ind__faq dd { margin: 0; color: var(--ink-2); }
+  .ind__others { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-weight: 600; }
+  .ind__others span { color: var(--ink-2); font-weight: 500; }
+  @media (max-width: 760px) { .ind__problems, .ind__two { grid-template-columns: 1fr; } }
+</style>
