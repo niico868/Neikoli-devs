@@ -1,0 +1,114 @@
+---
+/**
+ * /builds/<slug>: one case study per build. The business, what it needed (or, for a concept,
+ * the idea it explores), what was built and what it changed. Content: src/data/builds.ts.
+ */
+import Page from '../../layouts/Page.astro';
+import { builds, buildsPage, buildPath, type Build } from '../../data/builds';
+import { visitUrl } from '../../data/site';
+import { abs } from '../../data/seo';
+import { SCHEMA_ID } from '../../data/schema';
+
+export function getStaticPaths() {
+  return builds.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+}
+const { b } = Astro.props as { b: Build };
+const isConcept = b.group === 'concept';
+const i = builds.indexOf(b);
+const next = builds[(i + 1) % builds.length];
+const statusLine = { live: 'Live', 'in-progress': 'Being built now', concept: 'Concept design' }[b.status];
+const shot = `/images/work/${b.image}-desktop.webp`;
+
+const work = {
+  '@type': 'CreativeWork',
+  '@id': abs(`${buildPath(b)}#work`),
+  name: b.name,
+  description: b.description,
+  genre: b.kind,
+  about: b.industry,
+  url: b.url,
+  image: abs(shot),
+  creator: { '@id': SCHEMA_ID.person },
+  creativeWorkStatus: b.status === 'live' ? 'Published' : b.status === 'in-progress' ? 'In progress' : 'Concept',
+  ...(b.place && { locationCreated: { '@type': 'Place', name: b.place } }),
+};
+---
+<Page
+  title={b.title}
+  description={b.description}
+  breadcrumbs={[{ name: 'Builds', path: buildsPage.path }, { name: b.name, path: buildPath(b) }]}
+  current={buildsPage.path}
+  mainEntity={work['@id']}
+  extra={[work]}
+  ctaLine={isConcept ? 'Want a concept like this for your business?' : 'Want results like these for your business?'}
+>
+  <article class="wrap cs">
+    <header class="cs__head">
+      <p class="cs__kicker"><span class:list={['cs__status', `is-${b.status}`]}>{statusLine}</span> {b.kind} · {b.industry}{b.place && ` · ${b.place}`}</p>
+      <h1 class="cs__title">{b.name}</h1>
+      <p class="cs__lede">{/[.!?'"”’]$/.test(b.short) ? b.short : `${b.short}.`}</p>
+      <a class="btn" href={visitUrl(b.url)} target="_blank" rel="noopener">{b.status === 'in-progress' ? 'Watch the live build' : isConcept ? 'Open the concept' : 'Visit the site'} <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <figure class="cs__shots">
+      <div class="cs__laptop">
+        <div class="cs__bar" aria-hidden="true"><span></span><span></span><span></span><em>{new URL(b.url).host}</em></div>
+        <img src={shot} alt={`${b.name} website on a laptop`} width="1200" height="750" decoding="async" fetchpriority="high" />
+      </div>
+      {b.hasMobile && <img class="cs__phone" src={`/images/work/${b.image}-mobile.webp`} alt={`${b.name} website on a phone`} width="520" height="1126" loading="lazy" decoding="async" />}
+    </figure>
+
+    <div class="cs__body">
+      <section aria-labelledby="cs-business">
+        <h2 id="cs-business">The business</h2>
+        <p>{b.business}</p>
+      </section>
+      <section aria-labelledby="cs-problem">
+        <h2 id="cs-problem">{isConcept ? 'The idea' : 'What they needed'}</h2>
+        <p>{b.problem}</p>
+      </section>
+      <section aria-labelledby="cs-built">
+        <h2 id="cs-built">What I built</h2>
+        <ul role="list" class="cs__list">{b.built.map((x) => <li>{x}</li>)}</ul>
+      </section>
+      <section aria-labelledby="cs-result">
+        <h2 id="cs-result">{isConcept ? 'Where it stands' : 'What it changed'}</h2>
+        <ul role="list" class="cs__list cs__list--result">{b.results.map((x) => <li>{x}</li>)}</ul>
+      </section>
+    </div>
+
+    <nav class="cs__next" aria-label="More builds">
+      <a href={buildsPage.path}>← All builds</a>
+      <a href={buildPath(next)}>Next: {next.name} →</a>
+    </nav>
+  </article>
+</Page>
+
+<style>
+  .cs__head { max-width: 60rem; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .cs__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; font-size: var(--step--1); color: var(--ink-2); margin: 0 0 1rem; }
+  .cs__status { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; padding: .2em .6em; border-radius: 999px; border: 1px solid currentColor; }
+  .cs__status.is-live { color: #1f6b3a; }
+  .cs__status.is-in-progress { color: #9a5b00; }
+  .cs__title { font-size: var(--step-3); line-height: 1; margin: 0 0 1rem; letter-spacing: -.02em; }
+  .cs__lede { font-size: var(--step-1); line-height: 1.35; color: var(--ink-2); margin: 0 0 1.6rem; max-width: 40ch; }
+
+  .cs__shots { position: relative; margin: 0 0 clamp(2.5rem, 2rem + 3vw, 4.5rem); padding-right: clamp(0px, 8vw, 7rem); }
+  .cs__laptop { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: 0 40px 80px -50px rgba(0, 0, 0, .55); }
+  .cs__laptop img { width: 100%; height: auto; }
+  .cs__bar { display: flex; align-items: center; gap: .35rem; padding: .55rem .8rem; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .cs__bar span { width: .6rem; height: .6rem; border-radius: 50%; background: var(--line); }
+  .cs__bar em { margin-left: .6rem; font-style: normal; font-size: .75rem; color: var(--ink-2); }
+  .cs__phone { position: absolute; right: 0; bottom: -2rem; width: clamp(90px, 17vw, 210px); height: auto; border-radius: 18px; border: 6px solid #111; background: #111; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
+
+  .cs__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 1.5rem + 2vw, 3.5rem) clamp(2rem, 1rem + 4vw, 5rem); max-width: 68rem; }
+  .cs__body h2 { font-size: var(--step-1); margin: 0 0 .7rem; padding-top: .9rem; border-top: 2px solid var(--ink); }
+  .cs__body p { margin: 0; max-width: 52ch; }
+  .cs__list { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
+  .cs__list li { position: relative; padding-left: 1.3rem; }
+  .cs__list li::before { content: ''; position: absolute; left: 0; top: .62em; width: .5rem; height: .5rem; background: var(--accent); }
+  @media (max-width: 760px) { .cs__body { grid-template-columns: 1fr; } }
+
+  .cs__next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: clamp(3rem, 2rem + 4vw, 5rem); padding-top: 1.4rem; border-top: 1px solid var(--line); font-weight: 600; }
+  .cs__next a { text-decoration: none; }
+</style>

@@ -1,0 +1,115 @@
+---
+/**
+ * /builds: every build as a card (picture, name, one line), grouped live sites first,
+ * then concept designs, then tools and prompts. Each card opens its case study.
+ * Content lives in src/data/builds.ts.
+ */
+import Page from '../../layouts/Page.astro';
+import { builds, groups, buildsPage, buildPath } from '../../data/builds';
+import { abs } from '../../data/seo';
+import { SCHEMA_ID } from '../../data/schema';
+
+const statusLabel = { live: 'Live', 'in-progress': 'Being built', concept: 'Concept' } as const;
+
+const list = {
+  '@type': 'ItemList',
+  '@id': abs(`${buildsPage.path}#list`),
+  name: 'Website builds by Neikoli',
+  numberOfItems: builds.length,
+  itemListElement: builds.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: abs(buildPath(b)),
+    name: b.name,
+  })),
+};
+---
+<Page
+  title={buildsPage.title}
+  description={buildsPage.description}
+  breadcrumbs={[{ name: 'Builds', path: buildsPage.path }]}
+  current={buildsPage.path}
+  pageType="CollectionPage"
+  mainEntity={abs(`${buildsPage.path}#list`)}
+  extra={[{ ...list, author: { '@id': SCHEMA_ID.person } }]}
+>
+  <header class="wrap b-head">
+    <h1 class="display b-head__title">{buildsPage.h1}</h1>
+    <p class="b-head__lede">{buildsPage.lede}</p>
+    <ul class="b-head__jump" role="list">
+      {groups.map((g) => <li><a href={`#${g.id}`}>{g.label}</a></li>)}
+      <li><a href="#tools">Tools and prompts</a></li>
+    </ul>
+  </header>
+
+  {groups.map((g) => {
+    const items = builds.filter((b) => b.group === g.id);
+    return (
+      <section class="wrap b-group" id={g.id} aria-labelledby={`${g.id}-title`}>
+        <div class="b-group__head">
+          <h2 id={`${g.id}-title`} class="b-group__title">{g.label}</h2>
+          <p class="b-group__intro">{g.intro}</p>
+        </div>
+        <ul class="b-grid" role="list">
+          {items.map((b) => (
+            <li class="b-card">
+              <a class="b-card__link" href={buildPath(b)}>
+                <span class="b-card__shot">
+                  <img src={`/images/work/${b.image}-desktop.webp`} alt={`${b.name} website, home screen`} width="1200" height="750" loading="lazy" decoding="async" />
+                </span>
+                <span class="b-card__meta">
+                  <span class:list={['b-card__status', `is-${b.status}`]}>{statusLabel[b.status]}</span>
+                  <span class="b-card__industry">{b.industry}</span>
+                </span>
+                <h3 class="b-card__name">{b.name}</h3>
+                <p class="b-card__short">{b.short}</p>
+                <span class="b-card__more">See the case study <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+
+  <section class="wrap b-group" id="tools" aria-labelledby="tools-title">
+    <div class="b-group__head">
+      <h2 id="tools-title" class="b-group__title">Tools and prompts</h2>
+      <p class="b-group__intro">The tools, AI prompts and small apps I use to build faster. Free ones will link to their code so you can copy them. Paid ones will be clearly marked. Prompts show the first part here; the rest unlocks when you join the newsletter.</p>
+    </div>
+    <p class="b-soon">The first tools and prompts are being prepared. They will appear here as they are ready.</p>
+  </section>
+</Page>
+
+<style>
+  .b-head { margin-bottom: clamp(2.5rem, 2rem + 3vw, 4.5rem); }
+  .b-head__title { font-size: var(--step-3); margin: 0 0 1rem; }
+  .b-head__lede { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; margin: 0 0 1.6rem; }
+  .b-head__jump { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; }
+  .b-head__jump a { display: inline-block; padding: .45em 1em; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: var(--step--1); font-weight: 600; background: color-mix(in srgb, var(--paper) 70%, transparent); }
+  .b-head__jump a:hover { border-color: var(--accent); }
+
+  .b-group { padding-top: clamp(2rem, 1.5rem + 2vw, 3rem); border-top: 2px solid var(--ink); margin-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); scroll-margin-top: 5rem; }
+  .b-group__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: .5rem 3rem; align-items: baseline; margin-bottom: 2rem; }
+  .b-group__title { font-size: var(--step-2); margin: 0; line-height: 1.05; }
+  .b-group__intro { margin: 0; color: var(--ink-2); max-width: 52ch; }
+  @media (max-width: 760px) { .b-group__head { grid-template-columns: 1fr; } }
+
+  .b-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: clamp(1.4rem, 1rem + 1.5vw, 2.4rem); }
+  .b-card__link { display: flex; flex-direction: column; gap: .55rem; text-decoration: none; height: 100%; }
+  .b-card__shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--paper-2); box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .45); margin-bottom: .45rem; }
+  .b-card__shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .7s var(--ease-out); }
+  .b-card__link:hover .b-card__shot img, .b-card__link:focus-visible .b-card__shot img { transform: scale(1.035); }
+  .b-card__meta { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; font-size: var(--step--1); color: var(--ink-2); }
+  .b-card__status { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; padding: .2em .6em; border-radius: 999px; border: 1px solid currentColor; }
+  .b-card__status.is-live { color: #1f6b3a; }
+  .b-card__status.is-in-progress { color: #9a5b00; }
+  .b-card__status.is-concept { color: var(--ink-2); }
+  .b-card__name { font-size: var(--step-1); margin: 0; line-height: 1.2; }
+  .b-card__link:hover .b-card__name { color: var(--accent); }
+  .b-card__short { margin: 0; color: var(--ink-2); }
+  .b-card__more { margin-top: auto; padding-top: .3rem; font-size: var(--step--1); font-weight: 600; color: var(--accent); }
+
+  .b-soon { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 60ch; }
+  @media (prefers-reduced-motion: reduce) { .b-card__shot img { transition: none; } }
+</style>

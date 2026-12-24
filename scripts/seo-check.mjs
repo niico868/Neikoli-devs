@@ -129,6 +129,57 @@ for (const b of blocks) {
   for (const p of schemaPrices) if (!pagePrices.has(p)) fail(`JSON-LD: price ${p} is not shown on the page`);
 }
 
+// ---------- Inner pages (every page in the sitemap other than home) ----------
+// Each one needs its own title and description, a clean canonical that matches its address,
+// share tags that agree, one h1, structured data with a breadcrumb, and links that work.
+const sitemapLocs = existsSync(resolve(DIST, 'sitemap.xml'))
+  ? [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).filter((u) => u !== `${SITE}/`)
+  : [];
+const seenTitles = new Map([[title, '/']]);
+const seenDescs = new Map([[desc, '/']]);
+for (const loc of sitemapLocs) {
+  const path = new URL(loc).pathname;
+  const file = resolve(DIST, '.' + path + '.html');
+  if (!existsSync(file)) { fail(`${path}: in the sitemap but no ${path}.html was built`); continue; }
+  const page = readFileSync(file, 'utf8');
+  const t = decode(page.match(/<title>([^<]*)<\/title>/i)?.[1]);
+  const d = decode(meta(page, 'name', 'description'));
+  if (!t || t.length < 30 || t.length > 60) fail(`${path}: title is ${t?.length ?? 0} chars (want 30–60): "${t}"`);
+  if (!d || d.length < 120 || d.length > 160) fail(`${path}: description is ${d?.length ?? 0} chars (want 120–160): "${d}"`);
+  if (seenTitles.has(t)) fail(`${path}: same title as ${seenTitles.get(t)}`); else seenTitles.set(t, path);
+  if (seenDescs.has(d)) fail(`${path}: same description as ${seenDescs.get(d)}`); else seenDescs.set(d, path);
+  const c = page.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  if (c !== loc) fail(`${path}: canonical is "${c}", want "${loc}"`);
+  if (meta(page, 'property', 'og:url') !== c) fail(`${path}: og:url differs from canonical`);
+  if (decode(meta(page, 'property', 'og:title')) !== t) fail(`${path}: og:title differs from <title>`);
+  if (decode(meta(page, 'property', 'og:description')) !== d) fail(`${path}: og:description differs from description`);
+  if (/noindex/i.test(meta(page, 'name', 'robots') ?? '')) fail(`${path}: robots meta says noindex`);
+  const h1n = [...page.matchAll(/<h1[^>]*>/gi)].length;
+  if (h1n !== 1) fail(`${path}: ${h1n} <h1> tags (want exactly 1)`);
+  for (const m of page.matchAll(/<img\b[^>]*>/gi)) if (!/\balt="/.test(m[0])) fail(`${path}: image without alt`);
+  for (const m of page.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gi)) if (!/rel="[^"]*noopener/.test(m[0])) fail(`${path}: new-tab link without rel=noopener`);
+  const pids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of page.matchAll(/href="#([^"]+)"/g)) if (!pids.has(m[1])) fail(`${path}: link to #${m[1]} but no element has that id`);
+  // Internal links must point at a page that was built.
+  for (const m of page.matchAll(/href="(\/[^"#?]*)/g)) {
+    const to = m[1];
+    if (to === '/' || /\.[a-z0-9]+$/i.test(to)) continue;
+    if (!existsSync(resolve(DIST, '.' + to + '.html'))) fail(`${path}: link to ${to}, which doesn't exist`);
+  }
+  const ld = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+  let g = [];
+  try { g = JSON.parse(ld ?? '')['@graph'] ?? []; } catch { fail(`${path}: JSON-LD missing or does not parse`); }
+  if (!g.some((n) => n['@type'] === 'BreadcrumbList')) fail(`${path}: no BreadcrumbList in JSON-LD`);
+  const defined = new Set(), refs = [];
+  const walk = (n) => { if (Array.isArray(n)) return n.forEach(walk); if (n && typeof n === 'object') { const k = Object.keys(n); if (n['@id'] && k.length === 1) refs.push(n['@id']); else if (n['@id']) defined.add(n['@id']); Object.values(n).forEach(walk); } };
+  walk(g);
+  for (const r of refs) if (!defined.has(r)) fail(`${path}: JSON-LD reference to ${r} but nothing defines it`);
+}
+if (existsSync(resolve(DIST, 'llms.txt'))) {
+  const llms = read('llms.txt');
+  for (const loc of sitemapLocs) if (!llms.includes(loc)) warn(`llms.txt doesn't mention ${loc}`);
+}
+
 // ---------- 404 page ----------
 if (!existsSync(resolve(DIST, '404.html'))) fail('no 404.html: Cloudflare would send a blank 404');
 else {
@@ -172,4 +223,4 @@ if (errors.length) {
   for (const e of errors) console.error('  ✗', e);
   process.exit(1);
 }
-console.log(`SEO check passed. Title ${title.length} chars, description ${desc.length} chars, ${blocks.length} JSON-LD block(s).`);
+console.log(`SEO check passed. Home: title ${title.length} chars, description ${desc.length} chars, ${blocks.length} JSON-LD block(s). Inner pages checked: ${sitemapLocs.length}.`);

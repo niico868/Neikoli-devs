@@ -4,9 +4,12 @@
  */
 import type { APIRoute } from 'astro';
 import { abs } from '../data/seo';
+import { builds, buildsPage, buildPath } from '../data/builds';
 
-const PAGES = [
+export const PAGES = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
+  { path: buildsPage.path, priority: '0.8', changefreq: 'weekly' },
+  ...builds.map((b) => ({ path: buildPath(b), priority: '0.6', changefreq: 'monthly' })),
 ];
 
 export const GET: APIRoute = () => {
