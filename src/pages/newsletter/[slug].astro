@@ -1,0 +1,81 @@
+---
+/** /newsletter/<slug>: one daily read. Content: src/content/reads/*.md. */
+import { render } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
+import { getReads, readPath, longDate } from '../../data/reads';
+import { abs } from '../../data/seo';
+import { SCHEMA_ID } from '../../data/schema';
+
+export async function getStaticPaths() {
+  return (await getReads()).map((read) => ({ params: { slug: read.data.slug }, props: { read } }));
+}
+const { read } = Astro.props;
+const r = read.data;
+const { Content } = await render(read);
+const path = readPath(r.slug);
+const article = {
+  '@type': 'Article',
+  '@id': abs(`${path}#article`),
+  headline: r.title,
+  description: r.description,
+  image: abs(r.shareImage),
+  datePublished: r.date.toISOString().slice(0, 10),
+  publisher: { '@id': SCHEMA_ID.business },
+  inLanguage: 'en',
+  isAccessibleForFree: true,
+};
+---
+<Page
+  title={r.seoTitle}
+  description={r.description}
+  image={r.shareImage}
+  imageAlt={r.imageAlt}
+  breadcrumbs={[{ name: 'Newsletter', path: '/newsletter' }, { name: r.title, path }]}
+  current="/newsletter"
+  mainEntity={article['@id']}
+  extra={[article]}
+>
+  <article class="wrap rd">
+    <header class="rd__head">
+      <p class="rd__meta">{r.topic} · <time datetime={r.date.toISOString().slice(0, 10)}>{longDate(r.date)}</time> · {r.minutes} min read</p>
+      <h1 class="rd__title">{r.title}</h1>
+      <p class="rd__dek">{r.dek}</p>
+    </header>
+    <figure class="rd__fig">
+      <img src={r.image} alt={r.imageAlt} width="1600" height="840" fetchpriority="high" />
+      <figcaption>Illustration made for this article.</figcaption>
+    </figure>
+    <div class="rd__body"><Content /></div>
+    <aside class="rd__src" aria-labelledby="rd-src">
+      <h2 id="rd-src">Sources</h2>
+      <ul>{r.sources.map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.name}</a></li>)}</ul>
+      <p class="rd__how">{r.chosenBy === 'owner' ? 'Topic chosen by Neikoli. Researched and drafted with AI.' : 'Chosen, researched and drafted by Neikoli\'s AI news assistant.'}</p>
+    </aside>
+  </article>
+  <section class="wrap rd-join" aria-labelledby="rd-join">
+    <h2 id="rd-join">Liked this one?</h2>
+    <NewsletterSignup source="daily-read" dark />
+  </section>
+</Page>
+<style>
+  .rd { margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .rd__head { max-width: 56rem; }
+  .rd__meta { color: var(--accent); font-weight: 600; font-size: var(--step--1); margin: 0 0 1rem; }
+  .rd__title { font-size: var(--step-3); font-weight: 800; line-height: 1.04; letter-spacing: -.025em; margin: 0 0 1.1rem; text-wrap: balance; }
+  .rd__dek { font-size: var(--step-1); line-height: 1.4; color: var(--ink-2); margin: 0 0 2rem; max-width: 44ch; }
+  .rd__fig { margin: 0 0 clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+  .rd__fig img { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .rd__fig figcaption { font-size: var(--step--1); color: var(--ink-2); margin-top: .6rem; }
+  .rd__body { max-width: 64ch; font-size: 1.12rem; line-height: 1.7; }
+  .rd__body :global(h2) { font-size: var(--step-2); line-height: 1.12; letter-spacing: -.015em; margin: 2.6rem 0 .9rem; text-wrap: balance; }
+  .rd__body :global(p), .rd__body :global(ul) { margin: 0 0 1.25rem; }
+  .rd__body :global(li) { margin-bottom: .6rem; }
+  .rd__src { max-width: 64ch; margin-top: 3rem; padding-top: 1.2rem; border-top: 2px solid var(--ink); }
+  .rd__src h2 { font-size: var(--step-1); margin: 0 0 .8rem; }
+  .rd__src ul { margin: 0 0 1.2rem; padding-left: 1.1rem; }
+  .rd__src li { margin-bottom: .4rem; }
+  .rd__how { font-size: var(--step--1); color: var(--ink-2); margin: 0; }
+  .rd-join { padding: clamp(1.5rem, 1rem + 2vw, 2.6rem); background: #0d0d0d; color: #f4f1ea; border-radius: 16px; margin-bottom: 1rem; }
+  .rd-join h2 { font-size: var(--step-2); line-height: 1.1; margin: 0 0 1rem; }
+</style>
