@@ -7,7 +7,7 @@ description: "Finds a story from @metav3rse's overnight posts, writes an origina
 
 One article each weekday for neikoli.com/newsletter. Readers are 25 to 45, from not technical at all to tech-curious. Each piece should leave them amazed, informed or better for reading it.
 
-**MODE: preview.** Change this line only when Neikoli asks.
+**MODE: auto.** Neikoli chose this on 26 December 2026. Change this line only when he asks.
 - `preview`: finish the article and show him. Publish only after he says yes.
 - `auto`: if he hasn't picked by 7am, publish the finished article when it passes every check below and scores 9 or more. Otherwise hold it and say why.
 
