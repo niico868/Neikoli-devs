@@ -5,6 +5,9 @@ import NewsletterSignup from '../components/NewsletterSignup.astro';
 import { newsletterPage as P, covers, issues } from '../data/newsletter';
 import { abs } from '../data/seo';
 import { SCHEMA_ID } from '../data/schema';
+import { getReads, readPath, longDate } from '../data/reads';
+
+const reads = await getReads();
 
 const series = {
   '@type': 'CreativeWorkSeries',
@@ -34,6 +37,25 @@ const series = {
     <p class="nlp-head__cadence">{P.cadence}</p>
     <NewsletterSignup source="newsletter-hero" />
   </header>
+
+  {reads.length > 0 && (
+    <section class="wrap nlp-sec" aria-labelledby="nl-reads">
+      <h2 id="nl-reads">Daily reads</h2>
+      <p class="nlp-sec__intro">One story worth your time each weekday, on technology and what it means for the rest of us.</p>
+      <ol class="nlp-reads" role="list">
+        {reads.map(({ data: r }, i) => (
+          <li>
+            <a href={readPath(r.slug)}>
+              <img src={r.image} alt="" width="1600" height="840" loading={i === 0 ? 'eager' : 'lazy'} />
+              <span class="nlp-reads__meta">{r.topic} · {longDate(r.date)} · {r.minutes} min</span>
+              <h3>{r.title}</h3>
+              <p>{r.dek}</p>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
   <section class="wrap nlp-sec" aria-labelledby="nl-covers">
     <h2 id="nl-covers">What's in it</h2>
@@ -81,6 +103,19 @@ const series = {
   .nlp-grid__n { color: var(--accent); font-weight: 700; font-size: var(--step--1); }
   .nlp-grid h3 { font-size: var(--step-1); margin: .4rem 0 .5rem; line-height: 1.2; }
   .nlp-grid p { margin: 0; color: var(--ink-2); }
+  .nlp-reads { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2.4rem 1.6rem; }
+  .nlp-reads a { display: block; text-decoration: none; color: inherit; }
+  .nlp-reads img { width: 100%; height: auto; display: block; border-radius: 10px; margin-bottom: .9rem; }
+  .nlp-reads__meta { font-size: var(--step--1); color: var(--ink-2); }
+  .nlp-reads h3 { font-size: var(--step-1); line-height: 1.18; letter-spacing: -.01em; margin: .35rem 0 .5rem; }
+  .nlp-reads a:hover h3 { color: var(--accent); }
+  .nlp-reads p { margin: 0; color: var(--ink-2); }
+  @media (min-width: 860px) {
+    .nlp-reads li:first-child { grid-column: 1 / -1; }
+    .nlp-reads li:first-child a { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 2rem; }
+    .nlp-reads li:first-child img { grid-row: 1 / -1; margin: 0; }
+    .nlp-reads li:first-child h3 { font-size: var(--step-2); }
+  }
   .nlp-issues { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
   .nlp-issues__meta { display: block; font-size: var(--step--1); color: var(--ink-2); }
   .nlp-empty { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 62ch; }
