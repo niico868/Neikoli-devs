@@ -257,3 +257,18 @@ def shoot(path, w, h, samples=64, exposure=0, look='AgX - Punchy'):
     try: s.view_settings.look = look
     except TypeError: pass
     s.view_settings.exposure = exposure; s.render.resolution_x = int(w); s.render.resolution_y = int(h); s.render.image_settings.file_format = 'PNG'; s.render.filepath = path; bpy.ops.render.render(write_still=True)
+
+# ---------- added for the old iPod story ----------
+TILES = ('#ff3d8b', '#19c3f0', '#ffd23a', '#ff8a2a', '#4fce5a', '#8f6bff')
+def player(loc, rot=(0, 0, 0), s=1, screen='#dff1ff', emit=1.5, body='#b9bec8', icons=False):
+    """Generic old pocket player, lying face up. Not any brand's design."""
+    g = group(loc, rot, s); box((1.9, 3.3, .3), mat(body, .3, .85, bump=.1, scale=60), bevel=.14, parent=g, seg=8); box((1.76, 3.14, .04), mat('#15171d', .15, coat=1), (0, 0, .145), bevel=.018, parent=g); box((1.56, 2.2, .02), mat(screen, .3, emit=emit), (0, .3, .166), bevel=.008, parent=g)
+    for x in (-.48, 0, .48): cyl(.13, .05, mat('#747b89', .4, .5), (x, -1.2, .175), parent=g)
+    if icons:
+        for i in range(12): box((.27, .27, .04), mat(TILES[(i * 5 + i // 4) % 6], .35, emit=.5), (-.54 + (i % 4) * .36, 1.1 - (i // 4) * .42, .19), bevel=.018, parent=g)
+    return g
+def tile(loc, size, col, rot=(0, 0, 0), emit=.45): return box((size, size * .24, size), mat(col, .28, emit=emit, coat=.5), loc, rot, bevel=size * .1)
+def monitor(loc, rot=(0, 0, 0), s=1, screen='#1c2c55', emit=.8):
+    g = group(loc, rot, s); box((3.6, .16, 2.2), mat('#23272f', .35, .5), (0, 0, 1.75), bevel=.07, parent=g); box((3.38, .03, 1.98), mat(screen, .3, emit=emit), (0, -.08, 1.75), bevel=.01, parent=g); cyl(.12, .7, mat('#8d95a3', .3, .9), (0, .08, .4), parent=g); cyl(.62, .07, mat('#8d95a3', .3, .9), (0, .05, .04), parent=g); return g
+def magnifier(loc, rot=(0, 0, 0), s=1):
+    g = group(loc, rot, s); torus(.55, .075, mat('#e2a62c', .22, 1), rot=(PI / 2, 0, 0), parent=g); cyl(.52, .03, mat('#cfeaff', .05, emit=.12, coat=1), rot=(PI / 2, 0, 0), parent=g); cyl(.1, 1.0, mat('#7c3a24', .4, coat=.6), (0, 0, -1.12), parent=g); cyl(.115, .14, mat('#e2a62c', .22, 1), (0, 0, -.66), parent=g); return g
