@@ -21,6 +21,9 @@ const reads = defineCollection({
     image: z.string().startsWith('/images/reads/'),
     shareImage: z.string().startsWith('/images/reads/'),
     imageAlt: z.string().min(20),
+    /** Optional detailed 5:4 story picture (1600x1280), shown at the top of the article instead of `image`. */
+    collage: z.string().startsWith('/images/reads/').optional(),
+    collageAlt: z.string().min(20).optional(),
     /** 'owner' when Neikoli picked or approved it, 'agent' when nobody was there. Never guess. */
     chosenBy: z.enum(['owner', 'agent']),
     score: z.number().min(0).max(10),

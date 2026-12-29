@@ -68,6 +68,8 @@ Write a Three.js scene (see `scenes/empty-stage.js`) and render it:
 - No real people, logos, copyrighted characters or fake news photos. No paid image tools, Higgsfield included, unless he says so.
 - Look at both files. Redo until the subject is clear in one second and nothing covers the headline.
 
+**Then make the detailed 5:4 story picture** with the collage studio: follow `studio/README.md`. It goes at the top of the article. The single-object picture above is still used for the newsletter card and the share card. If the studio fails twice, publish with the single-object picture and say so.
+
 ## Step 6. Check your own work
 
 Do this as if someone else wrote it. Reread the sources first, then:
