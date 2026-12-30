@@ -272,3 +272,32 @@ def monitor(loc, rot=(0, 0, 0), s=1, screen='#1c2c55', emit=.8):
     g = group(loc, rot, s); box((3.6, .16, 2.2), mat('#23272f', .35, .5), (0, 0, 1.75), bevel=.07, parent=g); box((3.38, .03, 1.98), mat(screen, .3, emit=emit), (0, -.08, 1.75), bevel=.01, parent=g); cyl(.12, .7, mat('#8d95a3', .3, .9), (0, .08, .4), parent=g); cyl(.62, .07, mat('#8d95a3', .3, .9), (0, .05, .04), parent=g); return g
 def magnifier(loc, rot=(0, 0, 0), s=1):
     g = group(loc, rot, s); torus(.55, .075, mat('#e2a62c', .22, 1), rot=(PI / 2, 0, 0), parent=g); cyl(.52, .03, mat('#cfeaff', .05, emit=.12, coat=1), rot=(PI / 2, 0, 0), parent=g); cyl(.1, 1.0, mat('#7c3a24', .4, coat=.6), (0, 0, -1.12), parent=g); cyl(.115, .14, mat('#e2a62c', .22, 1), (0, 0, -.66), parent=g); return g
+
+# ---------- added for the home robot story ----------
+def robot(loc=(0, 0, 0), rot=0, hands=((-.95, -.45, 1.75), (.95, -.35, 1.35)), s=1, body='#f6efe2', eyes='#ffd873', look=0, parent=None):
+    """Plain rounded helper robot, about 3.7 tall, blank glass face. Not any maker's design."""
+    g = group(loc, (0, 0, rot), s, parent); w = mat(body, .38, coat=.4); j = mat('#33303a', .55); gl = mat('#121118', .1, coat=1)
+    for x in (-.27, .27): box((.36, .38, 1.25), w, (x, 0, .85), bevel=.15, parent=g); box((.42, .64, .24), j, (x, -.08, .12), bevel=.09, parent=g)
+    box((1.14, .74, 1.35), w, (0, 0, 2.1), bevel=.28, parent=g, seg=10); cyl(.16, .3, j, (0, 0, 2.86), parent=g)
+    H = group((0, 0, 3.32), (0, 0, look), parent=g); box((1.0, .82, .8), w, bevel=.33, parent=H, seg=10); box((.78, .12, .46), gl, (0, -.38, 0), bevel=.055, parent=H, seg=8)
+    for x in (-.17, .17): sph(.06, mat(eyes, .3, emit=5), (x, -.44, .01), (1, .5, 1.2), parent=H)
+    for k, h in zip((-1, 1), hands):
+        a = V((k * .62, 0, 2.5)); e = V(h); m = (a + e) / 2 + V((k * .22, .1, -.12)); tube([a, m, e], .15, w, g, radii=[1.1, 1, .85]); sph(.19, w, a, parent=g); sph(.18, j, e, parent=g)
+    return g
+def broom(loc, rot=(0, 0, 0), s=1, parent=None):
+    g = group(loc, rot, s, parent); cyl(.05, 2.9, mat('#e9a23b', .5), (0, 0, 2.0), parent=g); box((.85, .28, .17), mat('#c8321c', .45, coat=.4), (0, 0, .54), bevel=.05, parent=g)
+    for i in range(24):
+        for y in (-.07, .07): cyl(.03, .48, mat('#f2c25a' if i % 2 else '#dba53c', .85), (-.38 + i * .033, y, .25), (0, (.011 * i - .127), 0), r2=.02, bevel=0, parent=g, n=8)
+    return g
+def dog(loc, rot=0, s=1, col='#c98a4b', ear='#7d4a26'):
+    """Sleeping dog curled on its side of a rug."""
+    g = group(loc, (0, 0, rot), s); c = mat(col, .85, bump=.5, scale=70); e = mat(ear, .85, bump=.4, scale=70); k = mat('#1b1512', .3, coat=.6)
+    melt([sph(1, c, (0, 0, .42), (1.05, .62, .46)), sph(1, c, (.62, -.12, .42), (.5, .52, .42)), sph(1, c, (-.62, -.05, .42), (.55, .58, .45))], c, g, .04, .01)
+    sph(.4, c, (1.12, -.42, .36), (1, .92, .82), parent=g); sph(.22, c, (1.2, -.78, .26), (.95, 1.25, .75), parent=g); sph(.075, k, (1.21, -1.05, .32), (1.2, .8, .8), parent=g)
+    for x in (.8, 1.45): sph(.2, e, (x, -.4, .42), (.45, .9, 1.25), (0, .5 if x < 1 else -.5, 0), g)
+    for x in (.98, 1.3): tube([(x - .07, -.755, .47), (x, -.79, .44), (x + .07, -.755, .47)], .017, k, g)
+    tube([(-1.0, .05, .3), (-1.3, -.35, .16), (-1.0, -.75, .13), (-.5, -.85, .13)], .1, c, g, radii=[1.2, 1, .8, .5])
+    for x in (.35, .75): tube([(x - .2, -.4, .16), (x, -.72, .12), (x + .28, -.86, .12)], .12, c, g)
+    return g
+def mug(loc, rot=(0, 0, 0), s=1, col='#e8432e', parent=None):
+    g = group(loc, rot, s, parent); m = mat(col, .3, coat=.6); cyl(.3, .66, m, (0, 0, .33), bevel=.03, parent=g); cyl(.25, .02, mat('#3a1d10', .2), (0, 0, .662), bevel=0, parent=g); torus(.18, .05, m, (.36, 0, .34), (PI / 2, 0, 0), parent=g); return g
