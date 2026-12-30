@@ -62,7 +62,7 @@ Those clips come from the people selling it. 1X hasn't published how often NEO g
 
 NEO costs $20,000 in US dollars, or $499 a month. A place in the queue takes a $200 refundable deposit, and 1X says more than 10,000 people reserved one in the first five days.
 
-The $20,000 option was sold with priority delivery, and 1X had said those buyers would go first. Instead, the first robots went to people close to the company who already had an order in. 1X hasn't said how many. Its chief executive, Bernt Børnich, says that's because the product is still at an early stage.
+The $20,000 option was sold with priority delivery, and 1X had said those buyers would go first. Instead, the first robots went to people close to the company who already had an order in. Its chief executive, Bernt Børnich, says that's because the product is still at an early stage. 1X hasn't said how many it has delivered.
 
 Approved software developers are next, from 2027. Everyone else has no date, and buyers outside the United States are told only that they'll come later. Nobody in Trinidad needs to clear a corner yet.
 
