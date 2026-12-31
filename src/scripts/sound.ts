@@ -26,8 +26,8 @@ export const SOUND = {
   musicVolume: 0.5,
   /** One knob for every click, tick and chime, 0 to 1. Keep it low. */
   uiVolume: 0.5,
-  /** Show the entry screen once per visit (browser tab session). */
-  gate: true,
+  /** Entry screen off: visitors land straight on the homepage. */
+  gate: false,
 };
 
 type Ctx = AudioContext;
@@ -264,11 +264,11 @@ export function initSound() {
 
   initGate();
 
-  // A one-time nudge toward the sound button, after the entry screen is out of the way.
+  // Arrival cue: the music button calls for attention a moment after the page loads.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shown = false;
   const nudge = () => { if (shown || A.on || document.documentElement.classList.contains('gate-open')) return; shown = true; hint(true); setTimeout(() => hint(false), 4200); };
-  addEventListener('scroll', () => { if (scrollY > innerHeight * 1.2) nudge(); }, { passive: true });
+  setTimeout(nudge, 1500);
   function hint(on: boolean) {
     document.querySelector('.snd__tip')?.classList.toggle('is-shown', on);
     if (on && !reduce && b) { b.classList.remove('is-calling'); void b.offsetWidth; b.classList.add('is-calling'); }
