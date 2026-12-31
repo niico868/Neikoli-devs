@@ -12,10 +12,11 @@ import { outcomes } from '../../data/site';
     <KineticTitle id="outcomes-title" text="A website that works as hard as you do." mode="snap" class="outcomes__title" accentLast />
     <ol class="outcomes__grid" role="list" data-reveal>
       {outcomes.map((o, i) => (
-        <li class="outcome">
-          <span class="outcome__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <li class:list={['outcome', { 'outcome--new': o.isNew }]}>
+          <p class="outcome__top"><span class="outcome__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{o.isNew && <span class="outcome__new">New</span>}{o.label && <span class="outcome__label">{o.label}</span>}</p>
           <h3 class="outcome__title">{o.title}</h3>
           <p class="outcome__body">{o.body}</p>
+          {o.note && <p class="outcome__note">{o.note} <a href="#contact">Ask what it could take off your plate <span aria-hidden="true">→</span></a></p>}
         </li>
       ))}
     </ol>
@@ -28,4 +29,20 @@ import { outcomes } from '../../data/site';
   .outcome__n { color: var(--accent); font-size: var(--step--1); font-weight: 700; font-variant-numeric: tabular-nums; }
   .outcome__title { margin: 0; font-size: var(--step-1); line-height: 1.2; }
   .outcome__body { margin: 0; color: var(--ink-2); }
+  .outcome__top { margin: 0; display: flex; align-items: center; gap: .7rem; }
+  /* The new service gets its own dark panel across the full row, under the four basics. */
+  .outcome--new { grid-column: 1 / -1; margin-top: 1rem; padding: clamp(1.4rem, 1rem + 2vw, 2.6rem); border: 0; border-radius: 14px; color: var(--paper);
+    background: radial-gradient(120% 160% at 100% 0%, #3a0a0d 0%, #141010 45%, #0d0d0d 100%); gap: .8rem; }
+  .outcome--new .outcome__n { color: #ff7a7e; }
+  .outcome--new .outcome__label { font-size: var(--step--1); color: #bdb8ae; }
+  .outcome--new .outcome__title { font-size: var(--step-2); line-height: 1.08; letter-spacing: -.01em; max-width: 22ch; }
+  .outcome--new .outcome__body { color: #d6d1c7; max-width: 62ch; }
+  .outcome__note { margin: .4rem 0 0; font-weight: 600; max-width: 62ch; }
+  .outcome__note a { color: #ff9a9d; text-underline-offset: 4px; white-space: nowrap; }
+  .outcome__new { position: relative; overflow: hidden; padding: .22em .8em; border-radius: 999px; border: 1px solid rgba(255, 122, 126, .7); color: #fff;
+    font-size: var(--step--1); font-weight: 700; box-shadow: 0 0 14px rgba(229, 60, 66, .45); }
+  .outcome__new::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%) 150% 0 / 250% 100% no-repeat; animation: new-sheen 4.5s ease-in-out infinite; }
+  @keyframes new-sheen { 0%, 55% { background-position: 150% 0; } 100% { background-position: -120% 0; } }
+  @media (max-width: 520px) { .outcome__note a { white-space: normal; } }
+  @media (prefers-reduced-motion: reduce) { .outcome__new::after { animation: none; } }
 </style>

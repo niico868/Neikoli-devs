@@ -33,17 +33,13 @@ import { clients, visitUrl } from '../../data/site';
   .clients :global(.section__label span) { color: #e0464c; }
   :global(.clients__title) { font-size: var(--step-3); margin-bottom: 2.5rem; color: var(--c-text); }
 
-  /* 3-2: six columns, top three span two each, bottom two sit centred (cols 2-3 and 4-5). */
+  /* Four clients: two by two, one column on phones. */
   .clients__grid {
     list-style: none; padding: 0; margin: clamp(1.5rem, 1rem + 2vw, 3rem) 0 0;
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(.75rem, .5rem + 1vw, 1.25rem);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.75rem, .5rem + 1vw, 1.25rem);
   }
-  .client { grid-column: span 2; }
-  .client:nth-child(4) { grid-column: 2 / span 2; }
-  .client:nth-child(5) { grid-column: 4 / span 2; }
-
   .client {
-    position: relative; overflow: hidden; aspect-ratio: 4 / 3;
+    position: relative; overflow: hidden; aspect-ratio: 16 / 10;
     background: var(--c-card); border: 1px solid var(--c-line); border-radius: 10px;
     transition: border-color .4s var(--ease-out);
   }
@@ -92,14 +88,8 @@ import { clients, visitUrl } from '../../data/site';
     .client__info { position: static; inset: auto; opacity: 1; transform: none; background: none; padding-top: 0; }
   }
 
-  @media (max-width: 900px) {
-    .clients__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .client, .client:nth-child(4) { grid-column: span 1; }
-    .client:nth-child(5) { grid-column: 1 / -1; justify-self: center; width: calc(50% - .5rem); }
-  }
   @media (max-width: 560px) {
     .clients__grid { grid-template-columns: minmax(0, 1fr); }
-    .client:nth-child(5) { grid-column: auto; width: auto; justify-self: stretch; }
   }
   @media (prefers-reduced-motion: reduce) {
     .client__logo, .client__info { transition: none; }

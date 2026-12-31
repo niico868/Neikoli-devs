@@ -23,7 +23,7 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   </div>
 </div>
 
-<!-- Music button: a tall frosted-glass pill (Nico's reference, Dec 24 2026). Built in HTML/CSS so it
+<!-- Music tab: slim glass, fixed to the right edge like a magnet on a fridge (Neikoli, Dec 31 2026). Built in HTML/CSS so it
      stays sharp at any size and the five bars can follow the music (src/scripts/sound.ts, eqTick). -->
 <button class="snd" type="button" data-snd aria-pressed="false" aria-label="Play the soundtrack">
   <span class="snd__disc" aria-hidden="true"><img src={gateLogo} alt="" width="64" height="64" loading="lazy" /></span>
@@ -32,6 +32,7 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
     <svg class="snd__play" viewBox="0 0 24 24" width="18" height="18"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.3-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
     <svg class="snd__pause" viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg>
   </span>
+  <span class="snd__dot" aria-hidden="true"></span>
   <span class="snd__lbl">Click to Play</span>
 </button>
 <div class="snd__tip" aria-hidden="true">Tap for the soundtrack</div>
@@ -91,41 +92,35 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   .gate__quiet.sr-only:focus-visible { position: static !important; width: auto; height: auto; margin: 0; clip: auto; clip-path: none; overflow: visible; white-space: nowrap; }
   .gate__logo:focus-visible, .gate__quiet:focus-visible { outline: 2px solid #e8304a; outline-offset: 4px; }
 
-  /* Music button: a tall frosted-glass pill on the right edge, after Nico's reference image. */
+  /* Music tab: semi-transparent glass, flush with the right edge at every size. It sits a little
+     below the middle, clear of the menu (top) and the assistant (bottom right). */
   .snd {
-    --glass: rgba(236, 243, 250, .55); --edge: rgba(255, 255, 255, .85); --blue: #1aa3ff; --blue-2: #0a6fe0;
-    position: fixed; right: clamp(.5rem, 1.2vw, 1rem); top: 50%; transform: translateY(-50%); z-index: 80;
-    display: flex; flex-direction: column; align-items: center; gap: .85rem;
-    width: 4.3rem; padding: .5rem .5rem 1.1rem; border-radius: 999px; cursor: pointer;
-    color: #fff; font: 600 .8rem/1 var(--font-body);
-    background:
-      linear-gradient(115deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .25) 100%),
-      linear-gradient(180deg, rgba(222, 232, 242, .7), rgba(160, 186, 212, .62));
-    -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
-    border: 1px solid var(--edge);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -10px 24px rgba(120, 170, 220, .25),
-      0 0 0 1px rgba(120, 200, 255, .35), 0 0 18px rgba(90, 190, 255, .35), 0 14px 34px rgba(1, 26, 52, .22);
-    transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
+    --blue: #1aa3ff; --blue-2: #0a6fe0;
+    position: fixed; right: 0; top: 58%; transform: translateY(-50%); transform-origin: 100% 50%; z-index: 55;
+    display: flex; flex-direction: column; align-items: center; gap: .6rem;
+    width: 3rem; padding: .7rem .3rem .8rem; border-radius: 1rem 0 0 1rem; cursor: pointer;
+    color: #011a34; font: 600 .8rem/1 var(--font-body);
+    background: linear-gradient(115deg, rgba(255, 255, 255, .74), rgba(222, 235, 248, .56) 45%, rgba(255, 255, 255, .64));
+    -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, .8); border-right: 0;
+    /* The dark line on the right is where the tab grips the edge. */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset -3px 0 5px -2px rgba(1, 26, 52, .35), 0 0 0 1px rgba(1, 26, 52, .08), -6px 10px 24px rgba(1, 26, 52, .2);
+    transition: width .35s var(--ease-out), box-shadow .35s var(--ease-out);
   }
-  .snd:hover { transform: translateY(-50%) scale(1.04); box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -10px 24px rgba(120, 170, 220, .25),
-      0 0 0 1px rgba(120, 200, 255, .6), 0 0 30px rgba(90, 190, 255, .55), 0 18px 40px rgba(1, 26, 52, .26); }
-  .snd:active { transform: translateY(-50%) scale(.98); }
-  .snd:focus-visible { outline: 2px solid var(--blue-2); outline-offset: 4px; }
-  /* The logo sits in a raised glass disc. */
-  .snd__disc {
-    width: 3.3rem; height: 3.3rem; border-radius: 50%; display: grid; place-items: center; flex: none;
-    background: radial-gradient(circle at 35% 30%, #fff 0%, #f1f5f9 55%, #dfe7ef 100%);
-    box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(1, 26, 52, .12), 0 0 0 4px rgba(255, 255, 255, .35), 0 4px 10px rgba(1, 26, 52, .18);
-    transition: box-shadow .4s;
-  }
-  .snd__disc img { width: 82%; height: 82%; object-fit: contain; }
-  .snd.is-on .snd__disc { box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(1, 26, 52, .12), 0 0 0 4px rgba(26, 163, 255, .35), 0 0 16px rgba(26, 163, 255, .55); }
+  .snd:hover { width: 3.4rem; }
+  .snd:focus-visible { outline: 2px solid var(--blue-2); outline-offset: 3px; }
+  /* Just the navy logo on the glass, no disc. A faint light edge keeps it readable over dark sections. */
+  .snd__disc { width: 2.1rem; height: 2.1rem; flex: none; }
+  .snd__disc img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .85)); }
+  /* Notification dot: "there's something here". Gone for good once the music has been played. */
+  .snd__dot { position: absolute; top: -.3rem; left: -.3rem; width: .8rem; height: .8rem; border-radius: 50%; background: #e8304a; border: 2px solid #fff; }
+  .snd__dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #e8304a; animation: snd-dot 2.4s var(--ease-out) infinite; }
+  @keyframes snd-dot { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(2.4); opacity: 0; } }
+  .snd.is-used .snd__dot { display: none; }
   /* Five glowing blue bars. Playing: heights follow the music (--lvl from sound.ts). Paused: a slow sway. */
-  .snd__eq { display: flex; gap: .2rem; align-items: center; height: 2rem; }
+  .snd__eq { display: flex; gap: .15rem; align-items: center; height: 1.6rem; }
   .snd__eq i {
-    --lvl: .5; width: .3rem; height: 100%; border-radius: 999px; transform: scaleY(var(--lvl)); transform-origin: 50% 50%;
+    --lvl: .5; width: .22rem; height: 100%; border-radius: 999px; transform: scaleY(var(--lvl)); transform-origin: 50% 50%;
     background: linear-gradient(180deg, #7fd3ff, var(--blue) 45%, var(--blue-2));
     box-shadow: 0 0 6px rgba(26, 163, 255, .85), 0 0 14px rgba(26, 163, 255, .45);
     animation: snd-idle 2.4s ease-in-out infinite; transition: transform .08s linear;
@@ -135,10 +130,10 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   .snd__eq i:nth-child(5) { --lvl: .42; animation-delay: -1.8s; }
   .snd.is-on .snd__eq i { animation: none; }
   @keyframes snd-idle { 0%, 100% { transform: scaleY(calc(var(--lvl) * .75)); } 50% { transform: scaleY(var(--lvl)); } }
-  .snd__cue { display: grid; place-items: center; filter: drop-shadow(0 1px 2px rgba(1, 26, 52, .35)); }
+  .snd__cue { display: grid; place-items: center; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .9)); }
   .snd__pause, .snd.is-on .snd__play { display: none; }
   .snd.is-on .snd__pause { display: block; }
-  .snd__lbl { writing-mode: vertical-rl; white-space: nowrap; font-size: .95rem; font-weight: 500; letter-spacing: .04em; text-shadow: 0 1px 3px rgba(1, 26, 52, .4); }
+  .snd__lbl { writing-mode: vertical-rl; white-space: nowrap; font-size: .85rem; font-weight: 600; text-shadow: 0 0 4px rgba(255, 255, 255, .9); }
   /* Soft sheen that sweeps the glass now and then, so the button reads as something to press. */
   .snd::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
@@ -150,28 +145,23 @@ const gateLogo = '/images/brand/nexus-forge-gate.webp';
   .snd.is-calling::before { animation: snd-ring 1.8s var(--ease-out) 3; }
   @keyframes snd-ring { 0% { box-shadow: 0 0 0 0 rgba(26, 163, 255, .6); } 100% { box-shadow: 0 0 0 16px rgba(26, 163, 255, 0); } }
   .snd__tip {
-    position: fixed; right: 5.6rem; top: 50%; z-index: 80; transform: translate(10px, -50%);
+    position: fixed; right: 3.9rem; top: 58%; z-index: 55; transform: translate(10px, -50%);
     background: var(--ink); color: var(--paper); padding: .55rem .8rem; border-radius: 6px; font-size: .85rem; white-space: nowrap;
     opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s var(--ease-out);
   }
   .snd__tip.is-shown { opacity: 1; transform: translate(0, -50%); }
   :global(html.gate-open) .snd, :global(html.gate-open) .snd__tip { visibility: hidden; }
-  /* Phones: the right edge holds content, so the button becomes a round chip bottom-left
-     (the assistant sits bottom-right). */
-  @media (max-width: 600px) {
-    .snd {
-      top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); left: .9rem; right: auto; transform: none;
-      flex-direction: row; gap: .55rem; width: auto; height: 3.2rem; padding: .3rem .9rem .3rem .3rem;
-    }
-    .snd:hover { transform: none; } .snd:active { transform: scale(.97); }
-    .snd__disc { width: 2.6rem; height: 2.6rem; }
-    .snd__eq { height: 1.5rem; gap: .16rem; } .snd__eq i { width: .24rem; }
+  /* The open chat covers this edge on phones, so the tab steps aside. */
+  :global(body:has([data-asst-panel]:not([hidden]))) .snd { visibility: hidden; }
+  @media (max-width: 760px) {
+    .snd { width: 2.75rem; padding: .55rem .2rem .6rem; gap: .45rem; border-radius: .9rem 0 0 .9rem; }
+    .snd__disc { width: 1.7rem; height: 1.7rem; }
+    .snd__eq { height: 1.2rem; gap: .12rem; } .snd__eq i { width: .18rem; }
+    .snd__cue svg { width: 15px; height: 15px; }
     .snd__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .snd__tip { top: auto; right: auto; left: .9rem; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 3.8rem); transform: translateY(8px); }
-    .snd__tip.is-shown { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .gate__logo::before, .gate__ring::after, .gate__pulse, .snd__eq i, .snd::after, .snd.is-calling::before { animation: none; }
+    .gate__logo::before, .gate__ring::after, .gate__pulse, .snd__eq i, .snd::after, .snd__dot::after, .snd.is-calling::before { animation: none; }
   }
 </style>
 

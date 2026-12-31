@@ -10,6 +10,7 @@ minutes: 4
 image: /images/reads/couch-drum-kit.jpg
 shareImage: /images/reads/couch-drum-kit-share.jpg
 imageAlt: "A young man on a stool drums on a grey living-room sofa with wooden sticks while glowing neon pad outlines labelled crash, ride, hi-hat and toms sit on each cushion, and two lit kick pads rest under his bare feet"
+tags: ['sofa drums', 'drum kit', 'computer vision', 'transient detection', 'javpixel art', 'audio latency']
 chosenBy: owner
 score: 9.0
 sources:

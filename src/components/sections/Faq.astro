@@ -10,7 +10,7 @@ import { faqs } from '../../data/site';
 <section id="faq" class="section faq" aria-labelledby="faq-title">
   <div class="wrap faq__grid">
     <div class="faq__head">
-      <p class="section__label"><span>09</span> / Common Questions</p>
+      <p class="section__label"><span>09</span> / Common questions</p>
       <KineticTitle id="faq-title" text="Questions you may have." mode="snap" class="faq__title" />
       <p class="faq__aside">Something else on your mind? <a href="#contact">Ask me directly</a>, or try the assistant in the corner.</p>
     </div>
@@ -24,6 +24,18 @@ import { faqs } from '../../data/site';
     </div>
   </div>
 </section>
+<script>
+  // A link to #common-questions (from Prices) opens that answer, not just scrolls to it.
+  const openAnswer = () => {
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  };
+  openAnswer();
+  addEventListener('hashchange', openAnswer);
+  document.querySelectorAll('a[href="#common-questions"]').forEach((a) => a.addEventListener('click', () => {
+    (document.getElementById('common-questions') as HTMLDetailsElement).open = true;
+  }));
+</script>
 <style>
   .faq__grid { display: grid; gap: 2rem clamp(2rem, 5vw, 5rem); grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) { .faq__grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; } }
@@ -34,7 +46,7 @@ import { faqs } from '../../data/site';
   .faq__aside { color: var(--ink-2); margin: 1.25rem 0 0; max-width: 32ch; font-size: var(--step--1); }
   .faq__aside a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
   .faq__list { border-top: 2px solid var(--ink); }
-  .qa { border-bottom: 1px solid var(--line); }
+  .qa { scroll-margin-top: 6rem; border-bottom: 1px solid var(--line); }
   .qa summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; font-weight: 600; font-size: var(--step-0); line-height: 1.35; }
   .qa summary::-webkit-details-marker { display: none; }
   .qa summary:hover span { color: var(--accent); }

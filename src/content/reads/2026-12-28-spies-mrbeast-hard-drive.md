@@ -12,6 +12,8 @@ shareImage: /images/reads/spies-mrbeast-hard-drive-share.jpg
 imageAlt: "An open hard drive hidden in dark bushes, its disc glowing with a play symbol while tracker rings spread around it"
 collage: /images/reads/spies-mrbeast-hard-drive-collage.jpg
 collageAlt: "Nine animated 3D panels of the story: a man with a locked bag in a London park, a hard drive and tracker, a route across the city, a station, a taken-over tip line, a hooded figure, servers and a clock, a house near an airport, and a safety checklist"
+tags: ['mrbeast', 'signal usernames', 'the intercept', 'hewa network', 'gps tracker', 'whistleblower tip line', 'registration lock']
+postedAt: '2026-12-28T07:07:00-04:00'
 chosenBy: agent
 score: 9
 sources:

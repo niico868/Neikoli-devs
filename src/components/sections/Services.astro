@@ -7,7 +7,9 @@ const M = metaAdsRates;
   <div class="wrap">
     <p class="section__label"><span>06</span> / Prices</p>
     <KineticTitle id="services-title" text="Prices, out in the open." mode="snap" class="services__title" accentLast />
-    <p class="services__intro">Three base website packages for businesses in Trinidad and Tobago, priced in TT dollars. They're a starting point: every package can be customized, and the price changes with what your business needs. Every one includes setting you up on Google. Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
+    <p class="services__intro">Three base website packages for businesses in Trinidad and Tobago, priced in TT dollars. They're a starting point: every package can be customized, and the price changes with what your business needs. Every one includes setting you up on Google.</p>
+    <p class="services__why"><a href="#common-questions">There's a reason we cost more than a quick AI-made website.</a> Looking good is the easy part now. You're investing in a site that's secure, easy to find, kept up to date and built to keep bringing in business.</p>
+    <p class="services__pick">Not sure which fits? <a href="#contact">Tell me what you need</a> and I'll recommend one.</p>
 
     <div class="pkgs">
       {packages.map((p, i) => (
@@ -121,7 +123,10 @@ const M = metaAdsRates;
 </section>
 <style>
   :global(.services__title) { font-size: var(--step-3); max-width: 14ch; }
-  .services__intro { color: var(--ink-2); max-width: 56ch; margin: 1.2rem 0 2.5rem; }
+  .services__intro { color: var(--ink-2); max-width: 56ch; margin: 1.2rem 0 1rem; }
+  .services__why { max-width: 56ch; margin: 0 0 1rem; }
+  .services__why a { font-weight: 700; color: var(--accent); text-underline-offset: 4px; }
+  .services__pick { color: var(--ink-2); margin: 0 0 2.5rem; }
   .pkgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem; margin-bottom: 4rem; align-items: stretch; }
   .pkg { border: 1.5px solid var(--ink); border-radius: 6px; padding: 1.6rem; display: flex; flex-direction: column; gap: 1rem; background: var(--paper); }
   .pkg--top { background: var(--ink); color: var(--paper); }

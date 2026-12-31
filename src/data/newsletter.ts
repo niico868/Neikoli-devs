@@ -17,9 +17,9 @@ export const newsletterPage = {
   // Nico, Dec 31 2026: the page is headed Daily Read; the sign-up pitch sits under today's read.
   h1: 'Daily Read',
   lede: 'One story worth your time each weekday on technology and what it means for the rest of us.',
-  signup: 'One email a week with what I learned building websites and running businesses, in plain language, so you can use it in yours.',
+  signup: 'One email a week with what I learned building websites and running businesses, in plain language, so you can use it in yours. Plus new ideas shaking up industries, the tech news that matters, and where I think tech and AI are heading.',
   cta: 'Send me the next edition',
-  whatsIn: 'Innovations you may have missed in tech and AI, how everyday people can use AI tools for everyday things, and the interesting projects we\'re building at',
+  whatsIn: 'The innovations you may have missed while tech and AI move this fast, how everyday people can use AI for everyday things, and the interesting projects we\'re working on at',
 };
 
 /**

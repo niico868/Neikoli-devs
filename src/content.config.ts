@@ -24,12 +24,14 @@ const reads = defineCollection({
     /** Optional detailed 5:4 story picture (1600x1280), shown at the top of the article instead of `image`. */
     collage: z.string().startsWith('/images/reads/').optional(),
     collageAlt: z.string().min(20).optional(),
-    /** 'owner' when Neikoli picked or approved it, 'agent' when nobody was there. Never guess. */
     /**
      * 5 to 8 search tags, lowercase, specific to this read (e.g. 'pagefind', 'wall printer',
      * 'ai receptionist'). No generic words like 'technology'. Used by search on /daily-reads.
      */
     tags: z.array(z.string().regex(/^[a-z0-9][a-z0-9 .+-]*$/)).min(5).max(8).optional(),
+    /** When it went live, with the Trinidad offset, e.g. '2026-12-29T14:03:00-04:00'. Shown beside the date. Never guess. */
+    postedAt: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d-04:00$/).optional(),
+    /** 'owner' when Neikoli picked or approved it, 'agent' when nobody was there. Never guess. */
     chosenBy: z.enum(['owner', 'agent']),
     score: z.number().min(0).max(10),
     sources: z.array(z.object({ name: z.string(), url: z.string().url() })).min(2),

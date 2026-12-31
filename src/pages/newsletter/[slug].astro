@@ -2,6 +2,7 @@
 /** /newsletter/<slug>: one daily read. Content: src/content/reads/*.md. */
 import { render } from 'astro:content';
 import Page from '../../layouts/Page.astro';
+import HeartButton from '../../components/HeartButton.astro';
 import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { getReads, readPath, longDate } from '../../data/reads';
 import { abs } from '../../data/seo';
@@ -49,6 +50,7 @@ const article = {
       <figcaption>Illustration made for this article.</figcaption>
     </figure>
     <div class="rd__body"><Content /></div>
+    <p class="rd__heart">Enjoyed it? <HeartButton slug={r.slug} /></p>
     <aside class="rd__src" aria-labelledby="rd-src">
       <h2 id="rd-src">Sources</h2>
       <ul>{r.sources.map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.name}</a></li>)}</ul>
@@ -61,6 +63,7 @@ const article = {
   </section>
 </Page>
 <style>
+  .rd__heart { display: flex; align-items: center; gap: .6rem; max-width: 42rem; margin: 2rem auto; font-weight: 600; }
   .rd { margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
   .rd__head { max-width: 56rem; }
   .rd__meta { color: var(--accent); font-weight: 600; font-size: var(--step--1); margin: 0 0 1rem; }

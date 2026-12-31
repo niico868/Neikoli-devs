@@ -3,6 +3,7 @@
  * Serves the static Astro build (ASSETS) and two API routes:
  *   POST /api/chat  ->  Neikoli's assistant, streamed back as plain text.
  *   POST /api/lead  ->  saves a contact-form enquiry and emails Nico (see leads.ts).
+ *   GET/POST /api/hearts -> hearts on daily reads (see hearts.ts).
  *   POST /api/subscribe -> adds a newsletter sign-up to MailerLite (see newsletter.ts).
  *
  * Which AI answers:
@@ -14,6 +15,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { SYSTEM_PROMPT } from './knowledge';
 import { handleLead, type LeadEnv } from './leads';
+import { handleHearts } from './hearts';
 import { handleSubscribe, type NewsletterEnv } from './newsletter';
 
 interface Env extends LeadEnv, NewsletterEnv {
@@ -44,6 +46,13 @@ export default {
       const origin = request.headers.get('Origin');
       if (!origin || !isAllowedOrigin(origin, request.url)) return json({ ok: false, error: 'not_allowed' }, 403);
       return handleSubscribe(request, env);
+    }
+    if (url.pathname === '/api/hearts') {
+      if (request.method === 'POST') {
+        const origin = request.headers.get('Origin');
+        if (!origin || !isAllowedOrigin(origin, request.url)) return json({ ok: false, error: 'not_allowed' }, 403);
+      } else if (request.method !== 'GET') return json({ error: 'Use GET or POST.' }, 405);
+      return handleHearts(request, env);
     }
     if (url.pathname === '/api/chat') {
       if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405);

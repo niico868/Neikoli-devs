@@ -1,0 +1,89 @@
+---
+/**
+ * Phone section guide, bottom left (Neikoli, Dec 31 2026). Two lines: the section you're in
+ * (dark) and the next one (lighter), with an arrow beside the one you can jump to.
+ *  - Hidden over the hero, where it would cover the Get a price button.
+ *  - A section becomes the main line as soon as 10% of the screen shows it.
+ *  - The last section waits until it fills half the screen. Then the lines swap weight and the
+ *    arrow snaps up to the section before it, pointing up.
+ * Add or rename a section here when it changes on the page.
+ */
+const items = [
+  { id: 'top', n: '', name: 'Home' },
+  { id: 'what-you-get', n: '01', name: 'What you get' },
+  { id: 'work', n: '02', name: 'My work' },
+  { id: 'clients', n: '03', name: 'Clients' },
+  { id: 'smugglers-paradise', n: '04', name: 'My own brand' },
+  { id: 'how-it-works', n: '05', name: 'How it works' },
+  { id: 'services', n: '06', name: 'Prices' },
+  { id: 'about', n: '07', name: 'About' },
+  { id: 'newsletter', n: '08', name: 'Newsletter' },
+  { id: 'faq', n: '09', name: 'Common questions' },
+  { id: 'contact', n: '10', name: "Let's talk" },
+];
+---
+<nav class="snav" aria-label="Page sections" data-snav data-items={JSON.stringify(items)} hidden>
+  <a class="snav__row" data-row href="#top"><b></b><span></span></a>
+  <a class="snav__row" data-row href="#what-you-get"><b></b><span></span></a>
+  <i class="snav__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 3h6v9h5l-8 9-8-9h5z" fill="currentColor" /></svg></i>
+</nav>
+<style>
+  .snav { display: none; }
+  @media (max-width: 760px) {
+    .snav:not([hidden]) {
+      --row: 1.75rem;
+      position: fixed; left: .7rem; bottom: calc(.8rem + env(safe-area-inset-bottom)); z-index: 50; display: block;
+      width: 10.6rem; padding: .2rem .3rem .2rem .7rem; border-radius: .9rem;
+      background: rgba(244, 241, 234, .84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, .7); box-shadow: 0 0 0 1px rgba(17, 17, 17, .07), 0 8px 22px rgba(17, 17, 17, .16);
+    }
+  }
+  .snav__row { display: flex; align-items: center; gap: .4rem; height: var(--row); padding-right: 1.7rem; text-decoration: none; white-space: nowrap; color: #6a655e; font-size: .74rem; font-weight: 500; transition: color .3s; }
+  .snav__row b { font-size: .66rem; font-variant-numeric: tabular-nums; } .snav__row b:empty { display: none; }
+  .snav__row[aria-current] { color: var(--ink); font-weight: 700; font-size: .8rem; }
+  .snav__row[aria-current] b { color: var(--accent); }
+  .snav__row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: .5rem; }
+  /* The arrow rides on the line you'd jump to. The overshoot in the curve is the magnetic snap. */
+  .snav__arrow { position: absolute; right: .35rem; top: .2rem; width: var(--row); height: var(--row); display: grid; place-items: center; color: var(--accent); pointer-events: none;
+    transform: translateY(var(--row)); transition: transform .42s cubic-bezier(.3, 1.9, .5, 1); }
+  .snav__arrow svg { position: relative; transition: transform .42s cubic-bezier(.3, 1.9, .5, 1); }
+  .snav__arrow::before { content: ''; position: absolute; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--accent); animation: snav-pulse 2s ease-out infinite; }
+  .snav.is-end .snav__arrow { transform: translateY(0); }
+  .snav.is-end .snav__arrow svg { transform: rotate(180deg); }
+  @keyframes snav-pulse { 0% { transform: scale(.6); opacity: .4; } 80%, 100% { transform: scale(1.5); opacity: 0; } }
+  :global(body:has([data-asst-panel]:not([hidden]))) .snav { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { .snav__arrow, .snav__arrow svg { transition: none; } .snav__arrow::before { animation: none; opacity: .18; } }
+</style>
+<script>
+  import { scrollToTarget } from '../scripts/motion';
+  const nav = document.querySelector<HTMLElement>('[data-snav]');
+  if (nav) {
+    const items = (JSON.parse(nav.dataset.items!) as { id: string; n: string; name: string }[]).filter((x) => document.getElementById(x.id));
+    const els = items.map((x) => document.getElementById(x.id)!);
+    const rows = Array.from(nav.querySelectorAll<HTMLAnchorElement>('[data-row]'));
+    const last = items.length - 1;
+    let state = '';
+    const update = () => {
+      const h = innerHeight;
+      let at = 0;
+      // The furthest section showing at least 10% of the screen; the last one needs 50%.
+      els.forEach((el, i) => { if (el.getBoundingClientRect().top <= h * (i === last ? 0.5 : 0.9)) at = i; });
+      const end = at === last, top = end ? last - 1 : at;
+      const key = `${top}${end}`;
+      if (key === state) return;
+      state = key;
+      nav.classList.toggle('is-end', end);
+      nav.hidden = at === 0;
+      rows.forEach((r, i) => {
+        const x = items[top + i], here = (i === 1) === end;
+        r.href = `#${x.id}`; r.children[0].textContent = x.n; r.children[1].textContent = x.name;
+        if (here) r.setAttribute('aria-current', 'location'); else r.removeAttribute('aria-current');
+      });
+    };
+    rows.forEach((r) => r.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); scrollToTarget(r.getAttribute('href')!); }));
+    let queued = false;
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+    update();
+  }
+</script>

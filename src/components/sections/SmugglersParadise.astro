@@ -35,7 +35,8 @@ const panels = [
   <div class="sp__pin" data-sp-pin>
     <div class="sp__head">
       <p class="section__label sp__label"><span>04</span> / My own brand</p>
-      <KineticTitle id="sp-title" text="Smuggler's Paradise" mode="wave" class="sp__title" />
+      <KineticTitle id="sp-title" text="Smug Para" mode="wave" class="sp__title" />
+      <p class="sp__sub"><strong>The first website I ever built for my own business: an online store for my streetwear brand, Smuggler's Paradise.</strong> Whatever you sell, you get what it taught me: five years of building a cult brand, in the hands of the person building your site.</p>
     </div>
     <div class="sp__marquee" aria-hidden="true" data-sp-marquee>
       <div class="sp__marquee-track display">
@@ -76,6 +77,8 @@ const panels = [
   .sp__label { color: rgba(244, 241, 234, .6); }
   :global(.sp__title) { font-size: clamp(1.8rem, min(7vw, 8.5vh), 6.5rem); line-height: .95; }
   :global(.sp__title .kt__ch:nth-child(odd)) { color: var(--paper); }
+  .sp__sub { margin: .7rem 0 0; max-width: 68ch; font-size: var(--step--1); line-height: 1.45; color: rgba(244, 241, 234, .75); }
+  .sp__sub strong { color: var(--paper); }
   .sp__marquee { overflow: hidden; border-block: 1px solid rgba(244, 241, 234, .2); padding: .5rem 0; }
   .sp__marquee-track { display: flex; width: max-content; gap: 2rem; font-size: clamp(1rem, 2.2vw, 1.6rem); color: var(--accent); white-space: nowrap; will-change: transform; }
   .sp__marquee-track span { display: inline-flex; gap: 2rem; }
