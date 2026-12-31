@@ -12,6 +12,9 @@ import { builds, groups, buildsPage, buildPath } from './builds';
 import { industries, industriesPage, industryPath } from './industries';
 import { newsletterPage } from './newsletter';
 
+/** A published daily read, as passed in by the llms routes (they load the content collection). */
+export interface DailyRead { slug: string; title: string; dek: string; date: Date }
+
 /** Ends a sentence that may or may not already have a full stop. */
 const dot = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
 
@@ -19,7 +22,7 @@ const href = (name: string) => contact.avenues.find((a) => a.name === name)?.hre
 const email = href('Email').replace('mailto:', '');
 const whatsapp = contact.avenues.find((a) => a.name === 'WhatsApp')?.line.split('·')[0].trim() ?? '';
 
-export function buildLlms(full: boolean) {
+export function buildLlms(full: boolean, reads: DailyRead[] = []) {
   const out: string[] = [];
   out.push(`# ${SEO.name}`);
   out.push('');
@@ -85,7 +88,15 @@ export function buildLlms(full: boolean) {
 
   out.push(`- [Industries](${SEO.url}${industriesPage.path}): what a website does for each industry Nico focuses on.`);
   out.push(`- [Newsletter](${SEO.url}${newsletterPage.path}): a free weekly email for business owners on AI tools, website and marketing tips, tutorials and new builds.`);
+  out.push(`- [Daily reads](${SEO.url}/daily-reads): every daily read, one story each weekday on technology and what it means for the rest of us.`);
   out.push('');
+
+  if (reads.length) {
+    out.push('## Daily reads');
+    out.push('');
+    for (const r of reads) out.push(`- [${r.title}](${SEO.url}/newsletter/${r.slug}): ${r.date.toISOString().slice(0, 10)}. ${dot(r.dek)}`);
+    out.push('');
+  }
 
   out.push('## Industries');
   out.push('');
