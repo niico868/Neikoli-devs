@@ -276,7 +276,7 @@ export const industryCards: IndustryCard[] = [
     fix: 'Online booking that runs 24/7, automatic reminders that cut no-shows, and a client account that tracks visits and rewards.',
     tag: 'Results-oriented',
     href: '/builds/melt-elite-aesthetics',
-    example: 'Melt Aways',
+    example: 'Melt Elite Aesthetics',
   },
 ];
 
