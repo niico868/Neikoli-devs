@@ -26,7 +26,7 @@ export const SEO = {
    * and as the text in WhatsApp, Facebook and LinkedIn link previews.
    */
   description:
-    'Custom websites, online stores and booking dashboards for businesses in Trinidad and Tobago. Clear prices from TT$4,500. Built by Neikoli Builds.',
+    'Custom websites, online stores and booking dashboards for businesses in Trinidad and Tobago. Clear prices from TT$3,500. Built by Neikoli Builds.',
 
   /** Social share picture: exactly 1200 x 630, under 300 KB. Regenerate with `npm run og`. */
   image: '/images/og/default.jpg',
