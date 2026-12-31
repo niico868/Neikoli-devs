@@ -10,15 +10,15 @@ import { faqs } from '../../data/site';
 <section id="faq" class="section faq" aria-labelledby="faq-title">
   <div class="wrap faq__grid">
     <div class="faq__head">
-      <p class="section__label"><span>09</span> / Questions</p>
-      <KineticTitle id="faq-title" text="Good questions to ask." mode="snap" class="faq__title" />
+      <p class="section__label"><span>09</span> / Common Questions</p>
+      <KineticTitle id="faq-title" text="Questions you may have." mode="snap" class="faq__title" />
       <p class="faq__aside">Something else on your mind? <a href="#contact">Ask me directly</a>, or try the assistant in the corner.</p>
     </div>
     <div class="faq__list" data-reveal>
-      {faqs.map((f) => (
-        <details class="qa">
+      {faqs.map((f, i) => (
+        <details class="qa" id={i === 0 ? 'common-questions' : undefined}>
           <summary><span>{f.q}</span><i aria-hidden="true"></i></summary>
-          <p>{f.a}</p>
+          {f.a.split('\n\n').map((para) => <p>{para}</p>)}
         </details>
       ))}
     </div>
@@ -43,6 +43,6 @@ import { faqs } from '../../data/site';
   .qa i::before, .qa i::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: var(--accent); transition: transform .3s var(--ease-out); }
   .qa i::after { transform: rotate(90deg); }
   .qa[open] i::after { transform: rotate(0deg); }
-  .qa p { margin: 0 0 1.2rem; color: var(--ink-2); max-width: 60ch; font-size: var(--step--1); line-height: 1.6; }
+  .qa p { margin: 0 0 1rem; color: var(--ink-2); max-width: 60ch; font-size: var(--step--1); line-height: 1.6; }
   @media (prefers-reduced-motion: reduce) { .qa i::before, .qa i::after { transition: none; } }
 </style>

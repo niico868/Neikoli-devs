@@ -14,10 +14,20 @@ export const newsletterPage = {
   path: '/newsletter',
   title: 'Free Weekly Newsletter for Business Owners | Neikoli',
   description: 'A free weekly email for business owners in Trinidad and Tobago: AI tools, website and marketing tips, honest caveats, tutorials and news on new builds.',
-  h1: 'The Neikoli newsletter',
-  lede: 'One email a week with what I learn building websites and running businesses, in plain language, so you can use it in yours.',
-  cadence: 'Every week. Free. Unsubscribe in one click.',
+  // Nico, Dec 31 2026: the page is headed Daily Read; the sign-up pitch sits under today's read.
+  h1: 'Daily Read',
+  lede: 'One story worth your time each weekday on technology and what it means for the rest of us.',
+  signup: 'One email a week with what I learned building websites and running businesses, in plain language, so you can use it in yours.',
+  cta: 'Send me the next edition',
+  whatsIn: 'Innovations you may have missed in tech and AI, how everyday people can use AI tools for everyday things, and the interesting projects we\'re building at',
 };
+
+/**
+ * The studio name used in the newsletter copy ("the developer behind ___"). Nico typed
+ * "Neikoli Builds" on Dec 31 2026 and is confirming it; until then it stays as the site's
+ * current name. Change it here and both newsletter lines follow.
+ */
+export const studioName = 'Neikoli';
 
 /** What each issue covers. */
 export const covers = [

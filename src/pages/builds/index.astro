@@ -63,7 +63,21 @@ const list = {
       <h2 id="tools-title" class="b-group__title">Tools and prompts</h2>
       <p class="b-group__intro">The tools, AI prompts and small apps I use to build faster. Free ones will link to their code so you can copy them. Paid ones will be clearly marked. Prompts show the first part here; the rest unlocks when you join the newsletter.</p>
     </div>
-    <p class="b-soon">The first tools and prompts are being prepared. They will appear here as they are ready.</p>
+    <!-- Nico, Dec 31 2026: the first tool. Sponsor breakdown and the brand's Etsy, Instagram and TikTok links go in the sponsor block once Nico sends them. -->
+    <article class="b-tool" aria-labelledby="planner-title">
+      <div class="b-tool__head">
+        <h3 id="planner-title" class="b-tool__title">2027 Yearly Planner</h3>
+        <p class="b-tool__sub">Visit, use and download the planner for free. It works completely offline.</p>
+        <a class="btn b-tool__go" href="https://planner.neikoli.com" target="_blank" rel="noopener">Open the planner</a>
+      </div>
+      <div class="b-tool__body">
+        <p>Your 2027 planner is free to visit, use and download, and it runs fully offline once it's loaded. Plan the year on your own device. Your planner data never leaves your device. Your goals and finances are yours alone.</p>
+        <p>That also means your history is in your hands. Save your planner as a downloadable file. The planner can save automatically each day into a folder you choose. Use the same file name each time to overwrite the last save, or keep dated backups if you want to look back at an earlier day.</p>
+        <p>Think of the website as a desk and your saved file as your notebook. If you open the site on another device, you get a blank desk. Upload your saved file through the settings panel and your planner comes back exactly as you left it.</p>
+        <p class="b-tool__sponsor">Built in a paid partnership with a Miami-based jewelry brand, branded for its ideal customer: women who love accessories, whimsy and the girly-girl aesthetic.</p>
+      </div>
+    </article>
+    <p class="b-note">Companies that want a custom program or tool built for their niche and core customers: <a href="/#contact">let's talk</a>. We build fun, interactive tools that people actually want to use.</p>
   </section>
 </Page>
 
@@ -81,5 +95,12 @@ const list = {
   .b-group__intro { margin: 0; color: var(--ink-2); max-width: 52ch; }
   @media (max-width: 760px) { .b-group__head { grid-template-columns: 1fr; } }
 
-  .b-soon { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 60ch; }
+  .b-tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.2rem 3rem; padding: clamp(1.4rem, 1rem + 1.5vw, 2.2rem); border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--paper) 80%, transparent); }
+  .b-tool__title { font-size: var(--step-1); margin: 0 0 .6rem; line-height: 1.15; }
+  .b-tool__sub { margin: 0 0 1.4rem; font-weight: 600; max-width: 34ch; }
+  .b-tool__body p { margin: 0 0 1rem; color: var(--ink-2); max-width: 60ch; }
+  .b-tool__body .b-tool__sponsor { margin: 1.4rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink); }
+  .b-note { margin: clamp(2.5rem, 2rem + 2vw, 4rem) 0 0; padding: 1.2rem 1.4rem; border-left: 3px solid var(--accent); max-width: 62ch; }
+  .b-note a { color: var(--accent); font-weight: 600; }
+  @media (max-width: 760px) { .b-tool { grid-template-columns: 1fr; } }
 </style>

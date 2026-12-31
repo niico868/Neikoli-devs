@@ -1,13 +1,19 @@
 ---
-/** /newsletter: what the weekly email is, a sign-up box, and past issues. Content: src/data/newsletter.ts. */
+/**
+ * /newsletter, headed Daily Read (Nico, Dec 31 2026), top to bottom: today's read, the sign-up,
+ * What's in it (dropdowns), Who writes it, and the three reads before today's with a See all link
+ * to /daily-reads. Content: src/data/newsletter.ts and src/content/reads.
+ */
 import Page from '../layouts/Page.astro';
 import NewsletterSignup from '../components/NewsletterSignup.astro';
-import { newsletterPage as P, covers, issues } from '../data/newsletter';
+import { newsletterPage as P, covers, studioName } from '../data/newsletter';
 import { abs } from '../data/seo';
 import { SCHEMA_ID } from '../data/schema';
 import { getReads, readPath, longDate } from '../data/reads';
 
 const reads = await getReads();
+const [today, ...older] = reads;
+const past = older.slice(0, 3);
 
 const series = {
   '@type': 'CreativeWorkSeries',
@@ -34,91 +40,97 @@ const series = {
   <header class="wrap nlp-head">
     <h1 class="display nlp-head__title">{P.h1}</h1>
     <p class="nlp-head__lede">{P.lede}</p>
-    <p class="nlp-head__cadence">{P.cadence}</p>
-    <NewsletterSignup source="newsletter-hero" />
   </header>
+  <hr class="wrap nlp-divider" />
 
-  {reads.length > 0 && (
-    <section class="wrap nlp-sec" aria-labelledby="nl-reads">
-      <h2 id="nl-reads">Daily reads</h2>
-      <p class="nlp-sec__intro">One story worth your time each weekday, on technology and what it means for the rest of us.</p>
+  {today && (
+    <section class="wrap nlp-today" aria-label="Today's read">
+      <a class="nlp-card nlp-card--lead" href={readPath(today.data.slug)}>
+        <img src={today.data.image} alt="" width="1600" height="840" loading="eager" />
+        <span class="nlp-card__meta">{today.data.topic} · {longDate(today.data.date)} · {today.data.minutes} min</span>
+        <h2>{today.data.title}</h2>
+        <p>{today.data.dek}</p>
+      </a>
+    </section>
+  )}
+
+  <section class="wrap nlp-join" aria-labelledby="nl-join">
+    <h2 id="nl-join" class="sr-only">Get the newsletter</h2>
+    <p class="nlp-join__pitch">{P.signup}</p>
+    <NewsletterSignup source="newsletter-page" dark cta={P.cta} />
+  </section>
+
+  <section class="wrap nlp-sec" aria-labelledby="nl-covers">
+    <h2 id="nl-covers">What's in it</h2>
+    <p class="nlp-sec__intro">{P.whatsIn} {studioName}.</p>
+    <div class="nlp-drops">
+      {covers.map((c, i) => (
+        <details class="nlp-drop">
+          <summary><span class="nlp-drop__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{c.title}</span><i aria-hidden="true"></i></summary>
+          <p>{c.body}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap nlp-sec" aria-labelledby="nl-why">
+    <h2 id="nl-why">Who writes it</h2>
+    <p class="nlp-sec__intro">I'm Neikoli, the developer behind {studioName}. I build websites, AI automations, online stores and business dashboards for my clients, and I run my own brand and several ventures through a team of AI agents. Everything in this newsletter is something I've used or tested myself. <a href="/builds">See what I've built →</a></p>
+  </section>
+
+  {past.length > 0 && (
+    <section class="wrap nlp-sec" aria-labelledby="nl-issues">
+      <h2 id="nl-issues">Past issues</h2>
       <ol class="nlp-reads" role="list">
-        {reads.map(({ data: r }, i) => (
+        {past.map(({ data: r }) => (
           <li>
-            <a href={readPath(r.slug)}>
-              <img src={r.image} alt="" width="1600" height="840" loading={i === 0 ? 'eager' : 'lazy'} />
-              <span class="nlp-reads__meta">{r.topic} · {longDate(r.date)} · {r.minutes} min</span>
+            <a class="nlp-card" href={readPath(r.slug)}>
+              <img src={r.image} alt="" width="1600" height="840" loading="lazy" />
+              <span class="nlp-card__meta">{r.topic} · {longDate(r.date)} · {r.minutes} min</span>
               <h3>{r.title}</h3>
               <p>{r.dek}</p>
             </a>
           </li>
         ))}
       </ol>
+      <p class="nlp-all"><a href="/daily-reads">See all</a></p>
     </section>
   )}
-
-  <section class="wrap nlp-sec" aria-labelledby="nl-covers">
-    <h2 id="nl-covers">What's in it</h2>
-    <p class="nlp-sec__intro">The things most business owners never get told: how to use AI tools and build simple things for yourself, where it goes wrong, and what I'm working on.</p>
-    <ul class="nlp-grid" role="list">
-      {covers.map((c, i) => (
-        <li><span class="nlp-grid__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><h3>{c.title}</h3><p>{c.body}</p></li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="wrap nlp-sec" aria-labelledby="nl-why">
-    <h2 id="nl-why">Who writes it</h2>
-    <p class="nlp-sec__intro">I'm Nico, the developer behind Neikoli. I build websites, online stores and business dashboards for businesses in Trinidad and Tobago, and I run my own brands. Everything in the newsletter is something I've used or tested myself. <a href="/builds">See what I've built</a>.</p>
-  </section>
-
-  <section class="wrap nlp-sec" aria-labelledby="nl-issues">
-    <h2 id="nl-issues">Past issues</h2>
-    {issues.length ? (
-      <ol class="nlp-issues" role="list">
-        {issues.map((x) => (
-          <li><span class="nlp-issues__meta">No. {x.number} · {x.date}</span>{x.url ? <a href={x.url}>{x.title}</a> : <strong>{x.title}</strong>}<p>{x.summary}</p></li>
-        ))}
-      </ol>
-    ) : (
-      <p class="nlp-empty">The first issue goes out soon. Join now and it lands in your inbox; every issue will also be kept here to read.</p>
-    )}
-  </section>
-
-  <section class="wrap nlp-join" aria-labelledby="nl-join">
-    <h2 id="nl-join">Get the next one</h2>
-    <NewsletterSignup source="newsletter-bottom" dark />
-  </section>
 </Page>
 <style>
-  .nlp-head { margin-bottom: clamp(3rem, 2rem + 4vw, 5.5rem); }
+  .nlp-head { margin-bottom: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
   .nlp-head__title { font-size: var(--step-3); margin: 0 0 1rem; max-width: 14ch; }
-  .nlp-head__lede { font-size: var(--step-1); line-height: 1.4; max-width: 44ch; margin: 0 0 .6rem; }
-  .nlp-head__cadence { color: var(--ink-2); margin: 0 0 1.8rem; font-weight: 600; }
-  .nlp-sec { margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
-  .nlp-sec h2, .nlp-join h2 { font-size: var(--step-2); line-height: 1.1; margin: 0 0 1rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
-  .nlp-sec__intro { max-width: 60ch; margin: 0 0 2rem; color: var(--ink-2); }
-  .nlp-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.2rem; }
-  .nlp-grid li { padding: 1.3rem 1.4rem; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--paper) 80%, transparent); }
-  .nlp-grid__n { color: var(--accent); font-weight: 700; font-size: var(--step--1); }
-  .nlp-grid h3 { font-size: var(--step-1); margin: .4rem 0 .5rem; line-height: 1.2; }
-  .nlp-grid p { margin: 0; color: var(--ink-2); }
-  .nlp-reads { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2.4rem 1.6rem; }
-  .nlp-reads a { display: block; text-decoration: none; color: inherit; }
-  .nlp-reads img { width: 100%; height: auto; display: block; border-radius: 10px; margin-bottom: .9rem; }
-  .nlp-reads__meta { font-size: var(--step--1); color: var(--ink-2); }
-  .nlp-reads h3 { font-size: var(--step-1); line-height: 1.18; letter-spacing: -.01em; margin: .35rem 0 .5rem; }
-  .nlp-reads a:hover h3 { color: var(--accent); }
-  .nlp-reads p { margin: 0; color: var(--ink-2); }
+  .nlp-head__lede { font-size: var(--step-1); line-height: 1.4; max-width: 44ch; margin: 0; }
+  .nlp-divider { border: 0; border-top: 2px solid var(--ink); margin-top: 0; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .nlp-today { margin-bottom: clamp(2.5rem, 2rem + 3vw, 4rem); }
+  .nlp-card { display: block; text-decoration: none; color: inherit; }
+  .nlp-card img { width: 100%; height: auto; display: block; border-radius: 10px; margin-bottom: .9rem; }
+  .nlp-card__meta { font-size: var(--step--1); color: var(--ink-2); }
+  .nlp-card h2, .nlp-card h3 { font-size: var(--step-1); line-height: 1.18; letter-spacing: -.01em; margin: .35rem 0 .5rem; }
+  .nlp-card--lead h2 { font-size: var(--step-2); }
+  .nlp-card:hover h2, .nlp-card:hover h3 { color: var(--accent); }
+  .nlp-card p { margin: 0; color: var(--ink-2); }
   @media (min-width: 860px) {
-    .nlp-reads li:first-child { grid-column: 1 / -1; }
-    .nlp-reads li:first-child a { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 2rem; }
-    .nlp-reads li:first-child img { grid-row: 1 / -1; margin: 0; }
-    .nlp-reads li:first-child h3 { font-size: var(--step-2); }
+    .nlp-card--lead { display: grid; grid-template-columns: 1.5fr 1fr; grid-template-rows: auto auto 1fr; column-gap: 2rem; }
+    .nlp-card--lead img { grid-row: 1 / -1; margin: 0; }
   }
-  .nlp-issues { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; }
-  .nlp-issues__meta { display: block; font-size: var(--step--1); color: var(--ink-2); }
-  .nlp-empty { margin: 0; padding: 1.4rem 1.6rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); max-width: 62ch; }
-  .nlp-join { padding: clamp(1.5rem, 1rem + 2vw, 2.6rem); background: #0d0d0d; color: #f4f1ea; border-radius: 16px; margin-bottom: 1rem; }
-  .nlp-join h2 { border-top: 0; padding-top: 0; }
+  .nlp-join { padding: clamp(1.5rem, 1rem + 2vw, 2.6rem); background: #0d0d0d; color: #f4f1ea; border-radius: 16px; margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .nlp-join__pitch { font-size: var(--step-1); line-height: 1.4; max-width: 44ch; margin: 0 0 1.4rem; }
+  .nlp-sec { margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .nlp-sec h2 { font-size: var(--step-2); line-height: 1.1; margin: 0 0 1rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  .nlp-sec__intro { max-width: 60ch; margin: 0 0 2rem; color: var(--ink-2); }
+  .nlp-drops { border-top: 1px solid var(--line); max-width: 52rem; }
+  .nlp-drop { border-bottom: 1px solid var(--line); }
+  .nlp-drop summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 2.4rem 1fr auto; align-items: center; gap: .6rem; padding: 1rem 0; font-weight: 600; font-size: var(--step-0); }
+  .nlp-drop summary::-webkit-details-marker { display: none; }
+  .nlp-drop summary:hover span:not(.nlp-drop__n) { color: var(--accent); }
+  .nlp-drop summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .nlp-drop__n { color: var(--accent); font-weight: 700; font-size: var(--step--1); }
+  .nlp-drop i { width: 9px; height: 9px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); transition: transform .3s var(--ease-out); }
+  .nlp-drop[open] i { transform: rotate(-135deg); }
+  .nlp-drop p { margin: 0 0 1.1rem 3rem; color: var(--ink-2); max-width: 58ch; }
+  .nlp-reads { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 2.4rem 1.6rem; }
+  .nlp-all { margin: 2rem 0 0; font-weight: 700; }
+  .nlp-all a { color: var(--accent); text-underline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .nlp-drop i { transition: none; } }
 </style>

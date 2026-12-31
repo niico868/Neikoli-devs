@@ -1,7 +1,7 @@
 ---
-/** /industries: one card per industry page. Content: src/data/industries.ts. */
+/** /industries: one card per industry (problem, fix, tag). Content: industryCards in src/data/industries.ts. */
 import Page from '../../layouts/Page.astro';
-import { industries, industriesPage, industryPath } from '../../data/industries';
+import { industries, industriesPage, industryPath, industryCards } from '../../data/industries';
 import { abs } from '../../data/seo';
 
 const list = {
@@ -26,36 +26,38 @@ const list = {
     <p class="ind-head__lede">{industriesPage.lede}</p>
   </header>
   <ul class="wrap ind-list" role="list">
-    {industries.map((x, i) => (
-      <li>
-        <a class="ind-row" href={industryPath(x)}>
-          <span class="ind-row__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <span class="ind-row__main">
-            <h2 class="ind-row__name">{x.name}</h2>
-            <span class="ind-row__who">{x.audience}</span>
-            <span class="ind-row__fix">{x.problems[0].fix}</span>
-          </span>
-          <span class="ind-row__go" aria-hidden="true">→</span>
-        </a>
+    {industryCards.map((x, i) => (
+      <li class="ind-row">
+        <span class="ind-row__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <div class="ind-row__main">
+          <h2 class="ind-row__name">{x.href ? <a href={x.href}>{x.name}</a> : x.name}</h2>
+          <span class="ind-row__who">{x.who}</span>
+          <p class="ind-row__line"><strong>The problem:</strong> {x.problem}</p>
+          <p class="ind-row__line"><strong>The fix:</strong> {x.fix}</p>
+          {x.example && x.href && <p class="ind-row__eg">Example: <a href={x.href}>{x.example}</a></p>}
+          <span class="ind-row__tag">{x.tag}</span>
+        </div>
       </li>
     ))}
   </ul>
-  <p class="wrap ind-more">Clinics, restaurants and other industries: I build for them too. <a href="/builds">See the work</a> or <a href="/#contact">tell me about your business</a>.</p>
+  <p class="wrap ind-more">{industriesPage.closing} <a href="/#contact">Get a quote.</a></p>
 </Page>
 <style>
   .ind-head { margin-bottom: clamp(2rem, 1.5rem + 3vw, 4rem); }
   .ind-head__title { font-size: var(--step-3); margin: 0 0 1rem; }
   .ind-head__lede { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; margin: 0; }
   .ind-list { list-style: none; padding: 0; border-top: 2px solid var(--ink); }
-  .ind-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto; gap: 1rem 1.5rem; align-items: start; padding: clamp(1.4rem, 1rem + 1.5vw, 2.2rem) 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .ind-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem 1.5rem; align-items: start; padding: clamp(1.4rem, 1rem + 1.5vw, 2.2rem) 0; border-bottom: 1px solid var(--line); }
   .ind-row__n { color: var(--accent); font-weight: 700; padding-top: .4rem; }
   .ind-row__main { display: grid; gap: .4rem; }
   .ind-row__name { font-size: var(--step-2); margin: 0; line-height: 1.05; }
-  .ind-row__who { color: var(--ink-2); font-size: var(--step--1); }
-  .ind-row__fix { max-width: 60ch; }
-  .ind-row__go { font-size: var(--step-2); transition: transform .4s var(--ease-out); }
-  .ind-row:hover .ind-row__name, .ind-row:hover .ind-row__go { color: var(--accent); }
-  .ind-row:hover .ind-row__go { transform: translateX(6px); }
+  .ind-row__who { color: var(--ink-2); font-size: var(--step--1); font-style: italic; }
+  .ind-row__name a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .ind-row__name a:hover { color: var(--accent); }
+  .ind-row__line, .ind-row__eg { max-width: 60ch; margin: 0; }
+  .ind-row__eg { color: var(--ink-2); font-size: var(--step--1); }
+  .ind-row__eg a { color: var(--accent); font-weight: 600; }
+  .ind-row__tag { justify-self: start; margin-top: .3rem; padding: .3em .85em; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: var(--step--1); font-weight: 600; }
   .ind-more { margin-top: 2rem; color: var(--ink-2); }
-  @media (max-width: 560px) { .ind-row { grid-template-columns: 2rem minmax(0, 1fr); } .ind-row__go { display: none; } }
+  @media (max-width: 560px) { .ind-row { grid-template-columns: 2rem minmax(0, 1fr); } }
 </style>

@@ -1,42 +1,70 @@
 ---
 /**
- * Home-page newsletter section (Nico, Dec 24 2026): its own pitch and one-field sign-up,
- * linking on to /newsletter for the full details. Copy follows the newsletter landing-page brief.
+ * Home-page newsletter section. Nico, Dec 31 2026: no headline; instead the latest daily read
+ * as a sample (text left, picture right). If no new read is published on a day, the previous
+ * one stays up. Then the pitch, the sign-up, and "What to expect" as a dropdown.
  */
 import NewsletterSignup from '../NewsletterSignup.astro';
 import { covers } from '../../data/newsletter';
-const picks = covers.slice(0, 4);
+import { getReads, readPath, longDate } from '../../data/reads';
+const expect = [...covers.slice(0, 4).map((c) => c.title), 'Interesting and sometimes useful industry innovations and news'];
+const latest = (await getReads())[0]?.data;
 ---
 <section id="newsletter" class="section nls" aria-labelledby="nls-title">
   <div class="wrap nls__grid">
     <div class="nls__pitch">
       <p class="section__label"><span>08</span> / Newsletter</p>
-      <h2 id="nls-title" class="display nls__title">The tech shortcuts big companies use, explained for your business.</h2>
-      <p class="nls__sub">One email a week from a Trinidad developer and business owner. AI tools, simple builds you can make yourself, and honest caveats. Free, no jargon.</p>
-      <NewsletterSignup source="home-section" compact dark cta="Send me the next issue" note="Every week. Unsubscribe anytime." />
+      {latest ? (
+        <a class="nls__read" href={readPath(latest.slug)}>
+          <span class="nls__read-text">
+            <span class="nls__read-meta">{longDate(latest.date)} · {latest.topic}</span>
+            <h2 id="nls-title" class="nls__read-title">{latest.title}</h2>
+            <span class="nls__read-dek">{latest.dek}</span>
+          </span>
+          <img class="nls__read-img" src={latest.image} alt="" width="1600" height="840" loading="lazy" />
+        </a>
+      ) : (
+        <h2 id="nls-title" class="sr-only">Newsletter</h2>
+      )}
+      <p class="nls__sub">Not one email a week. Our daily newsletter lands in your inbox every morning, curated by a young Trinidadian tech enthusiast and business owner. It covers what we love: AI, AI tools for small business, web design and conversion, marketing and SEO, simple builds you can make yourself, and honest takes. Free, no jargon.</p>
+      <NewsletterSignup source="home-section" compact dark cta="Send me the next edition" note="Unsubscribe anytime." />
       <p class="nls__more"><a href="/newsletter">What's in each issue →</a></p>
     </div>
-    <ul class="nls__list" role="list">
-      {picks.map((c, i) => (
-        <li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><strong>{c.title}</strong><p>{c.body}</p></li>
-      ))}
-    </ul>
+    <details class="nls__expect">
+      <summary>What to expect<i aria-hidden="true"></i></summary>
+      <ul class="nls__list" role="list">
+        {expect.map((t, i) => (
+          <li><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><strong>{t}</strong></li>
+        ))}
+      </ul>
+    </details>
   </div>
 </section>
 <style>
   .nls { background: #0d0d0d; color: #f4f1ea; }
   .nls :global(.section__label) { color: #bdb8ae; }
   .nls__grid { display: grid; gap: clamp(2rem, 1rem + 4vw, 4.5rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
-  .nls__title { font-size: var(--step-2); line-height: 1.08; margin: 0 0 1.1rem; max-width: 22ch; }
+  .nls__read { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin: 0 0 1.6rem; color: inherit; text-decoration: none; padding-bottom: 1.4rem; border-bottom: 1px solid #2c2c2c; }
+  .nls__read-text { display: grid; gap: .45rem; }
+  .nls__read-meta { font-size: var(--step--1); color: #bdb8ae; }
+  .nls__read-title { font-size: var(--step-1); line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+  .nls__read:hover .nls__read-title { color: #ff7a7e; }
+  .nls__read-dek { color: #d6d1c7; font-size: var(--step--1); line-height: 1.5; }
+  .nls__read-img { width: 100%; height: auto; border-radius: 10px; display: block; }
   .nls__sub { font-size: var(--step-0); line-height: 1.5; color: #d6d1c7; max-width: 48ch; margin: 0 0 1.8rem; }
   .nls__more { margin: 1.2rem 0 0; font-size: var(--step--1); font-weight: 600; }
   .nls__more a { color: #f4f1ea; text-underline-offset: 4px; text-decoration-color: var(--accent); }
   .nls__more a:hover { color: #ff7a7e; }
+  .nls__expect summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 0; font-weight: 700; font-size: var(--step-0); border-top: 1px solid #2c2c2c; border-bottom: 1px solid #2c2c2c; }
+  .nls__expect summary::-webkit-details-marker { display: none; }
+  .nls__expect summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  .nls__expect i { width: 10px; height: 10px; border-right: 2px solid #ff5a5f; border-bottom: 2px solid #ff5a5f; transform: rotate(45deg); transition: transform .3s var(--ease-out); }
+  .nls__expect[open] i { transform: rotate(-135deg); }
   .nls__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
-  .nls__list li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .2rem .6rem; padding: 1.1rem 0; border-top: 1px solid #2c2c2c; }
-  .nls__list li:last-child { border-bottom: 1px solid #2c2c2c; }
-  .nls__list span { grid-row: span 2; color: #ff5a5f; font-weight: 700; font-size: var(--step--1); font-variant-numeric: tabular-nums; padding-top: .15rem; }
-  .nls__list strong { font-size: var(--step-0); }
-  .nls__list p { margin: 0; color: #bdb8ae; font-size: var(--step--1); line-height: 1.5; }
+  .nls__list li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .2rem .6rem; padding: 1rem 0; border-bottom: 1px solid #2c2c2c; }
+  .nls__list span { color: #ff5a5f; font-weight: 700; font-size: var(--step--1); font-variant-numeric: tabular-nums; padding-top: .15rem; }
+  .nls__list strong { font-size: var(--step-0); font-weight: 600; }
   @media (max-width: 860px) { .nls__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .nls__read { grid-template-columns: minmax(0, 1fr) 7.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .nls__expect i { transition: none; } }
 </style>

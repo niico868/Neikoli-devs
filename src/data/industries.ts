@@ -229,12 +229,64 @@ export const industries: Industry[] = [
   },
 ];
 
+/**
+ * The four cards on /industries (Nico, Dec 31 2026): the problem each industry has without a
+ * strong site, then the fix. A card's name links to a case study only once there is real work
+ * in that industry; real estate and logistics stay unlinked until then.
+ */
+export interface IndustryCard {
+  name: string;
+  who: string;
+  problem: string;
+  fix: string;
+  tag: string;
+  /** Case study the name links to. Leave out until there is work to show. */
+  href?: string;
+  example?: string;
+}
+
+export const industryCards: IndustryCard[] = [
+  {
+    name: 'Real estate & property',
+    who: 'Agents, brokers, developers and property managers.',
+    problem: "Listings sit in social posts and disappear when the post does. Buyers can't find a property on Google, and there's no clean way to book a viewing.",
+    fix: "Every property gets its own page with photos, price, location and features. It stays findable on Google for as long as it's on the market.",
+    tag: 'Results-oriented',
+  },
+  {
+    name: 'Logistics & freight',
+    who: 'Couriers and freight companies.',
+    problem: 'Customers call to ask for a quote or a tracking update. Staff spend the day answering the same questions.',
+    fix: 'An instant quote calculator and a tracking page let customers self-serve, and every lead lands in a dashboard your team can act on.',
+    tag: 'Results-oriented',
+  },
+  {
+    name: 'Retail & consumer goods',
+    who: 'Online shops and product brands.',
+    problem: "Shoppers land on the site, can't find what they want, and leave. Marketing sends traffic that never buys, and repeat customers don't come back.",
+    fix: 'A high-converting store that is simple to browse and buy from, with the right trust signals, plus an account and rewards system that turns first-time buyers into repeat customers.',
+    tag: 'Results-oriented',
+    href: '/builds/cathys-clean-green-classics',
+    example: "Cathy's Clean Green Classics",
+  },
+  {
+    name: 'Service & hospitality',
+    who: 'Salons, spas, restaurants and service-based products.',
+    problem: 'Clients ring to book, get no answer after hours, and no-show without a reminder. Reviews and loyalty live nowhere.',
+    fix: 'Online booking that runs 24/7, automatic reminders that cut no-shows, and a client account that tracks visits and rewards.',
+    tag: 'Results-oriented',
+    href: '/builds/melt-elite-aesthetics',
+    example: 'Melt Aways',
+  },
+];
+
 export const industriesPage = {
   path: '/industries',
   title: 'Websites by Industry in Trinidad and Tobago | Neikoli',
   description: 'How a website helps real estate, logistics and retail businesses in Trinidad and Tobago: the problems it fixes, the services that fit and where to start.',
   h1: 'Industries',
-  lede: 'Every industry loses customers in its own way. Pick yours to see the problems a website fixes for businesses like yours, the work I have done and where to start.',
+  lede: "Every industry loses customers in its own way. Here's where yours does, and how a high-performance website closes the gap.",
+  closing: 'Works this hard for your business.',
 };
 
 export const industryPath = (i: Industry) => `${industriesPage.path}/${i.slug}`;

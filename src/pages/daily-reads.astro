@@ -1,0 +1,207 @@
+---
+/**
+ * /daily-reads: every published daily read (Nico, Dec 31 2026). Linked from "See all" on /newsletter.
+ *
+ * Built to keep working at 1,000+ reads with no server:
+ *  - Every read is in the HTML, so search engines see them all; the script shows 10 a page.
+ *  - Search ranks title and tag matches above matches in the summary, so a tag search puts the
+ *    right read first. Typing shows the top matches in a dropdown over the list; Enter or
+ *    "See all results" filters the list itself.
+ *  - Search, category, month, tag and page are all kept in the address (?q=&topic=&month=&tag=&page=),
+ *    so any search or page can be shared or bookmarked.
+ *  - Tags come from each read's `tags` field (src/content.config.ts), not from its body text.
+ * If the archive grows past a few thousand reads, swap this search for a build-time index
+ * such as Pagefind; the address format can stay the same.
+ */
+import Page from '../layouts/Page.astro';
+import { getReads, readPath, longDate } from '../data/reads';
+
+const reads = await getReads();
+const topics = [...new Set(reads.map((r) => r.data.topic))].sort();
+const months = [...new Set(reads.map((r) => r.data.date.toISOString().slice(0, 7)))];
+const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Page
+  title="Daily Reads: Every Story on Tech and AI | Neikoli"
+  description="Every Daily Read in one place: one story worth your time each weekday on technology and what it means for the rest of us. Search by keyword, tag or date."
+  breadcrumbs={[{ name: 'Newsletter', path: '/newsletter' }, { name: 'Daily reads', path: '/daily-reads' }]}
+  current="/newsletter"
+>
+  <header class="wrap dr-head">
+    <h1 class="display dr-head__title">Daily reads</h1>
+    <form class="dr-tools" role="search" data-dr-form>
+      <div class="dr-search">
+        <label class="sr-only" for="dr-q">Search the daily reads</label>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="dr-q" name="q" type="search" placeholder="Search by keyword or tag" autocomplete="off" aria-controls="dr-suggest" aria-expanded="false" />
+        <div id="dr-suggest" class="dr-suggest" role="listbox" hidden></div>
+      </div>
+      <label class="dr-filter"><span class="sr-only">Category</span>
+        <select name="topic"><option value="">All categories</option>{topics.map((t) => <option value={t}>{t}</option>)}</select>
+      </label>
+      <label class="dr-filter"><span class="sr-only">Month</span>
+        <select name="month"><option value="">All dates</option>{months.map((m) => <option value={m}>{monthName(m)}</option>)}</select>
+      </label>
+    </form>
+    <p class="dr-status" data-dr-status role="status" aria-live="polite"></p>
+  </header>
+
+  <ol class="wrap dr-list" role="list" data-dr-list>
+    {reads.map(({ data: r }) => (
+      <li class="dr-item" data-title={r.title.toLowerCase()} data-dek={r.dek.toLowerCase()} data-tags={(r.tags ?? []).join('|')} data-topic={r.topic} data-month={r.date.toISOString().slice(0, 7)}>
+        <a href={readPath(r.slug)}>
+          <img src={r.image} alt="" width="1600" height="840" loading="lazy" />
+          <span class="dr-item__text">
+            <span class="dr-item__meta">{r.topic} · {longDate(r.date)} · {r.minutes} min</span>
+            <h2>{r.title}</h2>
+            <p>{r.dek}</p>
+          </span>
+        </a>
+        {r.tags && r.tags.length > 0 && (
+          <ul class="dr-tags" role="list">{r.tags.map((t) => <li><a href={`/daily-reads?tag=${encodeURIComponent(t)}`}>{t}</a></li>)}</ul>
+        )}
+      </li>
+    ))}
+  </ol>
+  <nav class="wrap dr-pages" aria-label="Pages" data-dr-pages></nav>
+</Page>
+
+<style>
+  .dr-head { margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+  .dr-head__title { font-size: var(--step-3); margin: 0 0 1.4rem; }
+  .dr-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .7rem; align-items: center; }
+  .dr-search { position: relative; display: flex; align-items: center; }
+  .dr-search svg { position: absolute; left: .9rem; color: var(--ink-2); pointer-events: none; }
+  .dr-search input, .dr-filter select { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+  .dr-search input { padding: .8em 1em .8em 2.7rem; }
+  .dr-filter select { padding: .8em 1em; }
+  .dr-search input:focus-visible, .dr-filter select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .dr-suggest { position: absolute; z-index: 20; top: calc(100% + .4rem); left: 0; right: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.14); overflow: hidden; }
+  .dr-suggest a, .dr-suggest button { display: block; width: 100%; text-align: left; padding: .8rem 1rem; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: inherit; text-decoration: none; cursor: pointer; }
+  .dr-suggest a span { display: block; font-size: var(--step--1); color: var(--ink-2); }
+  .dr-suggest a:hover, .dr-suggest a:focus-visible, .dr-suggest button:hover, .dr-suggest button:focus-visible { background: color-mix(in srgb, var(--accent) 8%, #fff); }
+  .dr-suggest button { font-weight: 700; color: var(--accent); border-bottom: 0; }
+  .dr-suggest p { margin: 0; padding: .8rem 1rem; color: var(--ink-2); }
+  .dr-status { margin: .9rem 0 0; color: var(--ink-2); font-size: var(--step--1); min-height: 1.2em; }
+  .dr-list { list-style: none; padding: 0; margin: 0 auto; border-top: 2px solid var(--ink); }
+  .dr-item { padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+  .dr-item[hidden] { display: none; }
+  .dr-item > a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.4rem; text-decoration: none; color: inherit; align-items: start; }
+  .dr-item img { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .dr-item__meta { font-size: var(--step--1); color: var(--ink-2); }
+  .dr-item h2 { font-size: var(--step-1); line-height: 1.18; margin: .35rem 0 .5rem; letter-spacing: -.01em; }
+  .dr-item > a:hover h2 { color: var(--accent); }
+  .dr-item p { margin: 0; color: var(--ink-2); }
+  .dr-tags { list-style: none; padding: 0; margin: .9rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .dr-tags a { display: inline-block; padding: .25em .75em; border: 1px solid var(--line); border-radius: 999px; font-size: var(--step--1); text-decoration: none; }
+  .dr-tags a:hover { border-color: var(--accent); color: var(--accent); }
+  .dr-pages { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 2rem; margin-bottom: clamp(3rem, 2rem + 3vw, 5rem); }
+  .dr-pages a { min-width: 2.6rem; min-height: 2.6rem; display: inline-grid; place-items: center; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; font-weight: 600; }
+  .dr-pages a[aria-current='page'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  @media (max-width: 720px) {
+    .dr-tools { grid-template-columns: 1fr 1fr; }
+    .dr-search { grid-column: 1 / -1; }
+    .dr-item > a { grid-template-columns: minmax(0, 1fr) 7.5rem; }
+    .dr-item img { order: 2; }
+  }
+</style>
+
+<script>
+  const PER_PAGE = 10;
+  const form = document.querySelector<HTMLFormElement>('[data-dr-form]')!;
+  const input = form.querySelector<HTMLInputElement>('input[name=q]')!;
+  const topicSel = form.querySelector<HTMLSelectElement>('select[name=topic]')!;
+  const monthSel = form.querySelector<HTMLSelectElement>('select[name=month]')!;
+  const suggest = document.getElementById('dr-suggest')!;
+  const status = document.querySelector<HTMLElement>('[data-dr-status]')!;
+  const pager = document.querySelector<HTMLElement>('[data-dr-pages]')!;
+  const items = [...document.querySelectorAll<HTMLLIElement>('[data-dr-list] .dr-item')];
+
+  const words = (q: string) => q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  /** Title and tag matches count three times a summary match; an exact tag counts most. */
+  const score = (li: HTMLLIElement, q: string) => {
+    const ws = words(q);
+    if (!ws.length) return 1;
+    const title = li.dataset.title ?? '', dek = li.dataset.dek ?? '';
+    const tags = (li.dataset.tags ?? '').split('|').filter(Boolean);
+    const phrase = q.toLowerCase().trim();
+    let s = tags.includes(phrase) ? 10 : 0;
+    for (const w of ws) {
+      const inTitle = title.includes(w), inTag = tags.some((t) => t.includes(w)), inDek = dek.includes(w);
+      if (!inTitle && !inTag && !inDek) return 0;
+      s += (inTitle ? 3 : 0) + (inTag ? 3 : 0) + (inDek ? 1 : 0);
+    }
+    return s;
+  };
+
+  const state = () => {
+    const p = new URLSearchParams(location.search);
+    return { q: p.get('q') ?? '', topic: p.get('topic') ?? '', month: p.get('month') ?? '', tag: p.get('tag') ?? '', page: Math.max(1, Number(p.get('page')) || 1) };
+  };
+  const setUrl = (next: Partial<ReturnType<typeof state>>) => {
+    const s = { ...state(), ...next };
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(s)) if (v && !(k === 'page' && v === 1)) p.set(k, String(v));
+    history.pushState(null, '', `${location.pathname}${p.size ? `?${p}` : ''}`);
+    render();
+  };
+
+  const matching = (s: ReturnType<typeof state>) =>
+    items
+      .map((li, i) => ({ li, i, sc: score(li, s.q) }))
+      .filter(({ li, sc }) => sc > 0 && (!s.topic || li.dataset.topic === s.topic) && (!s.month || li.dataset.month === s.month) && (!s.tag || (li.dataset.tags ?? '').split('|').includes(s.tag)))
+      .sort((a, b) => (s.q ? b.sc - a.sc : 0) || a.i - b.i);
+
+  function render() {
+    const s = state();
+    input.value = s.q; topicSel.value = s.topic; monthSel.value = s.month;
+    const found = matching(s);
+    const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+    const page = Math.min(s.page, pages);
+    const shown = new Set(found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((f) => f.li));
+    const list = items[0]?.parentElement;
+    for (const f of found) list?.appendChild(f.li);
+    for (const li of items) li.hidden = !shown.has(li);
+    const filtered = s.q || s.topic || s.month || s.tag;
+    status.textContent = filtered ? `${found.length} ${found.length === 1 ? 'read' : 'reads'} found${s.q ? ` for "${s.q}"` : ''}${s.tag ? ` tagged "${s.tag}"` : ''}.` : '';
+    pager.innerHTML = '';
+    if (pages > 1) for (let n = 1; n <= pages; n++) {
+      const a = document.createElement('a');
+      const p = new URLSearchParams(location.search); p.set('page', String(n)); if (n === 1) p.delete('page');
+      a.href = `${location.pathname}${p.size ? `?${p}` : ''}`; a.textContent = String(n);
+      if (n === page) a.setAttribute('aria-current', 'page');
+      a.addEventListener('click', (e) => { e.preventDefault(); setUrl({ page: n }); scrollTo({ top: 0 }); });
+      pager.appendChild(a);
+    }
+  }
+
+  const closeSuggest = () => { suggest.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+  input.addEventListener('input', () => {
+    const q = input.value.trim();
+    if (!q) return closeSuggest();
+    const found = matching({ ...state(), q, page: 1 });
+    suggest.innerHTML = '';
+    if (!found.length) { const p = document.createElement('p'); p.textContent = 'No reads match that yet.'; suggest.appendChild(p); }
+    for (const { li } of found.slice(0, 5)) {
+      const src = li.querySelector('a')!;
+      const a = document.createElement('a');
+      a.href = src.href; a.setAttribute('role', 'option');
+      a.textContent = li.querySelector('h2')?.textContent ?? '';
+      const meta = document.createElement('span'); meta.textContent = li.querySelector('.dr-item__meta')?.textContent ?? ''; a.appendChild(meta);
+      suggest.appendChild(a);
+    }
+    if (found.length) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = `See all results (${found.length})`;
+      b.addEventListener('click', () => { closeSuggest(); setUrl({ q, page: 1 }); });
+      suggest.appendChild(b);
+    }
+    suggest.hidden = false; input.setAttribute('aria-expanded', 'true');
+  });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSuggest(); });
+  document.addEventListener('click', (e) => { if (!form.contains(e.target as Node)) closeSuggest(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); closeSuggest(); setUrl({ q: input.value.trim(), page: 1 }); });
+  topicSel.addEventListener('change', () => setUrl({ topic: topicSel.value, page: 1 }));
+  monthSel.addEventListener('change', () => setUrl({ month: monthSel.value, page: 1 }));
+  addEventListener('popstate', render);
+  render();
+</script>

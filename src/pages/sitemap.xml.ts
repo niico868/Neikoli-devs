@@ -16,6 +16,7 @@ export const PAGES = [
   { path: industriesPage.path, priority: '0.8', changefreq: 'monthly' },
   ...industries.map((x) => ({ path: industryPath(x), priority: '0.8', changefreq: 'monthly' })),
   { path: newsletterPage.path, priority: '0.6', changefreq: 'weekly' },
+  { path: '/daily-reads', priority: '0.5', changefreq: 'daily' },
 ];
 
 export const GET: APIRoute = async () => {

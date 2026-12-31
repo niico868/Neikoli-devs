@@ -342,6 +342,11 @@ export const steps = [
  */
 export const faqs: { q: string; a: string }[] = [
   {
+    // Nico, Dec 31 2026: the long answer to the prices question. Paragraphs split on blank lines.
+    q: 'Why are your website prices several times higher than the cheap AI-built sites?',
+    a: "Building a site that looks finished has become fast and cheap. Anyone with the right tool can put together something that looks good on the surface in an afternoon. That was never the hard part of our work, and AI has not made the hard part easier. What it has done is raise what a client should expect.\n\nA site has to perform. It needs to be secure, kept current with industry standards, easy for its users to navigate, and findable on search and in AI answers. It should carry real functionality, such as booking, ordering and workflows that run without babysitting, and it should work as one step in a wider marketing funnel. That ecosystem takes planning, engineering and testing that a surface-level build skips.\n\nUpdates are part of the job for us, not an afterthought. A site that is never maintained falls behind its competitors, its security and its customers. We keep yours functioning and improving over time, so it keeps bringing in results.\n\nSo you have two options. You can pay a little for something that looks good and functions well on the surface, or you can invest in a quality product that is well-rounded, secure and built to get results.",
+  },
+  {
     q: 'How much does a website cost in Trinidad and Tobago?',
     a: "My three base packages are priced in TT dollars: TT$3,500 for Basic, TT$6,500 for Intermediate and TT$9,500 for Premium. Each can be customized, so the final price depends on what your business needs, and it's agreed before work starts. If you want something extra later, like a new feature, it's quoted and agreed before any work starts.",
   },

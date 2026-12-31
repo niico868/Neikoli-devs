@@ -25,7 +25,7 @@ export function readFaqs(): { question: string; answer: string }[] {
   return raw
     .map((f: Record<string, unknown>) => ({
       question: String(f.question ?? f.q ?? '').trim(),
-      answer: String(f.answer ?? f.a ?? '').trim(),
+      answer: String(f.answer ?? f.a ?? '').replace(/\s+/g, ' ').trim(),
     }))
     .filter((f) => f.question && f.answer);
 }
