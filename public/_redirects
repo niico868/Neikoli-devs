@@ -1,0 +1,3 @@
+# Short links. Cloudflare reads this file from the built site (dist/_redirects).
+/ccgc /builds/cathys-clean-green-classics 301
+/ccgc/ /builds/cathys-clean-green-classics 301

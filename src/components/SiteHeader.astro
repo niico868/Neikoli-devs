@@ -9,7 +9,7 @@ const { home = true, current } = Astro.props;
 const href = (h: string) => (home ? h.replace(/^\/#/, '#') : h);
 ---
 <header class:list={['site-header', { 'site-header--inner': !home }]}>
-  <a href={home ? '#top' : '/'} class="site-logo display" aria-label={home ? 'Neikoli builds, back to top' : 'Neikoli builds, home'}><span class="site-logo__word" data-dock-target={home ? '' : undefined}>NEIKOLI</span><span class="site-logo__builds" data-dock-builds={home ? '' : undefined} aria-hidden="true">BUILDS</span></a>
+  <a href={home ? '#top' : '/'} class="site-logo display" aria-label={home ? 'Neikoli Builds, back to top' : 'Neikoli Builds, home'}><span class="site-logo__word" data-dock-target={home ? '' : undefined}>NEIKOLI</span><span class="site-logo__builds" data-dock-builds={home ? '' : undefined} aria-hidden="true">BUILDS</span></a>
   <nav aria-label="Main">
     <button class="site-header__menu" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>Menu</button>
     <div class="site-header__links" id="site-menu" data-menu>

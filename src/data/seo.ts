@@ -13,20 +13,20 @@ export const SEO = {
   /** The live address. No trailing slash. */
   url: 'https://neikoli.com',
   /** Brand name as it should appear in Google and in AI answers. */
-  name: 'Neikoli',
+  name: 'Neikoli Builds',
 
   /**
    * Home page title: about 50–60 characters. Google cuts it at roughly 60.
    * Leads with what people actually type ("web design" + where), then the brand.
    */
-  title: 'Web Design for Businesses in Trinidad & Tobago | Neikoli',
+  title: 'Web Design for Businesses in Trinidad | Neikoli Builds',
 
   /**
    * Home page description: about 140–160 characters. Shown under the title in Google
    * and as the text in WhatsApp, Facebook and LinkedIn link previews.
    */
   description:
-    'Custom websites, online stores and booking dashboards for businesses in Trinidad and Tobago. Clear prices from TT$3,500. Built by Nico of Nexus Forge.',
+    'Custom websites, online stores and booking dashboards for businesses in Trinidad and Tobago. Clear prices from TT$4,500. Built by Neikoli Builds.',
 
   /** Social share picture: exactly 1200 x 630, under 300 KB. Regenerate with `npm run og`. */
   image: '/images/og/default.jpg',

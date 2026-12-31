@@ -12,7 +12,7 @@
  */
 export const newsletterPage = {
   path: '/newsletter',
-  title: 'Free Weekly Newsletter for Business Owners | Neikoli',
+  title: 'Free Weekly Newsletter for Business Owners | Neikoli Builds',
   description: 'A free weekly email for business owners in Trinidad and Tobago: AI tools, website and marketing tips, honest caveats, tutorials and news on new builds.',
   // Nico, Dec 31 2026: the page is headed Daily Read; the sign-up pitch sits under today's read.
   h1: 'Daily Read',
@@ -23,11 +23,10 @@ export const newsletterPage = {
 };
 
 /**
- * The studio name used in the newsletter copy ("the developer behind ___"). Nico typed
- * "Neikoli Builds" on Dec 31 2026 and is confirming it; until then it stays as the site's
- * current name. Change it here and both newsletter lines follow.
+ * The studio name used in the newsletter copy ("the developer behind ___"). Confirmed by
+ * Nico on Dec 31 2026: Neikoli Builds. Change it here and both newsletter lines follow.
  */
-export const studioName = 'Neikoli';
+export const studioName = 'Neikoli Builds';
 
 /** What each issue covers. */
 export const covers = [

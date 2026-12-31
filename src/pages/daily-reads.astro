@@ -22,7 +22,7 @@ const months = [...new Set(reads.map((r) => r.data.date.toISOString().slice(0, 7
 const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Page
-  title="Daily Reads: Every Story on Tech and AI | Neikoli"
+  title="Daily Reads: Every Story on Tech and AI | Neikoli Builds"
   description="Every Daily Read in one place: one story worth your time each weekday on technology and what it means for the rest of us. Search by keyword, tag or date."
   breadcrumbs={[{ name: 'Newsletter', path: '/newsletter' }, { name: 'Daily reads', path: '/daily-reads' }]}
   current="/newsletter"
