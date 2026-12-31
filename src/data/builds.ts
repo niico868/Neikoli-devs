@@ -115,7 +115,7 @@ export const builds: Build[] = [
     short: 'My own clothing brand, with a design-your-own tee studio',
     kind: 'Online store and custom builder (my own brand)', industry: 'Clothing and retail', place: 'Trinidad and Tobago',
     status: 'live', url: 'https://smugpara.com',
-    title: "Smuggler's Paradise: Custom Tee Builder and Store | Neikoli Builds",
+    title: "Smuggler's Paradise: Tee Builder and Store | Neikoli Builds",
     description: "Smuggler's Paradise is Neikoli's own clothing brand: an online store with drops on command, past pieces and a studio to design your own custom-printed tee.",
     business: "Smuggler's Paradise is my own clothing brand. Its website is the brand's headquarters.",
     problem: 'A clothing brand that prints stock up front risks pieces sitting unsold. I wanted to release new pieces whenever I chose, and let shoppers make their own.',
