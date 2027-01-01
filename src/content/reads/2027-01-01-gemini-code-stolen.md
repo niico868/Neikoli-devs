@@ -1,9 +1,9 @@
 ---
 slug: gemini-code-stolen
-title: "Google's Gemini code was stolen at Christmas. One word is missing"
+title: "Someone hacked Google over Christmas and stole code from its Gemini AI"
 seoTitle: "Gemini 4 Code Theft: What Was Taken, and What We Don't Know"
 description: "An intruder copied code from two Google Gemini 4 models over Christmas. Here's what Google confirmed, what it hasn't said, and how to protect your own login."
-dek: "An intruder used a weakness involving one employee's credential. Google has said what it believes is safe. The open question is whether anything else went out the door."
+dek: "They got in through a problem with one employee's login. Google says it has seen no sign that customer data was touched, but it hasn't said whether the thief also took what the AI learned in training, and that's the part some experts are worried about."
 date: 2027-01-01
 topic: AI
 minutes: 4
@@ -36,40 +36,40 @@ sources:
 draft: false
 ---
 
-On Christmas Eve and Christmas Day, an intruder got into a Google cloud system where Gemini AI models are tested. They came away with copies of code from two of them, Gemini 4 Hydrogen and Gemini 4 Carbon. Bloomberg calls it one of the first known attacks of its kind to succeed against a major AI company.
+On Christmas Eve and Christmas Day, somebody got into a Google cloud system where the company tests its Gemini AI models, and they left with copies of code from two of them, Gemini 4 Hydrogen and Gemini 4 Carbon. Bloomberg calls it one of the first known attacks of its kind to succeed against a major AI company.
 
-Google told the public on December 29, without naming a suspect. The attacker, it says, used a weakness "involving an employee credential". A credential is whatever proves to a computer that you are you, such as a password or a security key. Which kind it was, and how it failed, we haven't been told.
+Google told the public about it on December 29, and it hasn't named a suspect. It says the attacker used a weakness "involving an employee credential". A credential is anything that proves to a computer that you are who you say you are, like a password or a security key. Google hasn't explained which kind it was or what went wrong with it.
 
 ## What Google says is safe
 
-These weren't secret models. Both were already widely available. Google says it sees no sign that the thief reached customer, user or training data, changed the models, had help from inside, or touched anything unreleased.
+The two models weren't secret, because both were already widely available to the public. Google also says it has seen no sign that the thief reached customer, user or training data, changed the models, had help from somebody inside the company, or got to anything that hasn't been released yet.
 
-It also says the intruder has been locked out and that the FBI is working with it on the case. Its statement doesn't ask Gemini users to do anything. Its parent company, Alphabet, did report the theft to the US markets regulator as a "material" incident, the label for news investors need to know.
+The company says it has locked the intruder out and is working with the FBI on the case. Its statement doesn't ask people who use Gemini to do anything. Its parent company, Alphabet, did report the theft to the US markets regulator as a "material" incident, which is the label for news that investors need to know about.
 
-## The word that isn't there
+## What Google hasn't told us yet
 
-Google's statement says "code". It never mentions weights.
+Google's statement only talks about code. It never mentions something called weights, and that is what people in the industry want to know about.
 
-Weights are the numbers an AI model settles on while it learns. Think of a famous restaurant. The code is the kitchen: the layout, the equipment, the house rules. The weights are the chef's years of practice. Steal the kitchen plans and you still can't cook like her. Take her skill too, and you could open your own branch.
+Weights are the numbers an AI model ends up with after it has been trained, and they hold what it learned. It helps to think of a famous restaurant. The code is like the plans for the kitchen, with the layout, the equipment and the house rules. The weights are like the chef's years of practice. If you steal the kitchen plans, you still can't cook like her, but if you could take her skill as well, you could open your own version of the restaurant.
 
-With the weights and enough computing power, someone could run a private copy of the model, and Google's outside safety filters wouldn't come with it. That matters with Carbon. ABC News in Australia reports that Google's own safety review warned the model could give serious help with biological or cyber attacks if those safeguards were gone.
+It works much the same way with AI. Somebody who had the weights and enough computing power could run their own private copy of the model, without the safety filters that Google puts around it. That matters most with Carbon, because ABC News in Australia reports that Google's own safety review warned the model could give serious help with biological or cyber attacks if those safeguards were gone.
 
-So were the weights taken? Google hasn't said yes or no. It declined to tell Bloomberg exactly what type of code was stolen.
+We don't know whether the weights were taken, because Google hasn't said yes or no. When Bloomberg asked exactly what type of code was stolen, the company declined to say.
 
-## What the experts make of the silence
+## What the experts think happened
 
-Toby Walsh, chief scientist at the UNSW AI Institute in Sydney, thinks it's "highly likely" the weights went too, since he sees them as arguably the biggest prize. That is his judgement. Nothing made public so far confirms it.
+Toby Walsh, chief scientist at the UNSW AI Institute in Sydney, thinks it's "highly likely" that the weights were taken too, since he sees them as arguably the biggest prize. That is his own judgement, and nothing made public so far confirms it.
 
-Others are more cautious. Bill Howe, who co-founded a responsible AI centre at the University of Washington, told Al Jazeera he doubts the code by itself would help a rival much. Stolen weights would concern him more, though taking them would mean moving an enormous amount of data. And a person familiar with the investigation told the Financial Times that rebuilding either model from the code would be hard, The New Stack reports.
+Other experts are more cautious. Bill Howe, who co-founded a responsible AI centre at the University of Washington, told Al Jazeera he doubts that the code by itself would help a rival much. He would be more concerned about stolen weights, although he says taking them would mean moving an enormous amount of data. The New Stack also reports that a person familiar with the investigation told the Financial Times it would be hard to rebuild either model from the code.
 
-On one point they meet. Howe wants Google to be specific about what was taken. Helen Toner, a former OpenAI board member, wants a clear answer on the weights.
+What they share is a wish for a straight answer. Howe wants Google to be specific about what was taken, and Helen Toner, a former OpenAI board member, wants the company to say clearly whether the weights were part of it.
 
-## Check your own doors
+## How to make your own logins safer today
 
-We don't know exactly how this login weakness worked, so nobody can promise that one setting would have stopped it. But stolen logins are one of the oldest ways in, as Bloomberg's report points out, and you can make yours harder to use today.
+We don't know exactly how this login weakness worked, so nobody can promise that one setting would have stopped it. Stolen logins are still one of the oldest ways into a system, as Bloomberg's report points out, and there are three things you can do today to make yours harder to use.
 
-1. **See who's signed in.** Open [google.com/devices](https://google.com/devices) and sign out of anything you don't recognise.
-2. **Add a passkey.** A [passkey](https://myaccount.google.com/signinoptions/passkeys) lets you sign in with your fingerprint, face or phone PIN instead of a password. Google says it can't be copied or handed over by accident. Your old password may still work, so if a page asks for it out of nowhere, stop and check the address. Only set one up on a device you own, because anyone who can unlock it can get into the account.
-3. **Run a business or a website? Count the keys.** List everyone who can still log in, including the designer from two years ago. Remove who you don't need. Then do the same for the test copy of your site, and keep real customer details out of it.
+1. **Check who is signed in to your account.** Open [google.com/devices](https://google.com/devices) and sign out of any phone or computer you don't recognise.
+2. **Add a passkey.** A [passkey](https://myaccount.google.com/signinoptions/passkeys) lets you sign in with your fingerprint, your face or your phone's PIN instead of a password, and Google says it can't be copied or handed over by accident. Your old password may still work after you add one, so if a page asks you for it when you weren't expecting that, stop and check the web address first. Only set up a passkey on a device that belongs to you, because anyone who can unlock that device can get into the account.
+3. **If you run a business or a website, check who still has access.** Write down everyone who can log in, including the designer you worked with two years ago, and remove anyone who doesn't need it anymore. Then do the same for the test copy of your site, and keep real customer details out of it.
 
-The intruder didn't need to break the Gemini app that people use every day. A testing system was enough. Most of us have a room like that: an old account, a spare laptop, a half-finished site. It's easy to forget there's a door on it.
+As far as Google has told us, the intruder didn't get in through the Gemini app that people use every day. They got in through a system that was there for testing. Most of us have something like that too, whether it's an old account, a spare laptop or a website we never finished, and it's worth checking who can still get into it.

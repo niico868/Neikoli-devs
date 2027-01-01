@@ -11,10 +11,10 @@ const reads = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/reads' }),
   schema: z.object({
     slug: z.string().regex(/^[a-z0-9-]+$/),
-    title: z.string().min(20).max(80),
+    title: z.string().min(20).max(100),
     seoTitle: z.string().min(30).max(60),
     description: z.string().min(120).max(160),
-    dek: z.string().max(220),
+    dek: z.string().max(300),
     date: z.coerce.date(),
     topic: z.enum(['AI', 'Space', 'Robotics', 'Gaming', 'Internet culture', 'Business', 'Science', 'Gadgets']),
     minutes: z.number().int().min(1).max(12),

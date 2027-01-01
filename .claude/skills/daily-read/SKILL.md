@@ -27,7 +27,7 @@ Drop: paid posts (#ad, #partner, #higgsfieldpartner), memes with no story, anyth
 
 ## Step 2. Send the topic list (by about 4:30am)
 
-Send 4 or 5 numbered topics with SendUserMessage, then a PushNotification if available. Each: a working headline, two plain sentences on what happened, and why his readers would care. Mark your pick and give one reason. End with: "Reply with a number by 7am, or I'll go with my pick."
+Send 4 or 5 numbered topics with SendUserMessage, then a PushNotification if available. Each: a working headline that follows the headline rules in step 4, two plain sentences on what happened, and why his readers would care. Mark your pick and give one reason. End with: "Reply with a number by 7am, or I'll go with my pick."
 
 Then use `send_later` for 7:00am today in this same session ("Daily read: 7am check"). If he answers first, start on his choice at once and cancel that reminder or ignore it when it arrives. If it's 7am with no answer, take your pick and set `chosenBy: agent`.
 
@@ -56,6 +56,30 @@ The Instagram post is only a tip. Never use it as a source for a fact, and never
 - Quotes under 15 words, at most one per source. Everything else in your own words.
 - No em dashes, no "not just X but Y", no stock phrases like "in today's world".
 
+### Headline and intro (Neikoli's rules, 1 January 2027)
+
+Write them the way you would tell a friend the news out loud. He rejected "Google's Gemini code was stolen at Christmas. One word is missing" as vague, robotic and patched together from phrases.
+
+**Headline (`title`)**: one full, natural sentence, usually 9 to 16 words and never over 100 characters.
+- Say who did what, to what. Somebody who reads only the headline should still know the news.
+- No riddles or held-back answers ("one word is missing", "here's what happened next"). The interest comes from the story.
+- Don't bolt a second short phrase on after a full stop or colon.
+- Name a thing the way ordinary people know it: "its Gemini AI", not "Gemini 4 Carbon".
+
+**Intro (`dek`)**: two or three joined-up sentences, 30 to 50 words and never over 300 characters. Cover how it happened, what it means for ordinary people, and what is still unknown, and name the unknown thing plainly.
+- Use joining words (and, but, because, so). A row of short, separate statements sounds like a robot.
+- No jargon: "login", not "credential". If a technical idea is the point, describe it ("what the AI learned in training") and name it in the article.
+- No empty phrases: "what it believes is safe", "the open question is", "went out the door".
+
+| Before (rejected) | After |
+|---|---|
+| Google's Gemini code was stolen at Christmas. One word is missing | Someone hacked Google over Christmas and stole code from its Gemini AI |
+| An intruder used a weakness involving one employee's credential. Google has said what it believes is safe. The open question is whether anything else went out the door. | They got in through a problem with one employee's login. Google says it has seen no sign that customer data was touched, but it hasn't said whether the thief also took what the AI learned in training, and that's the part some experts are worried about. |
+
+**Test before moving on.** Read both out loud, then answer using only those two: what happened, who did it or who it happened to, and why should I care? If a 15-year-old or a grandparent couldn't answer, rewrite. If you would never say the sentence to a friend, rewrite. An article that fails this test is not published, whatever its score.
+
+The same voice runs through the whole article. Let sentences connect, write subheadings that say what the section tells you, and don't use clipped fragments for drama. Plainer wording must never make a claim stronger than its source.
+
 ## Step 5. Artwork (free, original)
 
 Copy the approach of @metav3rse, never the pictures: one bold idea, dramatic light, readable at thumbnail size.
@@ -76,7 +100,8 @@ Do this as if someone else wrote it. Reread the sources first, then:
 
 1. Trace every fact to an open source. Remove any you can't.
 2. `npm run build && npm run seo:check` passes. Look at the article and /newsletter at 1360 and 390 wide.
-3. Score out of 10 and write it in `score`: story (2), accuracy (2), opening and flow (2), usefulness or wonder (2), artwork beside a recent @metav3rse cover (1), fit with his brand (1).
+3. Run the headline and intro test from step 4 again, now that the article is finished.
+4. Score out of 10 and write it in `score`: story (2), accuracy (2), opening and flow (2), usefulness or wonder (2), artwork beside a recent @metav3rse cover (1), fit with his brand (1).
 
 Below 9: fix the weakest part and score again, at most twice. Record the honest number. Never raise it to pass.
 
