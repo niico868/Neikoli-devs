@@ -13,6 +13,7 @@ imageAlt: "A steel safe with a red Christmas bow on top stands open in the snow,
 collage: /images/reads/gemini-code-stolen-collage.jpg
 collageAlt: "Five animated 3D panels: a safe with a Christmas bow spilling glowing code, a block marked code with a copied-pages symbol beside a block marked weights with a question mark, a staff badge hanging from a padlock, locked server racks, and a phone showing a fingerprint"
 tags: ['google gemini', 'gemini 4 carbon', 'gemini 4 hydrogen', 'model weights', 'data breach', 'passkeys', 'account security']
+postedAt: '2027-01-01T08:56:00-04:00'
 chosenBy: owner
 score: 8.3
 sources:
