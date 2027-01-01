@@ -1,0 +1,74 @@
+---
+slug: gemini-code-stolen
+title: "Google's Gemini code was stolen at Christmas. One word is missing"
+seoTitle: "Gemini 4 Code Theft: What Was Taken, and What We Don't Know"
+description: "An intruder copied code from two Google Gemini 4 models over Christmas. Here's what Google confirmed, what it hasn't said, and how to protect your own login."
+dek: "An intruder used a weakness involving one employee's credential. Google has said what it believes is safe. The open question is whether anything else went out the door."
+date: 2027-01-01
+topic: AI
+minutes: 4
+image: /images/reads/gemini-code-stolen.jpg
+shareImage: /images/reads/gemini-code-stolen-share.jpg
+imageAlt: "A steel safe with a red Christmas bow on top stands open in the snow, with rows of glowing green code streaming out and a blank staff badge hanging from its handle"
+collage: /images/reads/gemini-code-stolen-collage.jpg
+collageAlt: "Five animated 3D panels: a safe with a Christmas bow spilling glowing code, a block marked code with a copied-pages symbol beside a block marked weights with a question mark, a staff badge hanging from a padlock, locked server racks, and a phone showing a fingerprint"
+tags: ['google gemini', 'gemini 4 carbon', 'gemini 4 hydrogen', 'model weights', 'data breach', 'passkeys', 'account security']
+chosenBy: owner
+score: 8.3
+sources:
+  - name: "Google: Unauthorized exfiltration from a testing environment (29 December 2026)"
+    url: https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/
+  - name: "Alphabet: Form 8-K filed with the US Securities and Exchange Commission (29 December 2026)"
+    url: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/goog-20261224.htm
+  - name: "Bloomberg, via Insurance Journal: Google says hacker stole Gemini AI code (30 December 2026)"
+    url: https://www.insurancejournal.com/news/national/2026/12/30/897497.htm
+  - name: "The Next Web: code, weights and what Google left open (29 December 2026)"
+    url: https://thenextweb.com/news/google-gemini-4-code-stolen-hydrogen-carbon-breach
+  - name: "Al Jazeera: experts call for clarity on the breach (30 December 2026)"
+    url: https://www.aljazeera.com/economy/2026/12/30/google-says-hackers-stole-code-from-gemini-ai-models
+  - name: "ABC News Australia: Google's own safety warning about Carbon (30 December 2026)"
+    url: https://www.abc.net.au/news/2026-12-30/stolen-google-gemini-ai-hydrogen-carbon-codes-warning/107545856
+  - name: "The New Stack: code versus model weights (30 December 2026)"
+    url: https://thenewstack.io/google-gemini-code-theft/
+  - name: "Google Account Help: sign in with a passkey (checked 1 January 2027)"
+    url: https://support.google.com/accounts/answer/13548313
+draft: false
+---
+
+On Christmas Eve and Christmas Day, an intruder got into a Google cloud system where Gemini AI models are tested. They came away with copies of code from two of them, Gemini 4 Hydrogen and Gemini 4 Carbon. Bloomberg calls it one of the first known attacks of its kind to succeed against a major AI company.
+
+Google told the public on December 29, without naming a suspect. The attacker, it says, used a weakness "involving an employee credential". A credential is whatever proves to a computer that you are you, such as a password or a security key. Which kind it was, and how it failed, we haven't been told.
+
+## What Google says is safe
+
+These weren't secret models. Both were already widely available. Google says it sees no sign that the thief reached customer, user or training data, changed the models, had help from inside, or touched anything unreleased.
+
+It also says the intruder has been locked out and that the FBI is working with it on the case. Its statement doesn't ask Gemini users to do anything. Its parent company, Alphabet, did report the theft to the US markets regulator as a "material" incident, the label for news investors need to know.
+
+## The word that isn't there
+
+Google's statement says "code". It never mentions weights.
+
+Weights are the numbers an AI model settles on while it learns. Think of a famous restaurant. The code is the kitchen: the layout, the equipment, the house rules. The weights are the chef's years of practice. Steal the kitchen plans and you still can't cook like her. Take her skill too, and you could open your own branch.
+
+With the weights and enough computing power, someone could run a private copy of the model, and Google's outside safety filters wouldn't come with it. That matters with Carbon. ABC News in Australia reports that Google's own safety review warned the model could give serious help with biological or cyber attacks if those safeguards were gone.
+
+So were the weights taken? Google hasn't said yes or no. It declined to tell Bloomberg exactly what type of code was stolen.
+
+## What the experts make of the silence
+
+Toby Walsh, chief scientist at the UNSW AI Institute in Sydney, thinks it's "highly likely" the weights went too, since he sees them as arguably the biggest prize. That is his judgement. Nothing made public so far confirms it.
+
+Others are more cautious. Bill Howe, who co-founded a responsible AI centre at the University of Washington, told Al Jazeera he doubts the code by itself would help a rival much. Stolen weights would concern him more, though taking them would mean moving an enormous amount of data. And a person familiar with the investigation told the Financial Times that rebuilding either model from the code would be hard, The New Stack reports.
+
+On one point they meet. Howe wants Google to be specific about what was taken. Helen Toner, a former OpenAI board member, wants a clear answer on the weights.
+
+## Check your own doors
+
+We don't know exactly how this login weakness worked, so nobody can promise that one setting would have stopped it. But stolen logins are one of the oldest ways in, as Bloomberg's report points out, and you can make yours harder to use today.
+
+1. **See who's signed in.** Open [google.com/devices](https://google.com/devices) and sign out of anything you don't recognise.
+2. **Add a passkey.** A [passkey](https://myaccount.google.com/signinoptions/passkeys) lets you sign in with your fingerprint, face or phone PIN instead of a password. Google says it can't be copied or handed over by accident. Your old password may still work, so if a page asks for it out of nowhere, stop and check the address. Only set one up on a device you own, because anyone who can unlock it can get into the account.
+3. **Run a business or a website? Count the keys.** List everyone who can still log in, including the designer from two years ago. Remove who you don't need. Then do the same for the test copy of your site, and keep real customer details out of it.
+
+The intruder didn't need to break the Gemini app that people use every day. A testing system was enough. Most of us have a room like that: an old account, a spare laptop, a half-finished site. It's easy to forget there's a door on it.
