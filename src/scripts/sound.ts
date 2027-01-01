@@ -1,8 +1,8 @@
 /**
  * Sound: the entry screen, the side sound button, the soundtrack and the interface sounds.
  *
- * Nothing makes a sound until the visitor asks for it, by tapping the logo on the entry
- * screen or the sound button on the right edge. After that:
+ * Nothing makes a sound until the visitor asks for it, by tapping the
+ * sound tab on the right edge (the entry screen is off: SOUND.gate). After that:
  *  - the soundtrack plays (Nico's playlist in SOUND.tracks, or a stand-in loop synthesised here),
  *  - buttons click, ticks and choices tick, toggles chirp, and a sent brief plays a soft chime.
  * Pausing the soundtrack silences everything.
@@ -229,6 +229,7 @@ function label() {
   const b = btn(); if (!b) return;
   const name = SOUND.tracks[trackIdx]?.title;
   b.classList.toggle('is-on', A.on);
+  if (A.on) { b.classList.add('is-used'); try { localStorage.setItem('nk-music-used', '1'); } catch {} }
   b.setAttribute('aria-pressed', String(A.on));
   b.setAttribute('aria-label', (A.on ? 'Pause the soundtrack' : 'Play the soundtrack') + (name ? ` (${name})` : ''));
   b.title = A.on && name ? `Now playing: ${name}` : '';
@@ -237,6 +238,7 @@ function label() {
 
 export function initSound() {
   const b = btn();
+  try { if (localStorage.getItem('nk-music-used')) b?.classList.add('is-used'); } catch {}
   b?.addEventListener('click', () => { setOn(!A.on); hint(false); });
 
   // Interface sounds, wired by delegation so every section gets them without changes.

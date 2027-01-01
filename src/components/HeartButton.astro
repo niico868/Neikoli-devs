@@ -1,0 +1,43 @@
+---
+/**
+ * Heart on a daily read. Clear outline until tapped, then it lights up. The number shows
+ * before the heart once a read has more than one. API: worker/hearts.ts.
+ */
+interface Props { slug: string; dark?: boolean }
+const { slug, dark = false } = Astro.props;
+---
+<button type="button" class:list={['heart', { 'heart--dark': dark }]} data-heart={slug} aria-pressed="false" aria-label="Love this read">
+  <span class="heart__n" data-heart-n hidden></span>
+  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.1-8.5 11.1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+</button>
+<style>
+  .heart { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; padding: 0 .5rem; border: 0; background: none; color: var(--accent); font: 700 var(--step--1)/1 var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; border-radius: 999px; }
+  .heart--dark { color: #ff5a5f; }
+  .heart__n[hidden] { display: none; }
+  .heart svg { fill: transparent; transition: fill .25s, filter .25s, transform .35s var(--ease-out); }
+  .heart:hover svg { transform: scale(1.12); }
+  .heart[aria-pressed='true'] svg { fill: currentColor; filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 75%, transparent)); transform: scale(1.08); }
+  .heart:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .heart svg { transition: none; } }
+</style>
+<script>
+  const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+  const visitor = () => { let v = store.get('nk-visitor'); if (!v) { v = crypto.randomUUID(); store.set('nk-visitor', v); } return v; };
+  document.querySelectorAll<HTMLButtonElement>('[data-heart]').forEach((b) => {
+    const slug = b.dataset.heart!, n = b.querySelector<HTMLElement>('[data-heart-n]')!;
+    const show = (count: number) => { n.hidden = count < 2; n.textContent = String(count); };
+    const press = (on: boolean) => b.setAttribute('aria-pressed', String(on));
+    press(store.get(`nk-heart-${slug}`) === '1');
+    fetch(`/api/hearts?slug=${slug}`).then((r) => r.json()).then((d) => { if (d.ok) show(d.count); }).catch(() => {});
+    b.addEventListener('click', async () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      press(on); b.disabled = true;
+      try {
+        const r = await fetch('/api/hearts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, visitor: visitor(), on }) });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error);
+        show(d.count); store.set(`nk-heart-${slug}`, on ? '1' : '0');
+      } catch { press(!on); } finally { b.disabled = false; }
+    });
+  });
+</script>

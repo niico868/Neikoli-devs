@@ -5,8 +5,9 @@
  * one stays up. Then the pitch, the sign-up, and "What to expect" as a dropdown.
  */
 import NewsletterSignup from '../NewsletterSignup.astro';
+import HeartButton from '../HeartButton.astro';
 import { covers } from '../../data/newsletter';
-import { getReads, readPath, longDate } from '../../data/reads';
+import { getReads, readPath, longDate, postedTime } from '../../data/reads';
 const expect = [...covers.slice(0, 4).map((c) => c.title), 'Interesting and sometimes useful industry innovations and news'];
 const latest = (await getReads())[0]?.data;
 ---
@@ -14,19 +15,21 @@ const latest = (await getReads())[0]?.data;
   <div class="wrap nls__grid">
     <div class="nls__pitch">
       <p class="section__label"><span>08</span> / Newsletter</p>
-      {latest ? (
+      {latest ? (<>
         <a class="nls__read" href={readPath(latest.slug)}>
           <span class="nls__read-text">
-            <span class="nls__read-meta">{longDate(latest.date)} · {latest.topic}</span>
+            <span class="nls__read-meta">{longDate(latest.date)}{postedTime(latest) && `, ${postedTime(latest)}`} · {latest.topic}</span>
             <h2 id="nls-title" class="nls__read-title">{latest.title}</h2>
             <span class="nls__read-dek">{latest.dek}</span>
           </span>
           <img class="nls__read-img" src={latest.image} alt="" width="1600" height="840" loading="lazy" />
         </a>
+        <p class="nls__react"><a href={readPath(latest.slug)}>Read the full story →</a><HeartButton slug={latest.slug} dark /></p>
+        </>
       ) : (
         <h2 id="nls-title" class="sr-only">Newsletter</h2>
       )}
-      <p class="nls__sub">One email a week, curated by a young Trinidadian tech enthusiast and business owner. It covers what we love: AI, AI tools for small business, web design and conversion, marketing and SEO, simple builds you can make yourself, and honest takes. Free, no jargon.</p>
+      <p class="nls__sub">One email a week, curated by a young Trinidadian tech enthusiast and business owner. It covers everything I love: AI tools worth your time, websites that turn visitors into customers, marketing that gets you found, simple builds you can make yourself, and honest takes. Free, no jargon.</p>
       <NewsletterSignup source="home-section" compact dark cta="Send me the next edition" note="Every week. Unsubscribe anytime." />
       <p class="nls__more"><a href="/newsletter">What's in each issue →</a></p>
     </div>
@@ -44,7 +47,9 @@ const latest = (await getReads())[0]?.data;
   .nls { background: #0d0d0d; color: #f4f1ea; }
   .nls :global(.section__label) { color: #bdb8ae; }
   .nls__grid { display: grid; gap: clamp(2rem, 1rem + 4vw, 4.5rem); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
-  .nls__read { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin: 0 0 1.6rem; color: inherit; text-decoration: none; padding-bottom: 1.4rem; border-bottom: 1px solid #2c2c2c; }
+  .nls__read { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; color: inherit; text-decoration: none; }
+  .nls__react { display: flex; align-items: center; gap: .8rem; margin: 1rem 0 1.6rem; padding-bottom: 1.2rem; border-bottom: 1px solid #2c2c2c; font-size: var(--step--1); font-weight: 600; }
+  .nls__react > a { color: #f4f1ea; text-underline-offset: 4px; text-decoration-color: var(--accent); }
   .nls__read-text { display: grid; gap: .45rem; }
   .nls__read-meta { font-size: var(--step--1); color: #bdb8ae; }
   .nls__read-title { font-size: var(--step-1); line-height: 1.15; margin: 0; letter-spacing: -.01em; }

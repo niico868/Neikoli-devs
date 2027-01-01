@@ -34,13 +34,12 @@ const list = {
           <span class="ind-row__who">{x.who}</span>
           <p class="ind-row__line"><strong>The problem:</strong> {x.problem}</p>
           <p class="ind-row__line"><strong>The fix:</strong> {x.fix}</p>
-          {x.example && x.href && <p class="ind-row__eg">Example: <a href={x.href}>{x.example}</a></p>}
+          {x.examples && <p class="ind-row__eg">See it working: {x.examples.map((e, n) => <>{n > 0 && ' and '}<a href={e.href}>{e.name}</a></>)}</p>}
           <span class="ind-row__tag">{x.tag}</span>
         </div>
       </li>
     ))}
   </ul>
-  <p class="wrap ind-more">{industriesPage.closing} <a href="/#contact">Get a quote.</a></p>
 </Page>
 <style>
   .ind-head { margin-bottom: clamp(2rem, 1.5rem + 3vw, 4rem); }
@@ -58,6 +57,5 @@ const list = {
   .ind-row__eg { color: var(--ink-2); font-size: var(--step--1); }
   .ind-row__eg a { color: var(--accent); font-weight: 600; }
   .ind-row__tag { justify-self: start; margin-top: .3rem; padding: .3em .85em; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: var(--step--1); font-weight: 600; }
-  .ind-more { margin-top: 2rem; color: var(--ink-2); }
   @media (max-width: 560px) { .ind-row { grid-template-columns: 2rem minmax(0, 1fr); } }
 </style>

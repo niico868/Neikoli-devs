@@ -44,12 +44,6 @@ export const work: WorkItem[] = [
     summary: "My own clothing brand, and its headquarters. From here I release new pieces and run drops on command. Shoppers browse current and past pieces or design their own custom-printed tee. Outside of drops, every piece is printed to order, so no stock sits unsold.",
     tags: ['Brand headquarters', 'Design-your-own tool', 'Online store', 'Drops on command'], status: 'live', url: 'https://smugpara.com',
   },
-  {
-    slug: 'bruffels', scroll: true, name: 'Bruffels Apparel × Passport to Paradise', kind: 'Storefront',
-    summary: 'One-of-one menswear and bulk accessories from two brands, sold from one online store. Being built right now, so you can watch the real site come together.',
-    tags: ['Online store', 'Two brands, one shop', 'In progress'], status: 'in-progress',
-    liveUrl: 'https://bruffles-apparelxptp.neikoliaugustine.workers.dev'
-  },
 ];
 
 /** bestFor is the one line a business owner reads to pick a package. Keep includes free of tech words. */
@@ -252,19 +246,15 @@ export const clients: Client[] = [
   },
   {
     name: 'Melt Elite Aesthetics', logo: '/images/clients/melt-aways.webp', url: 'https://meltawaysspa.com',
-    descriptor: "Body contouring in El Dorado. Clients plan treatments and book online, and Krystal runs it all from her dashboard.",
+    descriptor: "The best body contouring and beauty spa in Trinidad, based in El Dorado. Clients plan their treatments and book online, and Krystal runs every booking and transaction from her own dashboard.",
   },
   {
     name: "Cathy's Clean Green Classics", logo: '/images/clients/ccgc.webp', url: 'https://cathyscleangreenclassics.com',
-    descriptor: "Ordering site for fresh salads, homestyle meals and diabetic-friendly juices, with accounts for quick repeat orders.",
+    descriptor: "The best up-and-coming health food business in Trinidad and Tobago: fresh salads, home-style healthy meals and diabetic-friendly juices, made to order. Customers order on the website, with accounts and loyalty points that make the next order quicker.",
   },
   {
     name: "Smuggler's Paradise", logo: '/images/clients/smugglers-paradise.webp', url: 'https://smugpara.com',
     descriptor: "My own clothing brand's headquarters: new drops released on command, past pieces, and a studio to design your own tee, printed to order.",
-  },
-  {
-    name: 'Bruffels × PTP', logo: '/images/clients/bruffles-ptp.webp', url: 'https://bruffles-apparelxptp.neikoliaugustine.workers.dev',
-    descriptor: 'One-of-one menswear from Bruffels Apparel and accessories from Passport to Paradise, in one storefront. Live build in progress.',
   },
 ];
 
@@ -292,7 +282,7 @@ export const heroCopy = {
 };
 
 /** What a site does for the business, each backed by something already built. */
-export const outcomes = [
+export const outcomes: { title: string; body: string; label?: string; note?: string; isNew?: boolean }[] = [
   {
     title: 'Get found',
     body: 'When someone searches for what you sell, you show up. Every package comes with top-tier SEO: your Google Business profile, your spot on the map and pages Google can read. The bigger packages add AI SEO, so AI chatbots like ChatGPT know your business and mention it when people ask.',
@@ -308,6 +298,14 @@ export const outcomes = [
   {
     title: 'Look as good as your work',
     body: 'A design made for your business, not a template, that looks right on a phone, where most of your customers will see it first. First impressions decide whether they call you or the next business.',
+  },
+  {
+    // Neikoli, Dec 31 2026: a new service, sold as an add-on to any package.
+    isNew: true,
+    label: 'AI automations',
+    title: 'Automate your workflow using artificial intelligence',
+    body: "A customer messages you at 11 at night. By the time you wake up, they've been answered, booked in and sent a confirmation, and it's all waiting in your dashboard. That's an AI automation: a system trained on how your business runs, doing the repeat work for you. Replies, follow-ups, reminders, invoices, reports. You step in when it needs a person.",
+    note: 'An add-on for any package. Priced on the work it takes over and the result you want.',
   },
 ];
 
@@ -344,7 +342,7 @@ export const faqs: { q: string; a: string }[] = [
   {
     // Nico, Dec 31 2026: the long answer to the prices question. Paragraphs split on blank lines.
     q: 'Why are your website prices several times higher than the cheap AI-built sites?',
-    a: "Building a site that looks finished has become fast and cheap. Anyone with the right tool can put together something that looks good on the surface in an afternoon. That was never the hard part of our work, and AI has not made the hard part easier. What it has done is raise what a client should expect.\n\nA site has to perform. It needs to be secure, kept current with industry standards, easy for its users to navigate, and findable on search and in AI answers. It should carry real functionality, such as booking, ordering and workflows that run without babysitting, and it should work as one step in a wider marketing funnel. That ecosystem takes planning, engineering and testing that a surface-level build skips.\n\nUpdates are part of the job for us, not an afterthought. A site that is never maintained falls behind its competitors, its security and its customers. We keep yours functioning and improving over time, so it keeps bringing in results.\n\nSo you have two options. You can pay a little for something that looks good and functions well on the surface, or you can invest in a quality product that is well-rounded, secure and built to get results.",
+    a: "AI has made it easy to put up a website that looks finished. Once you know how, it can take an afternoon. What it hasn't made easy is a website that works: one that keeps bringing you calls, bookings and sales, month after month. That's what you're paying for here.\n\nMy team and I use AI too. We just don't treat it as a reason to do less. When the tools get better, what you get for your money should get better with them, so the time AI saves goes back into your site.\n\nThat means more than pages. Your site is secured, built to current standards and set up to get easier to find over time. It does real jobs, like taking bookings and orders, instead of sitting there like an online flyer. And it works as one part of your wider marketing, so a post or an ad leads somewhere that turns interest into a sale.\n\nWe also hate building once and disappearing. With a care plan, we keep updating, testing and improving your site long after launch day.\n\nSo you have two options. You can pay a little for something that looks good and functions well on the surface, or you can invest in a quality product that is well-rounded, secure and built for results.",
   },
   {
     q: 'How much does a website cost in Trinidad and Tobago?',

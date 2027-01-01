@@ -44,7 +44,7 @@ The Instagram post is only a tip. Never use it as a source for a fact, and never
 
 ## Step 4. Write
 
-500 to 750 words, in `src/content/reads/<date>-<slug>.md`. Copy the frontmatter shape from the newest article; the build rejects a wrong one.
+500 to 750 words, in `src/content/reads/<date>-<slug>.md`. Copy the frontmatter shape from the newest article; the build rejects a wrong one. Always add `tags`: 5 to 8 lowercase search tags that are specific to this story (names, products, techniques), never generic words like 'technology' or 'ai'. When you publish, set `postedAt` to the real time it goes live, e.g. '2026-12-29T14:03:00-04:00'; the site shows it beside the date.
 
 - Open on a person or a moment, not on background. The reader should know what happened by the third sentence.
 - Plain words. Explain any technical term in the same sentence. Short paragraphs, 3 to 5 subheadings that say something.
