@@ -1,0 +1,82 @@
+---
+/**
+ * 2027 planner widget: a small picture card stuck to the left edge of the homepage (Neikoli, Jan 1 2027).
+ *  - The whole card links to planner.neikoli.com, where the planner can be used or downloaded for free.
+ *  - Appears once the hero is scrolled past, like the assistant button, so it never covers the hero's buttons.
+ *  - Phones: a slimmer card that sits above the section guide (SectionNav).
+ *  - The cross hides it for the rest of the visit (sessionStorage 'nk-planner-hidden').
+ * Picture: public/images/work/planner-2027-thumb.webp (640x400).
+ */
+---
+<aside class="plnr" data-planner aria-label="Free 2027 planner" hidden>
+  <a class="plnr__link" href="https://planner.neikoli.com" target="_blank" rel="noopener">
+    <span class="plnr__pic"><img src="/images/work/planner-2027-thumb.webp" alt="" width="640" height="400" loading="lazy" decoding="async" /></span>
+    <span class="plnr__txt">
+      <strong>2027 <span class="plnr__long">Yearly </span>Planner</strong>
+      <small>Free <span class="plnr__long">to use or </span>download</small>
+    </span>
+    <span class="sr-only">(opens in a new tab)</span>
+  </a>
+  <button class="plnr__x" type="button" data-planner-close aria-label="Hide the planner card"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg></button>
+</aside>
+<style>
+  .plnr {
+    position: fixed; left: 0; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 50; width: 12.5rem;
+    border-radius: 0 1rem 1rem 0; border: 1px solid rgba(255, 255, 255, .8); border-left: 0;
+    background: rgba(244, 241, 234, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    /* The dark line on the left is where the card grips the edge, matching the music tab. */
+    box-shadow: inset 3px 0 5px -2px rgba(17, 17, 17, .3), 0 0 0 1px rgba(17, 17, 17, .08), 6px 10px 24px rgba(17, 17, 17, .2);
+    transition: transform .45s var(--ease-out), visibility .45s;
+  }
+  .plnr[hidden] { display: none; }
+  .plnr[data-away] { transform: translateX(-110%); visibility: hidden; }
+  .plnr__link { display: block; padding: .45rem .45rem .7rem; text-decoration: none; color: var(--ink); border-radius: inherit; }
+  .plnr__link:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .plnr__pic { display: block; overflow: hidden; border-radius: .3rem .65rem .65rem .3rem; aspect-ratio: 16 / 10; background: #cae4f8; }
+  .plnr__pic img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-out); }
+  .plnr__txt { display: block; padding: .55rem .35rem 0; line-height: 1.25; }
+  .plnr__txt strong { display: block; font-size: .95rem; }
+  .plnr__txt small { font-size: .82rem; color: var(--ink-2); }
+  .plnr__x { position: absolute; top: -.8rem; right: -.8rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--paper); cursor: pointer; }
+  .plnr__x::before { content: ''; position: absolute; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); z-index: -1; }
+  .plnr__x { isolation: isolate; }
+  .plnr__x:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 50%; }
+  @media (hover: hover) {
+    .plnr__link:hover .plnr__pic img { transform: scale(1.03); }
+    .plnr__link:hover strong { color: var(--accent); }
+    .plnr__x:hover::before { background: var(--accent); }
+  }
+  @media (max-width: 760px) {
+    .plnr { width: 11rem; bottom: calc(5.1rem + env(safe-area-inset-bottom)); border-radius: 0 .9rem .9rem 0; }
+    .plnr__link { display: flex; align-items: center; gap: .5rem; padding: .35rem .7rem .35rem .35rem; }
+    .plnr__pic { flex: none; width: 4.4rem; border-radius: .2rem .5rem .5rem .2rem; }
+    .plnr__txt { padding: 0; line-height: 1.2; }
+    .plnr__txt strong { font-size: .8rem; }
+    .plnr__txt small { font-size: .74rem; }
+    .plnr__long { display: none; }
+    :global(body:has([data-asst-panel]:not([hidden]))) .plnr { visibility: hidden; }
+  }
+  /* Short windows (a phone on its side): no room, so it steps aside. */
+  @media (max-height: 430px) { .plnr { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .plnr, .plnr__pic img { transition: none; } }
+</style>
+<script>
+  const card = document.querySelector<HTMLElement>('[data-planner]');
+  const KEY = 'nk-planner-hidden';
+  let gone = false;
+  try { gone = sessionStorage.getItem(KEY) === '1'; } catch { /* storage blocked: just show it */ }
+  if (card && !gone) {
+    const after = document.getElementById('what-you-get');
+    const update = () => card.toggleAttribute('data-away', !!after && after.getBoundingClientRect().top > innerHeight * 0.6);
+    let queued = false;
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; update(); }); } };
+    update();
+    card.hidden = false;
+    addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue);
+    card.querySelector('[data-planner-close]')!.addEventListener('click', () => {
+      card.hidden = true;
+      removeEventListener('scroll', queue); removeEventListener('resize', queue);
+      try { sessionStorage.setItem(KEY, '1'); } catch { /* fine */ }
+    });
+  }
+</script>
