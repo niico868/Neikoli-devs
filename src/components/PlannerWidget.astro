@@ -3,7 +3,7 @@
  * 2027 planner widget: a small picture card stuck to the left edge of the homepage (Neikoli, Jan 1 2027).
  *  - The whole card links to planner.neikoli.com, where the planner can be used or downloaded for free.
  *  - Appears once the hero is scrolled past, like the assistant button, so it never covers the hero's buttons.
- *  - Phones: a slimmer card that sits above the section guide (SectionNav).
+ *  - A slim card that sits right above the section guide (SectionNav) at every width (Neikoli, Jan 2 2027).
  *  - The cross hides it for the rest of the visit (sessionStorage 'nk-planner-hidden').
  * Picture: public/images/work/planner-2027-blocks.webp, the planner's own 365-block "2027" from its opening scene.
  * Motion (Neikoli, Jan 1 2027): the blocks zoom in, lean right, settle, zoom in, lean left, settle. The sun rays behind
@@ -22,8 +22,8 @@ function rays(w: number, h: number, count: number, long: number) {
   });
 }
 const sets = [
-  { cls: 'wide', box: 400, rays: rays(200, 186, 52, 54) },
-  { cls: 'slim', box: 260, rays: rays(176, 63, 34, 24) },
+  { cls: 'wide', box: 290, rays: rays(208, 74, 36, 24) },
+  { cls: 'slim', box: 260, rays: rays(176, 63, 34, 20) },
 ];
 ---
 <aside class="plnr" data-planner aria-label="Free 2027 planner" hidden>
@@ -43,8 +43,8 @@ const sets = [
   <a class="plnr__link" href="https://planner.neikoli.com" target="_blank" rel="noopener">
     <span class="plnr__pic"><img src="/images/work/planner-2027-blocks.webp" alt="" width="720" height="242" loading="lazy" decoding="async" /></span>
     <span class="plnr__txt">
-      <strong>2027 <span class="plnr__long">Yearly </span>Planner</strong>
-      <small>Free <span class="plnr__long">to use or </span>download</small>
+      <strong>2027<br />Planner</strong>
+      <small>Free download</small>
     </span>
     <span class="sr-only">(opens in a new tab)</span>
   </a>
@@ -52,24 +52,24 @@ const sets = [
   </div>
 </aside>
 <style>
-  .plnr { position: fixed; left: 0; bottom: calc(1rem + env(safe-area-inset-bottom)); z-index: 50; width: 12.5rem; transition: transform .6s var(--ease-out), visibility .6s; }
+  .plnr { position: fixed; left: 0; bottom: calc(6rem + env(safe-area-inset-bottom)); z-index: 49; width: 13rem; transition: transform .6s var(--ease-out), visibility .6s; }
   .plnr__card {
-    position: relative; border-radius: 0 1rem 1rem 0; border: 1px solid rgba(255, 255, 255, .8); border-left: 0; background: rgba(247, 244, 238, .96);
+    position: relative; border-radius: 0 .9rem .9rem 0; border: 1px solid rgba(255, 255, 255, .8); border-left: 0; background: rgba(247, 244, 238, .96);
     /* The dark line on the left is where the card grips the edge, matching the music tab. */
     box-shadow: inset 3px 0 5px -2px rgba(17, 17, 17, .3), 0 0 0 1px rgba(17, 17, 17, .06), 4px 8px 20px rgba(120, 60, 10, .18);
   }
   /* Sun rays: centred behind the card, streaks only, never in the way of a tap. */
   /* Two layers of rays, each its own flat picture to the browser, so the motion stays smooth and light to run. */
-  .plnr__rays { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none; height: auto; overflow: visible; pointer-events: none; filter: blur(.7px) drop-shadow(0 0 5px rgba(255, 176, 40, .55)); will-change: transform; animation: plnr-sun 12s ease-in-out infinite; }
+  .plnr__rays { position: absolute; left: 50%; top: 50%; translate: -50% -50%; max-width: none; height: auto; overflow: visible; pointer-events: none; opacity: .62; filter: blur(.8px) drop-shadow(0 0 4px rgba(255, 176, 40, .3)); will-change: transform; animation: plnr-sun 12s ease-in-out infinite; }
   .plnr__rays--b { animation-name: plnr-sun-soft; }
   .plnr__rays--slim { display: none; }
   .plnr[hidden] { display: none; }
   .plnr[data-away] { transform: translateX(-145%); visibility: hidden; }
   .plnr[data-away] .plnr__rays, .plnr[data-away] .plnr__pic img { animation-play-state: paused; }
-  .plnr__link { display: block; padding: .45rem .45rem .7rem; text-decoration: none; color: var(--ink); border-radius: inherit; }
+  .plnr__link { display: flex; align-items: center; gap: .65rem; padding: .4rem .8rem .4rem .4rem; text-decoration: none; color: var(--ink); border-radius: inherit; }
   .plnr__link:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-  .plnr__pic { display: grid; place-items: center; overflow: hidden; border-radius: .3rem .65rem .65rem .3rem; aspect-ratio: 16 / 10; background: radial-gradient(circle at 50% 46%, #fffdf6, #ffeccb 52%, #fbd3dc); }
-  .plnr__pic img { display: block; width: 88%; height: auto; filter: drop-shadow(0 5px 5px rgba(90, 40, 60, .22)); animation: plnr-blocks 12s ease-in-out infinite; }
+  .plnr__pic { flex: none; width: 5.2rem; display: grid; place-items: center; overflow: hidden; border-radius: .2rem .5rem .5rem .2rem; aspect-ratio: 16 / 10; background: radial-gradient(circle at 50% 46%, #fffdf6, #ffeccb 52%, #fbd3dc); }
+  .plnr__pic img { display: block; width: 88%; height: auto; filter: drop-shadow(0 2px 2px rgba(90, 40, 60, .25)); animation: plnr-blocks 12s ease-in-out infinite; }
   /* One beat, two passes: zoom in and lean right, settle, zoom in and lean left, settle. */
   @keyframes plnr-blocks {
     0%, 50%, 100% { transform: scale(1) rotate(0deg); }
@@ -87,8 +87,8 @@ const sets = [
     22%, 28% { transform: scale(.97) rotate(1.2deg); }
     72%, 78% { transform: scale(.97) rotate(-1.2deg); }
   }
-  .plnr__txt { display: block; padding: .55rem .35rem 0; line-height: 1.25; }
-  .plnr__txt strong { display: block; font-size: .95rem; }
+  .plnr__txt { display: block; line-height: 1.2; }
+  .plnr__txt strong { display: block; font-size: .92rem; }
   .plnr__txt small { font-size: .82rem; color: var(--ink-2); }
   .plnr__x { position: absolute; top: -.8rem; right: -.8rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 0; padding: 0; background: none; color: var(--paper); cursor: pointer; }
   .plnr__x::before { content: ''; position: absolute; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--ink); z-index: -1; }
@@ -99,15 +99,12 @@ const sets = [
     .plnr__x:hover::before { background: var(--accent); }
   }
   @media (max-width: 760px) {
-    .plnr { width: 11rem; bottom: calc(5.1rem + env(safe-area-inset-bottom)); z-index: 49; }
-    .plnr__card { border-radius: 0 .9rem .9rem 0; }
+    .plnr { width: 11rem; bottom: calc(5.1rem + env(safe-area-inset-bottom)); }
     .plnr__rays--wide { display: none; } .plnr__rays--slim { display: block; }
-    .plnr__link { display: flex; align-items: center; gap: .5rem; padding: .35rem .7rem .35rem .35rem; }
-    .plnr__pic { flex: none; width: 4.4rem; border-radius: .2rem .5rem .5rem .2rem; }
-    .plnr__txt { padding: 0; line-height: 1.2; }
+    .plnr__link { gap: .5rem; padding: .35rem .7rem .35rem .35rem; }
+    .plnr__pic { width: 4.4rem; }
     .plnr__txt strong { font-size: .8rem; }
     .plnr__txt small { font-size: .74rem; }
-    .plnr__long { display: none; }
     :global(body:has([data-asst-panel]:not([hidden]))) .plnr { visibility: hidden; }
   }
   /* Short windows (a phone on its side): no room, so it steps aside. */
