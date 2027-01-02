@@ -227,6 +227,7 @@ export const navLinks: { label: string; href: string }[] = [
   { label: 'Work', href: '/#work' },
   { label: 'Prices', href: '/#services' },
   { label: 'Builds', href: '/builds' },
+  { label: 'Free planner', href: 'https://planner.neikoli.com' },
   { label: 'Industries', href: '/industries' },
   { label: 'Newsletter', href: '/newsletter' },
 ];
